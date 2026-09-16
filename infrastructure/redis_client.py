@@ -4,6 +4,8 @@ import logging
 from typing import Optional
 
 import redis.asyncio as redis
+from redis.asyncio.retry import Retry
+from redis.backoff import NoBackoff
 
 from core.config import (
     ALLOW_IN_MEMORY_STATE,
@@ -35,6 +37,9 @@ async def initialize_redis() -> None:
             db=REDIS_DB,
             ssl=REDIS_SSL,
             decode_responses=True,
+            protocol=2,
+            # Do not replay a write when its acknowledgement was lost.
+            retry=Retry(NoBackoff(), 0),
             socket_connect_timeout=5,
             socket_timeout=5,
             **({"ssl_ca_certs": REDIS_SSL_CA_CERTS, "ssl_cert_reqs": "required",

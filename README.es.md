@@ -283,6 +283,11 @@ Las pruebas sintéticas están incluidas. Las comparaciones adicionales con
 exportaciones locales de `tests/fixtures/` se omiten explícitamente si esa
 carpeta no está presente; sus datos no se publican en este repositorio.
 
+Al actualizar dependencias Python, resuelva `requirements-dev.txt` con sus restricciones,
+ejecute `python -m pip check` y repita las pruebas. Pydantic exige una versión exacta de
+`pydantic-core`: deben actualizarse juntos, no el motor por separado.
+No use `--no-deps` para forzar un motor incompatible.
+
 Prueba de integración real:
 
 ```bash

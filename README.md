@@ -255,6 +255,11 @@ pytest -q -m "not integration"
 
 Synthetic tests are included. Additional comparisons using local `tests/fixtures/` exports are explicitly skipped when that directory is absent; its data is not published in this repository.
 
+When updating Python dependencies, resolve `requirements-dev.txt` with its constraints,
+run `python -m pip check`, then rerun the tests. Pydantic requires an exact
+`pydantic-core` version: update that pair together, not the engine independently.
+Never bypass the resolver with `--no-deps` to force an incompatible engine.
+
 Real integration test:
 
 ```bash
