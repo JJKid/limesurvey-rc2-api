@@ -51,6 +51,26 @@ def test_python_output_is_validated_against_the_shared_contract():
     assert validate_survey_structure(valid) is valid
 
 
+@pytest.mark.parametrize("locale, phrase", [(None, "no existe ninguna pregunta"), ("es-MX", "no existe ninguna pregunta"),
+                                          ("en", "no field with that code exists"), ("fr", "no field with that code exists")])
+def test_semantic_diagnostic_language_keeps_machine_context(monkeypatch, locale, phrase):
+    if locale is None:
+        monkeypatch.delenv("APP_LOCALE", raising=False)
+    else:
+        monkeypatch.setenv("APP_LOCALE", locale)
+    invalid = {"contractVersion": "2.0.0", "id": "locale", "fields": [{
+        "id": "question", "code": "Q02", "type": "short-text", "label": "Question",
+        "visibility": {"condition": {"type": "answered", "responseReference": {"fieldCode": "MISSING"}}},
+    }]}
+    with pytest.raises(SurveyStructureContractError) as caught:
+        validate_survey_structure(invalid)
+    issue = caught.value.errors[0]
+    assert phrase in issue["message"]
+    assert issue["code"] == "custom"
+    assert issue["params"] == {"reason": "condition-reference-missing-field", "fieldCode": "MISSING", "owner": 'field "Q02"'}
+    assert issue["path"] == ["fields", 0, "visibility", "condition", "responseReference", "fieldCode"]
+
+
 def test_misspelled_python_output_property_is_rejected():
     invalid = {
         "contractVersion": "2.0.0",

@@ -18,6 +18,7 @@ class ConditionReferenceIndex(dict[str, ConditionReference]):
         super().__init__()
         self.ambiguous_aliases: set[str] = set()
         self.questions: dict[str, dict[str, Any]] = {}
+        self.response_items: dict[str, list[str]] = {}
 
     def add(self, alias: str, target: ConditionReference) -> None:
         if not alias or alias in self.ambiguous_aliases:
@@ -54,11 +55,34 @@ def build_condition_references(questions: list[dict[str, Any]], survey_id: str) 
             tokens.add(f"{survey_id}X{gid}X{qid}")
         for token in tokens:
             result.add(token, (code, None))
+        native = question.get('type')
+        question_children = children[qid]
+        if native in {':', ';', '1'}:
+            rows = [child for child in question_children if str(child.get('scale_id') or '0') == '0']
+            columns = ([{'title': str(scale)} for scale in (0, 1)] if native == '1' else
+                       [child for child in question_children if str(child.get('scale_id')) == '1'])
+            result.response_items[code] = []
+            for row in rows:
+                for column in columns:
+                    row_code, column_code = str(row.get('title') or '').strip(), str(column.get('title') or '').strip()
+                    if not row_code or not column_code:
+                        continue
+                    item_code = f'{row_code}_{column_code}'
+                    result.response_items[code].append(item_code)
+                    for token in tokens:
+                        result.add(f'{token}_{item_code}', (code, item_code))
+                        result.add(f'{token}{item_code}', (code, item_code))
+                        if native == '1':
+                            result.add(f'{token}{row_code}#{column_code}', (code, item_code))
+                            result.add(f'{token}_{row_code}#{column_code}', (code, item_code))
+            continue
+        result.response_items[code] = []
         for child in children[qid]:
             item_code = str(child.get("title") or "").strip()
             child_qid = str(child.get("qid") or "").strip()
             if not item_code:
                 continue
+            result.response_items[code].append(item_code)
             for token in tokens:
                 result.add(f"{token}_{item_code}", (code, item_code))
                 result.add(f"{token}{item_code}", (code, item_code))

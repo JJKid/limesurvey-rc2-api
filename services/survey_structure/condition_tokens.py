@@ -53,3 +53,14 @@ def strip_outer_parentheses(expression: str) -> str:
             break
         result = result[1:-1].strip()
     return result
+
+
+def split_arguments(expression: str) -> list[str]:
+    """Split function arguments without splitting quoted or nested commas."""
+    positions = top_level_positions(expression)
+    boundaries = [-1, *(index for index in positions if expression[index] == ','), len(expression)]
+    boundaries.sort()
+    arguments = [expression[left + 1:right].strip() for left, right in zip(boundaries, boundaries[1:])]
+    if any(not argument for argument in arguments):
+        raise UnsupportedConditionError('Condition function contains an empty argument.')
+    return arguments

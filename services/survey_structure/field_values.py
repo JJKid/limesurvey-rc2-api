@@ -3,6 +3,13 @@ import re
 from typing import Any, Dict, List, Optional
 from .source_values import _clean_html, _issue, _record, _text, _number, _optional_number, _yes, _compact
 
+
+def _has_source_validation(question: Dict[str, Any]) -> bool:
+    """Count questions with required or recognized source validation attributes, not rules."""
+    attributes = _record(_record(question.get("result")).get("attributes") or question.get("attributes"))
+    return _yes(question.get("mandatory")) or bool(_native_validation(attributes)) or _yes(attributes.get("num_value_int_only"))
+
+
 def _native_validation(attributes: Dict[str, Any]) -> Optional[Dict[str, str]]:
     """Retain LimeSurvey-only validation text without treating it as portable behavior.
 

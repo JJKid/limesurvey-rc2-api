@@ -6,6 +6,11 @@ FastAPI para autenticar servicios contra LimeSurvey RemoteControl 2, listar
 encuestas, producir `SurveyStructure` y exportar respuestas. No genera
 diccionarios; `limesurvey-dictionary-api` utiliza su salida para hacerlo.
 
+El Compose de Form Builder ya incluye este adaptador. Para importar desde la pantalla basta
+usar esa instalación; la aplicación gestiona la comunicación interna. El despliegue siguiente
+corresponde al uso independiente del diccionario. Las llamadas directas a FastAPI se reservan
+para desarrollar o integrar otro backend, no para configurar cada navegador consumidor.
+
 ## 1. Configurar y levantar
 
 La forma recomendada usa el `compose.yaml` de `limesurvey-dictionary-api`. **La revisión de desarrollo actual de esa API depende de archivos npm locales todavía sin publicar.** Antes de ofrecer un despliegue independiente limpio deben resolverse esas dependencias; consulte su README. FastAPI incluye sus artefactos de contrato generados y el validador local:
@@ -260,6 +265,36 @@ valida la estructura normalizada.
 
 FastAPI coloca el error en `detail`. Cuando es estructurado, el código se
 encuentra en `detail.code`.
+
+### Subconjunto portátil de ExpressionScript
+
+La importación traduce condiciones; nunca ejecuta ExpressionScript de origen.
+La [tabla de expresiones admitidas y límites](https://github.com/JJKid/form-builder/blob/master/form-builder-client/src/app/docs/LIMESURVEY_EXPRESSION_COMPATIBILITY_MATRIX.md)
+detalla los conteos de pregunta completa, listas de celdas `.NAOK` distintas de
+una misma pregunta, `sum`/`min`/`max` de matrices numéricas e `if` booleano de un solo nivel.
+En matrices de casillas se cuentan selecciones con `countif("1", ...)`, no con
+`count`; las preguntas con comentarios requieren `nocomments` para contar opciones.
+Los conteos de toda una selección múltiple con «Otro» no se traducen, ni siquiera
+con `nocomments`: el texto de «Otro» no es una marca ordinaria de opción seleccionada.
+Sí puede contarse una lista explícita de opciones ordinarias declaradas; excluye «Otro».
+`sq_X` / `nosq_X`, agregados de comentarios, listas repetidas o entre preguntas,
+aritmética general, `if` anidado o de resultado numérico/textual y
+`avg`/`mean` conservan el aviso `INVALID_EXPRESSION`. Estas formas
+acotadas no implican compatibilidad completa de validación por celda ni de
+relevancia en cascada.
+
+La relevancia no trivial de una subpregunta no se ejecuta: un aviso
+`INVALID_EXPRESSION` identifica a la hija y conserva la expresión en
+`details.sourceExpression`. Vacío, `1` y `true` no requieren aviso; `0` y `false`
+sí, porque ocultan la subpregunta.
+
+`avg`/`mean` no son funciones nativas del núcleo LimeSurvey verificado y nunca
+se sustituyen silenciosamente. `min`/`max` sólo admiten comparaciones cuyo
+resultado vacío sea falso en las implementaciones PHP y de navegador revisadas:
+`==` distinto de cero, `>` no negativo, `>=` positivo y `<`/`<=` negativo.
+Las demás comparaciones generan una incidencia explícita. `min` requiere todas
+las celdas seleccionadas no vacías; `max` omite blancos pero necesita al menos
+un número. Los extremos vacíos nunca se convierten en cero.
 
 ## 8. Pruebas automatizadas
 

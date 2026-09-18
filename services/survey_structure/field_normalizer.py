@@ -4,7 +4,7 @@ from typing import Any, Dict, List, Optional
 from .source_values import _clean_html, _issue, _record, _text, _number, _optional_number, _yes, _compact
 from .field_values import (_native_validation, _validation, _validation_number, _options,
                            _localized_fixed_labels, _date_value_type, _date_order, _default_value)
-from .visibility_normalizer import normalize_field_visibility
+from .visibility_normalizer import normalize_field_visibility, report_child_relevance
 from .response_encoding import selection_encoding
 
 
@@ -62,6 +62,7 @@ def normalize_field(
     options = _options(result.get("answeroptions") or question.get("answeroptions"))
     # Pair each option with its own source row, even when scales interleave by order.
     children = sorted(children, key=lambda item: _number(item.get("question_order"), 0))
+    report_child_relevance(children, issues, qid, code)
     child_options = [
         {
             "code": _text(child.get("title")).strip() or f"SQ{index + 1:03d}",

@@ -6,6 +6,11 @@ FastAPI service for authenticating services against LimeSurvey RemoteControl 2, 
 
 ## 1. Configure and run
 
+Form Builder's Compose deployment already includes this adapter. Importing from its interface
+uses that installation and the application handles internal communication. The setup below is
+for a standalone dictionary service. Direct FastAPI calls are for development or integration
+with another backend, not configuration of each consuming browser.
+
 The recommended deployment uses `limesurvey-dictionary-api`'s `compose.yaml`. **The dictionary API's current development revision depends on unpublished local npm archives.** Its package prerequisites must be resolved before promising a clean standalone deployment; see that repository's README. FastAPI itself carries the generated contract artifacts and local validator.
 
 ```bash
@@ -239,6 +244,33 @@ The route returns `SurveyLoadResult`, limits the file to 20 MiB, rejects unsafe 
 | `500` | `INVALID_SURVEY_STRUCTURE` | Normalization produced an invalid survey or load result. `detail.errors` preserves each failure's path and rule. |
 
 FastAPI puts errors in `detail`. Structured errors carry their code in `detail.code`.
+
+### Portable ExpressionScript subset
+
+Import translates conditions, never executes source ExpressionScript. The
+[supported expressions and limits](https://github.com/JJKid/form-builder/blob/master/form-builder-client/src/app/docs/LIMESURVEY_EXPRESSION_COMPATIBILITY_MATRIX.md)
+lists the supported neutral forms: whole-question counts, distinct explicit
+`.NAOK` response-cell lists from one question, numeric-matrix `sum`/`min`/`max`, and one-level
+boolean `if`. Numeric-matrix checkbox selection uses `countif("1", ...)`, not
+plain `count`; comments require `nocomments` when counting selections.
+Whole-question counts on multiple choice with Other are not translated, even with
+`nocomments`: the Other text input is not an ordinary selected-option flag.
+An explicit list of declared ordinary options can still be counted; it excludes Other.
+`sq_X` / `nosq_X`, comment aggregates, cross-question/repeated lists, general
+arithmetic, nested/value-producing `if`, and `avg`/`mean` remain
+`INVALID_EXPRESSION` issues. No full per-cell validation or cascading-relevance
+compatibility is implied by these bounded forms.
+
+Nontrivial per-subquestion relevance is not executed: an `INVALID_EXPRESSION`
+warning identifies the child and preserves its expression in `details.sourceExpression`.
+Empty relevance, `1` and `true` need no warning; `0` and `false` do, because they hide the child.
+
+`avg`/`mean` are not built-in functions in the verified LimeSurvey core and are
+never silently aliased. `min`/`max` accept only comparisons whose empty result
+is false in both inspected PHP and browser implementations: `==` nonzero,
+`>` nonnegative, `>=` positive, and `<`/`<=` negative thresholds. Other comparisons
+remain explicit import issues. Min requires all selected cells to be nonblank;
+max skips blanks but needs at least one number. Empty extrema never become zero.
 
 ## 8. Automated tests
 

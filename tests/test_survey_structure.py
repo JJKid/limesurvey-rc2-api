@@ -31,7 +31,8 @@ def test_supported_lss_fixtures_produce_survey_structure(path):
 
 @pytest.mark.skipif(not LSS_FIXTURES, reason="Optional local LSS fixtures are not installed.")
 @pytest.mark.parametrize("path", LSS_FIXTURES, ids=[f"golden-{path.stem}" for path in LSS_FIXTURES])
-def test_lss_fixture_matches_complete_golden_result(path):
+def test_lss_fixture_matches_complete_golden_result(path, monkeypatch):
+    monkeypatch.setenv("APP_LOCALE", "es")
     expected_path = (
         FIXTURE_DIRECTORY / "survey_load_result_783587.json"
         if path.stem == "limesurvey_survey_783587"
@@ -39,7 +40,10 @@ def test_lss_fixture_matches_complete_golden_result(path):
     )
     expected = json.loads(expected_path.read_text(encoding="utf-8"))
 
-    assert survey_structure_from_lss(path.read_bytes()) == expected
+    actual = survey_structure_from_lss(path.read_bytes())
+    # Source counts are tested separately; retain the reviewed survey/diagnostic oracle unchanged.
+    actual.pop("sourceMetrics")
+    assert actual == expected
 
 
 def test_remotecontrol_payload_produces_same_contract_shape():
@@ -423,6 +427,81 @@ def test_unknown_condition_reference_becomes_an_import_warning():
     assert issue["level"] == "warning"
     assert issue["questionCode"] == "Q1"
     assert "MISSING" in issue["message"]
+
+
+def test_source_metrics_keep_omitted_questions_conditions_and_real_children():
+    result = build_survey_structure({
+        "survey": {"sid": "metrics", "language": "es"},
+        "groups": [{"gid": "10", "grelevance": "unknown()"}],
+        "questions": [
+            {"qid": "1", "gid": "10", "title": "CHOICE", "type": "M", "mandatory": "Y"},
+            {"qid": "2", "parent_qid": "1", "title": "SQ001", "type": "T"},
+            {"qid": "3", "parent_qid": "1", "title": "SQ002", "type": "T"},
+            {"qid": "4", "title": "FOLLOW", "type": "S", "relevance": 'CHOICE_SQ001.NAOK == "Y"'},
+            {"qid": "5", "title": "BAD_RULE", "type": "S", "relevance": "unknown()"},
+            {"qid": "6", "title": "UNSUPPORTED", "type": "U", "relevance": "unknown()"},
+            {"qid": "7", "title": "", "type": "S", "relevance": "unknown()"},
+            {"qid": "8", "title": "FOLLOW", "type": "S"},
+            {"qid": "9", "parent_qid": "6", "title": "SQ001", "type": "T"},
+            {"qid": "10", "parent_qid": "missing", "title": "SQ001", "type": "T"},
+        ],
+    })
+    assert result["sourceMetrics"] == {
+        "topLevelQuestions": 6, "childQuestions": 4, "integratedChildren": 2,
+        "detectedTypes": ["M", "S", "U"], "conditionsDetected": 5, "validationQuestions": 1,
+    }
+    assert len(result["survey"]["fields"]) == 3
+    assert sum(bool(field.get("visibility")) for field in result["survey"]["fields"]) == 1
+
+
+def test_source_metrics_do_not_count_generated_matrix_columns_as_children():
+    result = build_survey_structure({
+        "survey": {"sid": "metrics-matrix"},
+        "questions": [
+            {"qid": "1", "title": "MATRIX", "type": "B"},
+            {"qid": "2", "parent_qid": "1", "title": "SQ001", "type": "T"},
+        ],
+    })
+    assert len(result["survey"]["fields"][0]["matrix"]["columns"]) == 10
+    assert result["sourceMetrics"]["childQuestions"] == 1
+    assert result["sourceMetrics"]["integratedChildren"] == 1
+
+
+def test_source_metrics_count_group_relevance_once_and_keep_unconverted_validations():
+    result = build_survey_structure({
+        "survey": {"sid": "metrics-rules"},
+        "groups": [{"gid": "10", "grelevance": "0"}],
+        "questions": [
+            {"qid": "1", "gid": "10", "title": "NUMBER", "type": "N", "relevance": "1",
+             "result": {"attributes": {"min_num_value": "1", "max_num_value": "10"}}},
+            {"qid": "2", "gid": "10", "title": "TEXT", "type": "S", "relevance": "1",
+             "result": {"attributes": {"em_validation_q": "unknown()"}}},
+        ],
+    })
+    assert result["sourceMetrics"]["conditionsDetected"] == 1
+    assert result["sourceMetrics"]["validationQuestions"] == 2
+    assert result["survey"]["groups"][0]["visibility"]["condition"] == {"type": "constant", "value": False}
+
+
+def test_source_metrics_exclude_matrix_child_scales_not_used_by_the_normalizer():
+    result = build_survey_structure({
+        "survey": {"sid": "metrics-matrix-scales"},
+        "questions": [
+            {"qid": "1", "title": "MATRIX", "type": "B"},
+            {"qid": "2", "parent_qid": "1", "title": "ROW", "type": "T", "scale_id": "0"},
+            {"qid": "3", "parent_qid": "1", "title": "UNUSED", "type": "T", "scale_id": "1"},
+        ],
+    })
+    assert result["sourceMetrics"]["childQuestions"] == 2
+    assert result["sourceMetrics"]["integratedChildren"] == 1
+
+
+def test_lss_source_metrics_count_original_parent_and_child_rows():
+    result = survey_structure_from_lss((EXAMPLE_DIRECTORY / "visibility-at-least-two-selections.lss").read_bytes())
+    assert result["sourceMetrics"] == {
+        "topLevelQuestions": 2, "childQuestions": 3, "integratedChildren": 3,
+        "detectedTypes": ["M", "T"], "conditionsDetected": 1, "validationQuestions": 0,
+    }
 
 
 def _condition_references(field):

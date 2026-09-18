@@ -4120,6 +4120,8 @@ var surveyAnsweredConditionSchema = external_exports.object({
 var surveySelectionCountConditionSchema = external_exports.object({
   type: external_exports.literal("selection-count"),
   responseReference: surveyConditionReferenceSchema,
+  /** Omit to count every response item; otherwise use exactly these items. */
+  responseItemCodes: external_exports.array(surveyCodeSchema).min(1).optional(),
   operator: external_exports.enum([
     "equals",
     "not-equals",
@@ -4133,6 +4135,11 @@ var surveySelectionCountConditionSchema = external_exports.object({
 var surveyAnsweredCountConditionSchema = surveySelectionCountConditionSchema.extend({
   type: external_exports.literal("answered-count")
 }).strict();
+var surveyNumericAggregateConditionSchema = surveySelectionCountConditionSchema.extend({
+  type: external_exports.literal("numeric-aggregate"),
+  aggregation: external_exports.enum(["sum", "min", "max"]),
+  value: external_exports.number().finite()
+}).strict();
 var surveyConstantConditionSchema = external_exports.object({
   type: external_exports.literal("constant"),
   value: external_exports.boolean()
@@ -4142,6 +4149,7 @@ var surveyConditionSchema = external_exports.lazy(() => external_exports.union([
   surveyAnsweredConditionSchema,
   surveySelectionCountConditionSchema,
   surveyAnsweredCountConditionSchema,
+  surveyNumericAggregateConditionSchema,
   surveyConstantConditionSchema,
   external_exports.object({
     type: external_exports.enum(["all", "any"]),
@@ -4812,22 +4820,9 @@ function fieldResponseKeys(field, prefix = "") {
   return keys;
 }
 
-// dist/schemas/survey.js
-var SURVEY_STRUCTURE_CONTRACT_VERSION = "2.0.0";
+// dist/schemas/survey-invariants.js
 var CONDITION_REFERENCE_MISSING_FIELD = "condition-reference-missing-field";
 var CONDITION_REFERENCE_MISSING_RESPONSE_ITEM = "condition-reference-missing-response-item";
-var surveyStructureSchema = external_exports.object({
-  contractVersion: external_exports.literal(SURVEY_STRUCTURE_CONTRACT_VERSION),
-  id: external_exports.string().min(1),
-  title: external_exports.string().optional(),
-  description: external_exports.string().optional(),
-  language: surveyLanguageSchema.optional(),
-  availableLanguages: external_exports.array(surveyLanguageSchema).optional(),
-  groups: external_exports.array(surveyStructureGroupSchema).optional(),
-  fields: external_exports.array(surveyStructureFieldSchema),
-  settings: surveyStructureSettingsSchema.optional(),
-  source: surveyStructureSourceSchema.optional()
-}).strict().superRefine(validateSurveyInvariants);
 function validateSurveyInvariants(survey, context) {
   const groups = /* @__PURE__ */ new Set();
   (survey.groups ?? []).forEach((group, index) => {
@@ -5024,6 +5019,27 @@ function validateConditionReferences(condition, fieldsByCode, context, path, own
     return;
   }
   const responseItemCode = condition.responseReference.responseItemCode;
+  if ("responseItemCodes" in condition && condition.responseItemCodes) {
+    const allowedItems = conditionResponseItemCodes(referencedField);
+    const seenItems = /* @__PURE__ */ new Set();
+    condition.responseItemCodes.forEach((code, index) => {
+      if (!allowedItems.has(code))
+        context.addIssue({
+          code: external_exports.ZodIssueCode.custom,
+          path: [...path, "responseItemCodes", index],
+          message: `The aggregate condition of ${owner} references response item "${code}", which field "${referencedField.code}" does not produce.`,
+          params: { reason: CONDITION_REFERENCE_MISSING_RESPONSE_ITEM, fieldCode: referencedField.code, responseItemCode: code, owner }
+        });
+      if (seenItems.has(code))
+        context.addIssue({
+          code: external_exports.ZodIssueCode.custom,
+          path: [...path, "responseItemCodes", index],
+          message: `Response item "${code}" occurs more than once in the aggregate condition of ${owner}. Each response may contribute only once.`,
+          params: { reason: "duplicate-aggregate-response-item-code", fieldCode: referencedField.code, responseItemCode: code, owner }
+        });
+      seenItems.add(code);
+    });
+  }
   if (responseItemCode && !conditionResponseItemCodes(referencedField).has(responseItemCode)) {
     context.addIssue({
       code: external_exports.ZodIssueCode.custom,
@@ -5082,6 +5098,22 @@ function validateConditionReferences(condition, fieldsByCode, context, path, own
       message: "A count refers to the entire question, not an individual response item.",
       params: { reason: "count-requires-whole-field", fieldCode: referencedField.code, owner }
     });
+  }
+  if (condition.type === "numeric-aggregate") {
+    if (referencedField.type !== "matrix" || referencedField.matrix.mode !== "number")
+      context.addIssue({
+        code: external_exports.ZodIssueCode.custom,
+        path: [...path, "responseReference", "fieldCode"],
+        message: `A numeric aggregate requires numeric matrix cells; field "${referencedField.code}" does not declare numeric cells.`,
+        params: { reason: "numeric-aggregate-incompatible-field-type", fieldCode: referencedField.code, owner }
+      });
+    if (responseItemCode)
+      context.addIssue({
+        code: external_exports.ZodIssueCode.custom,
+        path: [...path, "responseReference", "responseItemCode"],
+        message: "An aggregate identifies its question with responseReference and any subset with responseItemCodes.",
+        params: { reason: "aggregate-requires-whole-field", fieldCode: referencedField.code, owner }
+      });
   }
   if (condition.type === "comparison" && [
     "greater-than",
@@ -5155,6 +5187,21 @@ function comparisonValueMatches(field, item, value) {
   return typeof value === "string";
 }
 
+// dist/schemas/survey.js
+var SURVEY_STRUCTURE_CONTRACT_VERSION = "2.0.0";
+var surveyStructureSchema = external_exports.object({
+  contractVersion: external_exports.literal(SURVEY_STRUCTURE_CONTRACT_VERSION),
+  id: external_exports.string().min(1),
+  title: external_exports.string().optional(),
+  description: external_exports.string().optional(),
+  language: surveyLanguageSchema.optional(),
+  availableLanguages: external_exports.array(surveyLanguageSchema).optional(),
+  groups: external_exports.array(surveyStructureGroupSchema).optional(),
+  fields: external_exports.array(surveyStructureFieldSchema),
+  settings: surveyStructureSettingsSchema.optional(),
+  source: surveyStructureSourceSchema.optional()
+}).strict().superRefine(validateSurveyInvariants);
+
 // dist/schemas/diagnostics.js
 var surveyStructureIssueCodeSchema = external_exports.enum([
   "INVALID_SOURCE",
@@ -5192,6 +5239,7 @@ var surveyStructureIssueSchema = external_exports.discriminatedUnion("code", [
   surveyStructureIssueBaseSchema.extend({
     code: external_exports.literal("INVALID_VALIDATION"),
     details: external_exports.object({
+      // Source attribute name, not a SurveyValidationReason; adapters may add native rules.
       rule: external_exports.string(),
       sourceValue: external_exports.union([external_exports.string(), external_exports.number().finite(), external_exports.boolean(), external_exports.null()]).optional()
     }).strict()
@@ -5220,21 +5268,115 @@ var surveyResponseStateSchema = external_exports.object({
 var surveyLoadResultSchema = external_exports.object({
   survey: surveyStructureSchema,
   issues: external_exports.array(surveyStructureIssueSchema),
-  responseState: surveyResponseStateSchema.optional()
+  responseState: surveyResponseStateSchema.optional(),
+  // Measured by the source adapter before filtering; never inferred from output fields.
+  sourceMetrics: external_exports.object({
+    topLevelQuestions: external_exports.number().int().nonnegative(),
+    childQuestions: external_exports.number().int().nonnegative(),
+    integratedChildren: external_exports.number().int().nonnegative(),
+    detectedTypes: external_exports.array(external_exports.string()),
+    conditionsDetected: external_exports.number().int().nonnegative(),
+    validationQuestions: external_exports.number().int().nonnegative()
+  }).strict().refine((value) => value.integratedChildren <= value.childQuestions, {
+    message: "Integrated children cannot exceed source children.",
+    path: ["integratedChildren"]
+  }).optional()
 }).strict();
+
+// dist/validation-diagnostics.js
+var messages = {
+  "duplicate-group-id": ["The group id is duplicated.", "El identificador del grupo est\xE1 duplicado."],
+  "duplicate-response-key": ["The response key is produced more than once and would overwrite an answer.", "La clave de respuesta se genera m\xE1s de una vez y sobrescribir\xEDa una respuesta."],
+  "duplicate-field-id": ["The field id is duplicated.", "El identificador de la pregunta est\xE1 duplicado."],
+  "duplicate-field-code": ["The field code is duplicated.", "El c\xF3digo de la pregunta est\xE1 duplicado."],
+  "field-group-reference-missing": ["The field references a group that does not exist.", "La pregunta hace referencia a un grupo que no existe."],
+  "top-level-field-has-parent": ["A top-level field cannot declare a parent.", "Una pregunta de primer nivel no puede declarar una pregunta padre."],
+  "child-parent-reference-mismatch": ["The parent id does not match the containing field.", "El identificador de la pregunta padre no coincide con el contenedor."],
+  "duplicate-subquestion-id": ["The subquestion id is duplicated.", "El identificador de la subpregunta est\xE1 duplicado."],
+  "duplicate-response-item-code": ["The response item code is duplicated within the field.", "El c\xF3digo del elemento de respuesta est\xE1 duplicado dentro de la pregunta."],
+  "condition-reference-missing-field": ["The condition references a field that does not exist.", "La condici\xF3n hace referencia a una pregunta que no existe."],
+  "condition-reference-missing-response-item": ["The condition references a response item that the field does not produce.", "La condici\xF3n hace referencia a un elemento de respuesta que la pregunta no genera."],
+  "duplicate-aggregate-response-item-code": ["An aggregate cannot include the same response item more than once.", "Una agregaci\xF3n no puede incluir el mismo elemento de respuesta m\xE1s de una vez."],
+  "comparison-requires-scalar-response": ["A comparison requires one scalar response, not a collection or display field.", "Una comparaci\xF3n requiere una respuesta escalar, no una colecci\xF3n ni un elemento informativo."],
+  "comparison-value-type-mismatch": ["The comparison value does not match the response type or its declared options.", "El valor de comparaci\xF3n no coincide con el tipo de respuesta ni con sus opciones declaradas."],
+  "selection-count-incompatible-field-type": ["Selection-count requires a field with multiple selected responses.", "El conteo de selecciones requiere una pregunta que permita varias respuestas seleccionadas."],
+  "answered-count-incompatible-field-type": ["Answered-count requires multiple inputs or matrix response cells.", "El conteo de respuestas requiere varias entradas o celdas de respuesta de una matriz."],
+  "count-requires-whole-field": ["A count refers to the entire question, not an individual response item.", "Un conteo hace referencia a la pregunta completa, no a un elemento de respuesta individual."],
+  "numeric-aggregate-incompatible-field-type": ["A numeric aggregation requires numeric matrix cells.", "Una agregaci\xF3n num\xE9rica requiere celdas num\xE9ricas de una matriz."],
+  "aggregate-requires-whole-field": ["An aggregate identifies its question with responseReference and its subset with responseItemCodes.", "Una agregaci\xF3n identifica su pregunta con responseReference y su subconjunto con responseItemCodes."],
+  "ordered-comparison-incompatible-field-type": ["The response type is not compatible with an ordered comparison.", "El tipo de respuesta no es compatible con una comparaci\xF3n de orden."],
+  "widget-not-compatible-with-field-type": ["The widget is not compatible with the field type.", "El componente visual no es compatible con el tipo de pregunta."],
+  "other-option-code-collision": ["The other-response code duplicates an option code.", "El c\xF3digo de la respuesta \xABOtro\xBB coincide con el c\xF3digo de una opci\xF3n."],
+  "other-comment-key-incompatible-field-type": ["An other-response comment key is not supported by this field type.", "Este tipo de pregunta no admite una clave de comentario para la respuesta \xABOtro\xBB."],
+  "other-response-incompatible-field-type": ["This field type does not support an other response.", "Este tipo de pregunta no admite la respuesta \xABOtro\xBB."],
+  "date-default-value-format-mismatch": ["The default date does not match its declared date format.", "La fecha predeterminada no coincide con el formato de fecha declarado."],
+  "response-encoding-incompatible-field-type": ["This field type does not support selected/unselected response encoding.", "Este tipo de pregunta no admite una codificaci\xF3n de respuesta seleccionada/no seleccionada."],
+  "response-encoding-value-type-mismatch": ["The encoded response values do not match the field type.", "Los valores de respuesta codificados no coinciden con el tipo de pregunta."],
+  "response-encoding-label-pair-incomplete": ["Selected and unselected labels must be declared together.", "Las etiquetas de selecci\xF3n y no selecci\xF3n deben declararse juntas."],
+  "default-value-validation-mismatch": ["The default value does not satisfy the declared validation rules.", "El valor predeterminado no cumple las reglas de validaci\xF3n declaradas."],
+  "duplicate-default-option-code": ["The default value contains a duplicated option code.", "El valor predeterminado contiene un c\xF3digo de opci\xF3n duplicado."],
+  "ranking-default-not-a-complete-order": ["The default ranking must contain every option exactly once.", "El orden predeterminado debe contener cada opci\xF3n exactamente una vez."],
+  "default-value-reference-missing": ["The default value references an option or response item that does not exist.", "El valor predeterminado hace referencia a una opci\xF3n o elemento de respuesta que no existe."],
+  "validation-rule-not-applicable": ["The validation rule is not applicable to this field type.", "La regla de validaci\xF3n no se aplica a este tipo de pregunta."],
+  "invalid-validation-pattern": ["The validation pattern must be a valid ECMAScript regular expression without flags.", "El patr\xF3n de validaci\xF3n debe ser una expresi\xF3n regular v\xE1lida de ECMAScript sin indicadores."]
+};
+var structuralMessages = {
+  invalid_type: ["The value has an invalid type.", "El valor tiene un tipo no v\xE1lido."],
+  invalid_literal: ["The value does not match the required literal.", "El valor no coincide con el literal requerido."],
+  invalid_union: ["The value does not match any supported variant.", "El valor no coincide con ninguna variante admitida."],
+  invalid_union_discriminator: ["The variant discriminator is invalid.", "El discriminador de la variante no es v\xE1lido."],
+  invalid_enum_value: ["The value is not one of the allowed options.", "El valor no es una de las opciones permitidas."],
+  unrecognized_keys: ["The object contains unknown properties.", "El objeto contiene propiedades desconocidas."],
+  invalid_arguments: ["The function arguments are invalid.", "Los argumentos de la funci\xF3n no son v\xE1lidos."],
+  invalid_return_type: ["The function return type is invalid.", "El tipo de retorno de la funci\xF3n no es v\xE1lido."],
+  invalid_date: ["The date is invalid.", "La fecha no es v\xE1lida."],
+  invalid_string: ["The text does not match the required format.", "El texto no cumple el formato requerido."],
+  too_small: ["The value is below the allowed minimum.", "El valor es inferior al m\xEDnimo permitido."],
+  too_big: ["The value exceeds the allowed maximum.", "El valor supera el m\xE1ximo permitido."],
+  invalid_intersection_types: ["The validated variants cannot be merged.", "No se pueden combinar las variantes validadas."],
+  not_multiple_of: ["The value is not a multiple of the required number.", "El valor no es m\xFAltiplo del n\xFAmero requerido."],
+  not_finite: ["The number must be finite.", "El n\xFAmero debe ser finito."]
+};
+function resolveSurveyDiagnosticLocale(locale) {
+  return typeof locale === "string" && /^es(?:[-_]|$)/i.test(locale.trim()) ? "es" : "en";
+}
+function localizeSurveyValidationIssue(issue, locale) {
+  const reason = issue.params?.reason;
+  const spanish = resolveSurveyDiagnosticLocale(locale) === "es";
+  if (typeof reason !== "string" || !Object.hasOwn(messages, reason)) {
+    if (!spanish)
+      return issue.message;
+    if (!Object.hasOwn(structuralMessages, issue.code))
+      return issue.message;
+    if (issue.code === "invalid_type" && issue.received === "undefined")
+      return "El valor es obligatorio.";
+    const message2 = structuralMessages[issue.code][spanish ? 1 : 0];
+    const detail = issue.keys?.join(", ") ?? issue.expected ?? issue.minimum ?? issue.maximum;
+    return detail === void 0 ? message2 : `${message2} (${String(detail)})`;
+  }
+  const params = issue.params ?? {};
+  if (reason === "condition-reference-missing-field") {
+    const owner = typeof params.owner === "string" ? params.owner : "";
+    const fieldCode = typeof params.fieldCode === "string" ? params.fieldCode : "";
+    if (owner && fieldCode)
+      return spanish ? `La condici\xF3n de visibilidad de ${owner.replace(/^field /, "la pregunta ").replace(/^group /, "el grupo ")} hace referencia al c\xF3digo de pregunta "${fieldCode}", pero no existe ninguna pregunta con ese c\xF3digo en la encuesta normalizada.` : `The visibility condition of ${owner} cannot be evaluated because it references field code "${fieldCode}", but no field with that code exists in the normalized survey.`;
+  }
+  const message = messages[reason][spanish ? 1 : 0];
+  return typeof params.fieldCode === "string" ? `${message} (${params.fieldCode})` : message;
+}
 
 // scripts/validate-survey.mjs
 var schemas = { SurveyStructure: surveyStructureSchema, SurveyLoadResult: surveyLoadResultSchema };
-function describe(issue) {
-  if (issue.code !== "invalid_union") return issue.message;
+function describe(issue, locale) {
+  if (issue.code !== "invalid_union") return localizeSurveyValidationIssue(issue, locale);
   const branch = [...issue.unionErrors].sort((a, b) => a.issues.length - b.issues.length)[0];
-  return branch.issues.map(describe).join("; ");
+  return branch.issues.map((child) => describe(child, locale)).join("; ");
 }
 try {
-  const { contract, value } = JSON.parse((0, import_node_fs.readFileSync)(0, "utf8"));
+  const { contract, value, locale = "en" } = JSON.parse((0, import_node_fs.readFileSync)(0, "utf8"));
   if (!Object.hasOwn(schemas, contract)) throw new Error("Unknown contract");
   const result = schemas[contract].safeParse(value);
-  process.stdout.write(JSON.stringify(result.success ? { success: true } : { success: false, issues: result.error.issues.map((issue) => ({ path: issue.path, code: issue.code, message: describe(issue), params: issue.params })) }));
+  process.stdout.write(JSON.stringify(result.success ? { success: true } : { success: false, issues: result.error.issues.map((issue) => ({ path: issue.path, code: issue.code, message: describe(issue, locale), params: issue.params })) }));
 } catch {
   process.stderr.write("Survey contract validator could not process its input.\n");
   process.exitCode = 2;

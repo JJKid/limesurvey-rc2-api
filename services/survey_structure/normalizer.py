@@ -2,13 +2,12 @@
 
 from __future__ import annotations
 
-from collections import defaultdict
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List
 from .contract import validate_survey_load_result
-from .condition_parser import UnsupportedConditionError, build_condition_references, parse_limesurvey_condition
-from .source_values import _record, _list, _text, _number, _optional_number, _clean_html, _issue, _yes, _compact
-from .field_normalizer import normalize_field
-from .survey_settings import normalize_group, normalize_settings
+from .condition_parser import build_condition_references
+from .source_values import _record, _list, _text, _clean_html, _compact
+from .field_collection import normalize_fields
+from .survey_settings import normalize_groups, normalize_settings
 
 CONTRACT_VERSION = "2.0.0"
 
@@ -30,15 +29,6 @@ def build_survey_structure(payload: Dict[str, Any], source_format: str = "remote
     if not survey_id:
         raise SurveyStructureSourceError("LimeSurvey source does not contain a survey id.")
 
-    children_by_parent: Dict[str, List[Dict[str, Any]]] = defaultdict(list)
-    top_level: List[Dict[str, Any]] = []
-    for question in questions:
-        parent_id = _text(question.get("parent_qid") or "0").strip()
-        if parent_id in {"", "0"}:
-            top_level.append(question)
-        else:
-            children_by_parent[parent_id].append(question)
-
     condition_references = build_condition_references(questions, survey_id)
     selected_language = _text(
         source.get("selectedLanguage")
@@ -46,56 +36,9 @@ def build_survey_structure(payload: Dict[str, Any], source_format: str = "remote
         or payload.get("selected_language")
     ).strip()
 
-    top_level_ids = {_text(question.get("qid")) for question in top_level}
-    for parent_id, children in children_by_parent.items():
-        if parent_id not in top_level_ids:
-            for child in children:
-                issues.append(_issue(
-                    "warning", "MISSING_PARENT",
-                    f"Subquestion {_text(child.get('qid'))} references missing parent {parent_id}.",
-                    field_id=_text(child.get("qid")),
-                ))
-
-    group_order = {
-        _text(group.get("gid")): _number(group.get("group_order"), _number(group.get("gid"), 0))
-        for group in groups
-    }
-    top_level.sort(key=lambda question: (
-        group_order.get(_text(question.get("gid")), _number(question.get("gid"), 0)),
-        _number(question.get("question_order"), 0),
-    ))
-
-    fields: List[Dict[str, Any]] = []
-    seen_codes = set()
-    for question in top_level:
-        code = _text(question.get("title")).strip()
-        qid = _text(question.get("qid")).strip()
-        if not code:
-            issues.append(_issue(
-                "error", "MISSING_QUESTION_CODE",
-                f"Question {qid or '(without id)'} has no code and was skipped.",
-                field_id=qid,
-            ))
-            continue
-        if code in seen_codes:
-            issues.append(_issue(
-                "error", "DUPLICATE_QUESTION_CODE",
-                f"Question code {code} is duplicated and the later question was skipped.",
-                field_id=qid, question_code=code,
-            ))
-            continue
-        seen_codes.add(code)
-        field = normalize_field(
-            question,
-            children_by_parent.get(qid, []),
-            survey_id,
-            selected_language,
-            issues,
-            condition_references,
-        )
-        if field:
-            field["order"] = len(fields)
-            fields.append(field)
+    fields, source_metrics = normalize_fields(
+        questions, groups, survey_id, selected_language, issues, condition_references,
+    )
 
     available_languages = [str(item) for item in _list(source.get("availableLanguages")) if _text(item).strip()]
     title = _clean_html(language_data.get("surveyls_title") or payload.get("title"))
@@ -125,18 +68,16 @@ def build_survey_structure(payload: Dict[str, Any], source_format: str = "remote
         survey_structure["language"] = selected_language
     if available_languages:
         survey_structure["availableLanguages"] = available_languages
-    portable_groups = [normalize_group(group, condition_references, issues) for group in groups]
+    portable_groups = normalize_groups(groups, condition_references, issues)
     if portable_groups:
-        ordered_groups = sorted(portable_groups, key=lambda group: group["order"])
-        for index, group in enumerate(ordered_groups):
-            group["order"] = index
-        survey_structure["groups"] = ordered_groups
+        survey_structure["groups"] = portable_groups
     settings = normalize_settings(survey, language_data)
     if settings:
         survey_structure["settings"] = settings
     load_result: Dict[str, Any] = {
         "survey": survey_structure,
         "issues": issues,
+        "sourceMetrics": source_metrics,
     }
     completion_context = _record(payload.get("completion_context"))
     if completion_context:

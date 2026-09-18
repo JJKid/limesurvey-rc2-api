@@ -11,10 +11,12 @@ from typing import Any, Dict, List, Mapping, Optional, Tuple
 from .condition_references import (ConditionReference, ConditionReferenceIndex, UnsupportedConditionError,
                                    build_condition_references, resolve_reference as _resolve_reference)
 from .condition_tokens import split_logical as _split_logical, strip_outer_parentheses as _strip_outer_parentheses
+from .condition_tokens import split_arguments
+from .condition_aggregates import parse_aggregate
 
 
 _COMPARISON = re.compile(
-    r"^([A-Za-z0-9_]+(?:X[0-9]+X[0-9]+X[0-9]+)?(?:_[A-Za-z0-9]+)*)"
+    r"^([A-Za-z0-9_]+(?:X[0-9]+X[0-9]+X[0-9]+)?(?:_[A-Za-z0-9]+)*(?:#[01])?)"
     r"(?:\.(?:NAOK|code))?\s*(==|!=|>=|<=|>|<)\s*(.+)$",
     re.IGNORECASE,
 )
@@ -34,12 +36,12 @@ _COUNT = re.compile(
     re.IGNORECASE,
 )
 _COUNTIF = re.compile(
-    rf"^countif\s*\(\s*['\"]Y['\"]\s*,\s*{_MACRO_TARGET}\s*\)"
+    rf"^countif\s*\(\s*['\"](?:Y|1)['\"]\s*,\s*{_MACRO_TARGET}\s*\)"
     r"\s*(==|!=|>=|<=|>|<)\s*([0-9]+)$",
     re.IGNORECASE,
 )
 _COUNTIFOP = re.compile(
-    rf"^countifop\s*\(\s*['\"]==['\"]\s*,\s*['\"]Y['\"]\s*,\s*{_MACRO_TARGET}\s*\)"
+    rf"^countifop\s*\(\s*['\"]==['\"]\s*,\s*['\"](?:Y|1)['\"]\s*,\s*{_MACRO_TARGET}\s*\)"
     r"\s*(==|!=|>=|<=|>|<)\s*([0-9]+)$",
     re.IGNORECASE,
 )
@@ -49,12 +51,14 @@ def parse_limesurvey_condition(
     expression: str,
     references: Mapping[str, ConditionReference],
     current_field_code: Optional[str] = None,
+    *,
+    _allow_if: bool = True,
 ) -> Dict[str, Any] | None:
     """Return a neutral condition tree, or ``None`` for an unconditional expression."""
     normalized = _strip_outer_parentheses((expression or "").strip())
-    if not normalized or normalized == "1":
+    if not normalized or normalized.lower() in {"1", "true"}:
         return None
-    if normalized == "0":
+    if normalized.lower() in {"0", "false"}:
         return {
             "type": "constant",
             "value": False,
@@ -64,28 +68,50 @@ def parse_limesurvey_condition(
     if len(parts) > 1:
         return {
             "type": "any",
-            "conditions": [_required(parse_limesurvey_condition(part, references, current_field_code), part) for part in parts],
+            "conditions": [_required(parse_limesurvey_condition(part, references, current_field_code, _allow_if=_allow_if), part) for part in parts],
         }
 
     parts = _split_logical(normalized, "and")
     if len(parts) > 1:
         return {
             "type": "all",
-            "conditions": [_required(parse_limesurvey_condition(part, references, current_field_code), part) for part in parts],
+            "conditions": [_required(parse_limesurvey_condition(part, references, current_field_code, _allow_if=_allow_if), part) for part in parts],
         }
 
     if re.match(r"^not\b", normalized, re.IGNORECASE):
         nested = re.sub(r"^not\b", "", normalized, count=1, flags=re.IGNORECASE).strip()
         return {
             "type": "not",
-            "condition": _required(parse_limesurvey_condition(nested, references, current_field_code), nested),
+            "condition": _required(parse_limesurvey_condition(nested, references, current_field_code, _allow_if=_allow_if), nested),
         }
     if normalized.startswith("!"):
         nested = normalized[1:].strip()
         return {
             "type": "not",
-            "condition": _required(parse_limesurvey_condition(nested, references, current_field_code), nested),
+            "condition": _required(parse_limesurvey_condition(nested, references, current_field_code, _allow_if=_allow_if), nested),
         }
+
+    conditional = re.fullmatch(r'if\s*\((.*)\)', normalized, re.I | re.S)
+    if conditional:
+        # ponytail: one-level lowering only; nesting needs a bounded conditional AST.
+        if not _allow_if:
+            raise UnsupportedConditionError('Nested if is unsupported; boolean expansion is limited to one level.')
+        arguments = split_arguments(conditional.group(1))
+        if len(arguments) != 3:
+            raise UnsupportedConditionError('Boolean if requires exactly three arguments.')
+        branches = [_required(parse_limesurvey_condition(argument, references, current_field_code, _allow_if=False), argument)
+                    for argument in arguments]
+        if any(_contains_bare_response(branch) for branch in branches):
+            raise UnsupportedConditionError('Boolean if requires explicit conditions, not response-value branches.')
+        test, when_true, when_false = branches
+        return {'type': 'any', 'conditions': [
+            {'type': 'all', 'conditions': [test, when_true]},
+            {'type': 'all', 'conditions': [{'type': 'not', 'condition': test}, when_false]},
+        ]}
+
+    aggregate = parse_aggregate(normalized, references, current_field_code, _OPERATORS)
+    if aggregate:
+        return aggregate
 
     selection_count = next((pattern.match(normalized) for pattern in (_COUNT, _COUNTIF, _COUNTIFOP) if pattern.match(normalized)), None)
     if selection_count:
@@ -93,8 +119,9 @@ def parse_limesurvey_condition(
         parts = selector.split('.')
         macro = parts.pop(0)
         referenced_field = parts.pop(0) if macro.lower() == 'that' and parts else None
-        if any(part.lower() not in {'naok', 'code', 'nocomments'} for part in parts):
-            raise UnsupportedConditionError(f'Unsupported LimeSurvey count selector: {selector}')
+        subselectors = parts[:-1] if parts and parts[-1].lower() in {'naok', 'code'} else parts
+        if any(part.lower() != 'nocomments' for part in subselectors):
+            raise UnsupportedConditionError(f'Unsupported LimeSurvey count selector: {selector}. Use explicit .NAOK response cells; sq_ requires the source runtime field map.')
         target = _resolve_macro_reference(macro, referenced_field, references, current_field_code)
         count_type = _count_type(normalized, target[0], parts, references)
         return {
@@ -106,9 +133,12 @@ def parse_limesurvey_condition(
 
     empty_match = re.match(r"^(?:is_empty|empty)\s*\(([^)]+)\)$", normalized, re.IGNORECASE)
     if empty_match:
+        reference = empty_match.group(1).strip()
+        if re.fullmatch(r'this(?:\.(?:NAOK|code))?', reference, re.I):
+            reference = _current_scalar_reference(current_field_code, references)
         return {
             "type": "not-answered",
-            "responseReference": _reference_payload(_resolve_reference(empty_match.group(1), references)),
+            "responseReference": _reference_payload(_resolve_reference(reference, references)),
         }
 
     comparison = _COMPARISON.match(normalized)
@@ -135,25 +165,41 @@ def parse_limesurvey_condition(
 
 def _count_type(expression, code, selectors, references) -> str:
     """Distinguish selected options from answered cells before building the tree."""
+    selected_match = re.match(r'^countif(?:op)?\s*\(\s*(?:[\'\"]==[\'\"]\s*,\s*)?[\'\"]([Y1])[\'\"]', expression, re.I)
+    selected_value = selected_match.group(1) if selected_match else None
+    if selected_value not in {None, 'Y', '1'}:
+        raise UnsupportedConditionError('Count criteria are case-sensitive; only selected codes Y and 1 are supported.')
     if not isinstance(references, ConditionReferenceIndex):
+        if selected_value == '1':
+            raise UnsupportedConditionError('Counting value 1 requires numeric-checkbox matrix metadata.')
         return 'selection-count'
     question = references.questions.get(code, {})
     native = question.get('type')
-    selected_only = not expression.lower().startswith('count(') and not re.match(r'^count\s*\(', expression, re.I)
+    selected_only = selected_match is not None
     other = str(question.get('other', '')).upper() == 'Y'
     excludes_comments = 'nocomments' in [part.lower() for part in selectors]
-    if native in {'M', 'P'} and not other and (native == 'M' or selected_only or excludes_comments):
+    if native in {'M', 'P'} and selected_value != '1' and not other and (native == 'M' or excludes_comments):
         return 'selection-count'
     if native == 'R' and not selected_only:
         return 'selection-count'
+    attributes = (question.get('result') or {}).get('attributes') or question.get('attributes') or {}
+    if native == ':' and selected_value == '1' and str(attributes.get('multiflexible_checkbox', '')).upper() in {'1', 'Y'}:
+        return 'selection-count'
     if native in {'Q', ';', ':', 'F', 'H', 'B', '1'} and not selected_only:
-        attributes = (question.get('result') or {}).get('attributes') or question.get('attributes') or {}
         if native != ':' or str(attributes.get('multiflexible_checkbox', '')).upper() not in {'1', 'Y'}:
             return 'answered-count'
     raise UnsupportedConditionError(
         f'Count expression for "{code}" (LimeSurvey type {native}) includes responses or filters '
         'that cannot be counted faithfully by the supported neutral condition. The condition was omitted.'
     )
+
+
+def _contains_bare_response(condition):
+    if condition['type'] == 'answered':
+        return True
+    if condition['type'] in {'all', 'any'}:
+        return any(_contains_bare_response(child) for child in condition['conditions'])
+    return condition['type'] == 'not' and _contains_bare_response(condition['condition'])
 
 
 def _current_scalar_reference(current, references):
@@ -176,7 +222,10 @@ def _resolve_macro_reference(
     if macro.lower() == "that":
         if not referenced_field:
             raise UnsupportedConditionError('The "that" macro requires a question code.')
-        return _resolve_reference(referenced_field, references)
+        reference = _resolve_reference(referenced_field, references)
+        if reference[1]:
+            raise UnsupportedConditionError('The "that" macro requires a whole question, not a response cell.')
+        return reference
     if not current_field_code:
         raise UnsupportedConditionError(
             'The "self" macro requires the current question context, which is not available here.'

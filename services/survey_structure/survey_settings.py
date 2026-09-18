@@ -5,6 +5,20 @@ from .condition_parser import UnsupportedConditionError, parse_limesurvey_condit
 from .source_values import _clean_html, _text, _number, _optional_number, _compact, _yes, _issue
 from .visibility_normalizer import log_unsupported_condition
 
+
+def normalize_groups(
+    groups: List[Dict[str, Any]],
+    condition_references: Dict[str, tuple[str, Optional[str]]],
+    issues: List[Dict[str, Any]],
+) -> List[Dict[str, Any]]:
+    """Normalize in source order, then assign consecutive portable group positions."""
+    normalized = [normalize_group(group, condition_references, issues) for group in groups]
+    ordered = sorted(normalized, key=lambda group: group["order"])
+    for index, group in enumerate(ordered):
+        group["order"] = index
+    return ordered
+
+
 def normalize_group(
     group: Dict[str, Any],
     condition_references: Dict[str, tuple[str, Optional[str]]],
