@@ -13,7 +13,7 @@ jobs:
       DICTIONARY_SERVICE_JWT_SECRET: test-dictionary-secret-with-at-least-32-characters
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: "22"
       - uses: actions/setup-python@v5
