@@ -1,3 +1,30 @@
+import base64
+import json
+
+import pytest
+
+
+@pytest.mark.parametrize("nested_segment", ["header", "payload"])
+def test_deeply_nested_unsigned_token_is_rejected(client, nested_segment):
+    def encode(value):
+        return base64.urlsafe_b64encode(value.encode()).rstrip(b"=").decode()
+
+    nested = "[" * 20000 + "0" + "]" * 20000
+    header = json.dumps({"alg": "HS256", "typ": "service+jwt"})
+    payload = "{}"
+    if nested_segment == "header":
+        header = nested
+    else:
+        payload = nested
+    token = f"{encode(header)}.{encode(payload)}.invalid"
+    response = client.post(
+        "/login-limesurvey",
+        json={"url": "https://example.test/rpc", "username": "test", "password": "test"},
+        headers={"Authorization": f"Bearer {token}"},
+    )
+    assert response.status_code == 401
+
+
 def test_health(client):
     r = client.get("/health")
     assert r.status_code == 200
@@ -15,7 +42,7 @@ def test_login_and_logout_keep_remote_key_private(client, auth_headers, monkeypa
     from unittest.mock import AsyncMock, Mock
     import routers.auth as auth
 
-    api = SimpleNamespace(session_key="synthetic-remote-key", open=Mock(), close=Mock())
+    api = SimpleNamespace(url="https://example.test/rpc", username="reader", session_key="synthetic-remote-key", open=Mock(), close=Mock())
     saved = AsyncMock()
     removed = AsyncMock()
     monkeypatch.setattr(auth, "validate_limesurvey_url", lambda url: url)
@@ -24,7 +51,6 @@ def test_login_and_logout_keep_remote_key_private(client, auth_headers, monkeypa
     monkeypatch.setattr(auth, "store_limesurvey_session", saved)
     monkeypatch.setattr(auth, "resume_limesurvey_client", AsyncMock(return_value=api))
     monkeypatch.setattr(auth, "delete_limesurvey_session", removed)
-    monkeypatch.setattr(auth, "LS_OPTIMIZER_ENABLED", False)
 
     response = client.post("/login-limesurvey", json={
         "url": "https://ls.example/rpc", "username": "test-reader", "password": "synthetic-password",

@@ -1,7 +1,8 @@
 import asyncio
 import json
 from types import SimpleNamespace
-from unittest.mock import AsyncMock
+
+import pytest
 
 import services.remote_survey_loader as remote_survey_loader
 import services.remote_survey_structure_loader as remote_structure_loader
@@ -97,11 +98,6 @@ def test_refresh_bypasses_grouped_question_cache_and_replaces_it(monkeypatch):
     monkeypatch.setattr(remote_survey_loader, "cache_repository", cache)
     monkeypatch.setattr(
         remote_survey_loader,
-        "get_cached_optimal_params",
-        AsyncMock(return_value={"semaphore": 1, "maxAttempts": 1}),
-    )
-    monkeypatch.setattr(
-        remote_survey_loader,
         "make_fetchers",
         lambda _api: (fetch_questions, fetch_properties),
     )
@@ -119,7 +115,9 @@ def test_available_languages_keeps_base_language_and_removes_duplicates():
     }) == ["es", "en", "fr"]
 
 
-def test_remote_loader_enriches_groups_with_bounded_fetchers_and_caches(monkeypatch):
+@pytest.mark.parametrize("override,expected_limit", [(None, 3), (5, 5)])
+def test_remote_loader_enriches_groups_with_bounded_fetchers_and_caches(monkeypatch, override, expected_limit):
+    monkeypatch.setattr(remote_survey_loader, "LS_SURVEY_MAX_CONCURRENT_CALLS", 3)
     class _SurveyOperations:
         @staticmethod
         def list_groups(sid, language):
@@ -146,16 +144,11 @@ def test_remote_loader_enriches_groups_with_bounded_fetchers_and_caches(monkeypa
     monkeypatch.setattr(remote_survey_loader, "cache_repository", cache)
     monkeypatch.setattr(
         remote_survey_loader,
-        "get_cached_optimal_params",
-        AsyncMock(return_value={"semaphore": 3, "maxAttempts": 2}),
-    )
-    monkeypatch.setattr(
-        remote_survey_loader,
         "make_fetchers",
         lambda _api: (fetch_questions, fetch_properties),
     )
 
-    result = asyncio.run(remote_survey_loader.load_questions(api, 783587, "es"))
+    result = asyncio.run(remote_survey_loader.load_questions(api, 783587, "es", question_concurrency=override))
 
     assert result == [{
         "qid": "100",
@@ -165,8 +158,8 @@ def test_remote_loader_enriches_groups_with_bounded_fetchers_and_caches(monkeypa
         "grelevance": "CONSENT == 'Y'",
         "full_condition": "(CONSENT == 'Y') AND (AGE >= 18)",
     }]
-    assert observed["question_fetch"] == (783587, "10", 2, "es", 3)
-    assert observed["property_fetch"] == ("100", 2, "es", 3)
+    assert observed["question_fetch"] == (783587, "10", 2, "es", expected_limit)
+    assert observed["property_fetch"] == ("100", 2, "es", expected_limit)
     assert cache.saved[0][2] == remote_survey_loader.QUESTIONS_CACHE_TTL_SECONDS
 
 
@@ -178,7 +171,6 @@ def test_remote_loader_reports_a_survey_without_groups(monkeypatch):
 
     api = SimpleNamespace(url="https://ls.example", username="reader", survey=_SurveyOperations())
     monkeypatch.setattr(remote_survey_loader, "cache_repository", _FakeCacheRepository({}))
-    monkeypatch.setattr(remote_survey_loader, "get_cached_optimal_params", AsyncMock(return_value=None))
 
     try:
         asyncio.run(remote_survey_loader.load_questions(api, 123, "es"))
@@ -186,3 +178,55 @@ def test_remote_loader_reports_a_survey_without_groups(monkeypatch):
         assert str(error) == "No groups found for survey ID 123"
     else:
         raise AssertionError("Expected SurveyGroupsNotFoundError")
+
+
+@pytest.mark.parametrize("failure", [None, "request", "wrong-parent"])
+def test_missing_group_children_are_fetched_once_with_order_and_relevance(monkeypatch, failure):
+    from services.survey_structure import build_survey_structure
+
+    api = SimpleNamespace(url="https://ls.example", username="reader")
+    cache = _FakeCacheRepository({})
+    calls = []
+    parent = {"qid": "100", "sid": "123", "gid": "10", "parent_qid": "0",
+              "title": "Antojo", "type": "F", "subquestions": {
+                  "102": {"title": "A10", "question": "Pasta", "scale_id": "0"},
+                  "101": {"title": "A2", "question": "Pollo", "scale_id": "0"}},
+              "answeroptions": {"SQ001": {"answer": "Nunca", "order": 1}}}
+    rows = {"101": {"qid": "101", "parent_qid": "100", "sid": "123", "gid": "0",
+                    "title": "A2", "question": "Pollo", "question_order": "2", "relevance": "0"},
+            "102": {"qid": "102", "parent_qid": "100", "sid": "123", "gid": "20",
+                    "title": "A10", "question": "Pasta", "question_order": "10", "relevance": "1"}}
+
+    async def fetch_questions(sid, gid, semaphore, attempts, language):
+        assert language == "es"
+        return [parent] if gid == "10" else [rows["102"]]
+
+    async def fetch_properties(qid, semaphore, attempts, language):
+        calls.append(qid)
+        assert semaphore._value > 0 and language == "es"
+        if qid == "101" and failure == "request":
+            raise TimeoutError("read timed out for subquestion 101")
+        if qid == "101" and failure == "wrong-parent":
+            return {**rows[qid], "parent_qid": "900"}
+        return parent if qid == "100" else rows[qid]
+
+    monkeypatch.setattr(remote_survey_loader, "cache_repository", cache)
+    monkeypatch.setattr(remote_survey_loader, "make_fetchers", lambda api: (fetch_questions, fetch_properties))
+    groups = [{"gid": "10"}, {"gid": "20"}]
+    load = remote_survey_loader.load_questions(api, 123, "es", survey_groups=groups)
+    if failure:
+        with pytest.raises(TimeoutError if failure == "request" else ValueError):
+            asyncio.run(load)
+        assert not cache.saved
+        return
+    questions = asyncio.run(load)
+    assert sorted(calls) == ["100", "101", "102"]
+    assert len(questions) == 3
+    assert cache.saved[0][1] == questions
+    result = build_survey_structure({"survey": {"sid": "123", "language": "es"},
+                                     "groups": groups, "questions": questions})
+    matrix = result["survey"]["fields"][0]["matrix"]
+    assert [row["code"] for row in matrix["rows"]] == ["A2", "A10"]
+    assert "visibility" in matrix["rows"][0]
+    assert "visibility" not in matrix["rows"][1]
+    assert not result["issues"]

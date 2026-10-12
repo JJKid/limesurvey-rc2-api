@@ -5,7 +5,7 @@ from typing import List, Literal, Optional
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Query, Response
 
-from core.security import AuthenticatedIdentity, verify_token
+from core.security import AuthenticatedIdentity
 from schemas import SurveyResponseDataset
 from services.error_mapper import raise_limesurvey_error
 from services.remote_response_loader import (
@@ -14,7 +14,7 @@ from services.remote_response_loader import (
     load_responses,
 )
 from services.response_export_rate_limiter import enforce_response_export_rate_limit
-from services.limesurvey_session_service import resume_limesurvey_client
+from services.limesurvey_session_service import active_limesurvey_session, resume_limesurvey_client
 
 
 router = APIRouter(tags=["limesurvey-responses"])
@@ -32,7 +32,7 @@ async def get_survey_responses(
     from_response_id: Optional[int] = Query(None, ge=1, alias="fromResponseId"),
     to_response_id: Optional[int] = Query(None, ge=1, alias="toResponseId"),
     fields: Optional[List[str]] = Query(None),
-    auth: AuthenticatedIdentity = Depends(verify_token),
+    auth: AuthenticatedIdentity = Depends(active_limesurvey_session, scope="request"),
 ):
     """Export responses visible to the active LimeSurvey user as JSON or CSV.
 

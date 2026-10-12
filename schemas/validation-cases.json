@@ -4,7 +4,7 @@
     "valid": true,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -21,7 +21,7 @@
     "valid": true,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": []
     }
@@ -31,7 +31,7 @@
     "valid": true,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -62,7 +62,7 @@
     "valid": false,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -85,7 +85,7 @@
     "valid": false,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -108,7 +108,7 @@
     "valid": false,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -126,7 +126,7 @@
     "valid": false,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -144,7 +144,7 @@
     "valid": false,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -175,7 +175,7 @@
     "valid": false,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -201,7 +201,7 @@
     "valid": true,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -227,7 +227,7 @@
     "valid": false,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -254,7 +254,7 @@
     "valid": false,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -279,7 +279,7 @@
     "valid": true,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -304,7 +304,7 @@
     "valid": false,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -340,7 +340,7 @@
     "valid": false,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -363,7 +363,7 @@
     "valid": false,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -383,7 +383,7 @@
     "valid": false,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -401,7 +401,7 @@
     "valid": false,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -418,7 +418,7 @@
     "valid": false,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -445,7 +445,7 @@
     "valid": false,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -462,7 +462,7 @@
     "valid": false,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -489,7 +489,7 @@
     "valid": false,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -497,7 +497,7 @@
           "code": "Q01",
           "type": "short-text",
           "label": "Pregunta 1",
-          "validation": {
+          "responseValidation": {
             "minSelections": 1
           }
         }
@@ -509,7 +509,7 @@
     "valid": false,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -527,7 +527,7 @@
               "label": "Opción 2"
             }
           ],
-          "validation": {
+          "responseValidation": {
             "maxSelections": 1
           }
         }
@@ -539,7 +539,7 @@
     "valid": false,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -547,7 +547,7 @@
           "code": "Q01",
           "type": "short-text",
           "label": "Pregunta 1",
-          "validation": {
+          "responseValidation": {
             "min": 1
           }
         }
@@ -559,7 +559,7 @@
     "valid": false,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -567,8 +567,310 @@
           "code": "Q01",
           "type": "number",
           "label": "Pregunta 1",
-          "validation": {
+          "responseValidation": {
             "minLength": 1
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "numeric character limit",
+    "valid": true,
+    "contract": "SurveyStructure",
+    "value": {
+      "surveyStructureVersion": "2.1.0",
+      "id": "synthetic",
+      "fields": [
+        {
+          "id": "q1",
+          "code": "Q01",
+          "type": "number",
+          "label": "Pregunta 1",
+          "responseValidation": {
+            "maxLength": 3
+          },
+          "defaultValue": -12
+        }
+      ]
+    }
+  },
+  {
+    "name": "numeric character limit counts sign",
+    "valid": false,
+    "contract": "SurveyStructure",
+    "value": {
+      "surveyStructureVersion": "2.1.0",
+      "id": "synthetic",
+      "fields": [
+        {
+          "id": "q1",
+          "code": "Q01",
+          "type": "number",
+          "label": "Pregunta 1",
+          "responseValidation": {
+            "maxLength": 3
+          },
+          "defaultValue": -123
+        }
+      ]
+    }
+  },
+  {
+    "name": "numeric character limit counts decimal point",
+    "valid": false,
+    "contract": "SurveyStructure",
+    "value": {
+      "surveyStructureVersion": "2.1.0",
+      "id": "synthetic",
+      "fields": [
+        {
+          "id": "q1",
+          "code": "Q01",
+          "type": "number",
+          "label": "Pregunta 1",
+          "responseValidation": {
+            "maxLength": 3
+          },
+          "defaultValue": 1.23
+        }
+      ]
+    }
+  },
+  {
+    "name": "numeric character limit expands large exponent",
+    "valid": false,
+    "contract": "SurveyStructure",
+    "value": {
+      "surveyStructureVersion": "2.1.0",
+      "id": "synthetic",
+      "fields": [
+        {
+          "id": "q1",
+          "code": "Q01",
+          "type": "number",
+          "label": "Pregunta 1",
+          "responseValidation": {
+            "maxLength": 9
+          },
+          "defaultValue": 1e+21
+        }
+      ]
+    }
+  },
+  {
+    "name": "numeric character limit expands small exponent",
+    "valid": false,
+    "contract": "SurveyStructure",
+    "value": {
+      "surveyStructureVersion": "2.1.0",
+      "id": "synthetic",
+      "fields": [
+        {
+          "id": "q1",
+          "code": "Q01",
+          "type": "number",
+          "label": "Pregunta 1",
+          "responseValidation": {
+            "maxLength": 8
+          },
+          "defaultValue": 1e-7
+        }
+      ]
+    }
+  },
+  {
+    "name": "numeric character limit accepts exact decimal length",
+    "valid": true,
+    "contract": "SurveyStructure",
+    "value": {
+      "surveyStructureVersion": "2.1.0",
+      "id": "synthetic",
+      "fields": [
+        {
+          "id": "q1",
+          "code": "Q01",
+          "type": "number",
+          "label": "Pregunta 1",
+          "responseValidation": {
+            "maxLength": 9
+          },
+          "defaultValue": 1e-7
+        }
+      ]
+    }
+  },
+  {
+    "name": "length limit not valid on choice",
+    "valid": false,
+    "contract": "SurveyStructure",
+    "value": {
+      "surveyStructureVersion": "2.1.0",
+      "id": "synthetic",
+      "fields": [
+        {
+          "id": "q1",
+          "code": "Q01",
+          "type": "multiple-choice",
+          "label": "Pregunta 1",
+          "options": [
+            {
+              "code": "A1",
+              "label": "Opción 1"
+            },
+            {
+              "code": "A2",
+              "label": "Opción 2"
+            }
+          ],
+          "responseValidation": {
+            "maxLength": 3
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "multiple text default length 3",
+    "valid": true,
+    "contract": "SurveyStructure",
+    "value": {
+      "surveyStructureVersion": "2.1.0",
+      "id": "synthetic",
+      "fields": [
+        {
+          "id": "q1",
+          "code": "Q01",
+          "type": "multiple-input",
+          "label": "Pregunta 1",
+          "subquestions": [
+            {
+              "code": "S1",
+              "label": "Input"
+            }
+          ],
+          "responseValidation": {
+            "maxLength": 3
+          },
+          "defaultValue": {
+            "S1": "abc"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "text matrix default length 3",
+    "valid": true,
+    "contract": "SurveyStructure",
+    "value": {
+      "surveyStructureVersion": "2.1.0",
+      "id": "synthetic",
+      "fields": [
+        {
+          "id": "q1",
+          "code": "Q01",
+          "type": "matrix",
+          "label": "Pregunta 1",
+          "matrix": {
+            "mode": "text",
+            "rows": [
+              {
+                "code": "R1",
+                "label": "Fila 1"
+              }
+            ],
+            "columns": [
+              {
+                "code": "A1",
+                "label": "Opción 1"
+              },
+              {
+                "code": "A2",
+                "label": "Opción 2"
+              }
+            ]
+          },
+          "responseValidation": {
+            "maxLength": 3
+          },
+          "defaultValue": {
+            "R1": {
+              "A1": "abc"
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "multiple text default length 4",
+    "valid": false,
+    "contract": "SurveyStructure",
+    "value": {
+      "surveyStructureVersion": "2.1.0",
+      "id": "synthetic",
+      "fields": [
+        {
+          "id": "q1",
+          "code": "Q01",
+          "type": "multiple-input",
+          "label": "Pregunta 1",
+          "subquestions": [
+            {
+              "code": "S1",
+              "label": "Input"
+            }
+          ],
+          "responseValidation": {
+            "maxLength": 3
+          },
+          "defaultValue": {
+            "S1": "abcd"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "text matrix default length 4",
+    "valid": false,
+    "contract": "SurveyStructure",
+    "value": {
+      "surveyStructureVersion": "2.1.0",
+      "id": "synthetic",
+      "fields": [
+        {
+          "id": "q1",
+          "code": "Q01",
+          "type": "matrix",
+          "label": "Pregunta 1",
+          "matrix": {
+            "mode": "text",
+            "rows": [
+              {
+                "code": "R1",
+                "label": "Fila 1"
+              }
+            ],
+            "columns": [
+              {
+                "code": "A1",
+                "label": "Opción 1"
+              },
+              {
+                "code": "A2",
+                "label": "Opción 2"
+              }
+            ]
+          },
+          "responseValidation": {
+            "maxLength": 3
+          },
+          "defaultValue": {
+            "R1": {
+              "A1": "abcd"
+            }
           }
         }
       ]
@@ -579,7 +881,7 @@
     "valid": false,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -587,7 +889,7 @@
           "code": "Q01",
           "type": "number",
           "label": "Pregunta 1",
-          "validation": {
+          "responseValidation": {
             "min": 10,
             "max": 1
           }
@@ -600,7 +902,7 @@
     "valid": false,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -631,7 +933,7 @@
     "valid": false,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -662,7 +964,7 @@
     "valid": false,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -694,7 +996,7 @@
     "valid": false,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -715,7 +1017,7 @@
     "valid": false,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -745,7 +1047,7 @@
     "valid": false,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -776,7 +1078,7 @@
     "valid": false,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -806,7 +1108,7 @@
     "valid": false,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -845,7 +1147,7 @@
     "valid": false,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -884,7 +1186,7 @@
     "valid": true,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -923,7 +1225,7 @@
     "valid": false,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -949,7 +1251,7 @@
     "valid": false,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -968,7 +1270,7 @@
     "valid": true,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -987,7 +1289,7 @@
     "valid": false,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -1019,7 +1321,7 @@
     "valid": false,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -1052,7 +1354,7 @@
     "valid": false,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -1062,7 +1364,7 @@
           "label": "Pregunta 1",
           "source": {
             "platform": "limesurvey",
-            "extensions": [
+            "originDetails": [
               {
                 "type": "limesurvey-survey",
                 "version": "1.0.0"
@@ -1078,7 +1380,7 @@
     "valid": false,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -1088,7 +1390,7 @@
           "label": "Pregunta 1",
           "source": {
             "platform": "limesurvey",
-            "extensions": [
+            "originDetails": [
               {
                 "type": "unknown",
                 "version": "1.0.0"
@@ -1105,7 +1407,7 @@
     "contract": "SurveyLoadResult",
     "value": {
       "survey": {
-        "contractVersion": "2.0.0",
+        "surveyStructureVersion": "2.1.0",
         "id": "synthetic",
         "fields": [
           {
@@ -1120,12 +1422,136 @@
     }
   },
   {
+    "name": "source counts include omitted input",
+    "valid": true,
+    "contract": "SurveyLoadResult",
+    "value": {
+      "survey": {
+        "surveyStructureVersion": "2.1.0",
+        "id": "synthetic",
+        "fields": [
+          {
+            "id": "q1",
+            "code": "Q01",
+            "type": "short-text",
+            "label": "Pregunta 1"
+          }
+        ]
+      },
+      "issues": [],
+      "sourceMetrics": {
+        "topLevelQuestions": 2,
+        "childQuestions": 3,
+        "integratedChildren": 2,
+        "detectedTypes": [
+          "S",
+          "U"
+        ],
+        "conditionsDetected": 1,
+        "validationQuestions": 0
+      }
+    }
+  },
+  {
+    "name": "integrated children exceed original children",
+    "valid": false,
+    "contract": "SurveyLoadResult",
+    "value": {
+      "survey": {
+        "surveyStructureVersion": "2.1.0",
+        "id": "synthetic",
+        "fields": [
+          {
+            "id": "q1",
+            "code": "Q01",
+            "type": "short-text",
+            "label": "Pregunta 1"
+          }
+        ]
+      },
+      "issues": [],
+      "sourceMetrics": {
+        "topLevelQuestions": 2,
+        "childQuestions": 3,
+        "integratedChildren": 4,
+        "detectedTypes": [
+          "S",
+          "U"
+        ],
+        "conditionsDetected": 1,
+        "validationQuestions": 0
+      }
+    }
+  },
+  {
+    "name": "negative source question count",
+    "valid": false,
+    "contract": "SurveyLoadResult",
+    "value": {
+      "survey": {
+        "surveyStructureVersion": "2.1.0",
+        "id": "synthetic",
+        "fields": [
+          {
+            "id": "q1",
+            "code": "Q01",
+            "type": "short-text",
+            "label": "Pregunta 1"
+          }
+        ]
+      },
+      "issues": [],
+      "sourceMetrics": {
+        "topLevelQuestions": -1,
+        "childQuestions": 3,
+        "integratedChildren": 2,
+        "detectedTypes": [
+          "S",
+          "U"
+        ],
+        "conditionsDetected": 1,
+        "validationQuestions": 0
+      }
+    }
+  },
+  {
+    "name": "fractional source condition count",
+    "valid": false,
+    "contract": "SurveyLoadResult",
+    "value": {
+      "survey": {
+        "surveyStructureVersion": "2.1.0",
+        "id": "synthetic",
+        "fields": [
+          {
+            "id": "q1",
+            "code": "Q01",
+            "type": "short-text",
+            "label": "Pregunta 1"
+          }
+        ]
+      },
+      "issues": [],
+      "sourceMetrics": {
+        "topLevelQuestions": 2,
+        "childQuestions": 3,
+        "integratedChildren": 2,
+        "detectedTypes": [
+          "S",
+          "U"
+        ],
+        "conditionsDetected": 0.5,
+        "validationQuestions": 0
+      }
+    }
+  },
+  {
     "name": "invalid nested survey",
     "valid": false,
     "contract": "SurveyLoadResult",
     "value": {
       "survey": {
-        "contractVersion": "2.0.0",
+        "surveyStructureVersion": "2.1.0",
         "id": "synthetic",
         "fields": [
           {
@@ -1151,7 +1577,7 @@
     "contract": "SurveyLoadResult",
     "value": {
       "survey": {
-        "contractVersion": "2.0.0",
+        "surveyStructureVersion": "2.1.0",
         "id": "synthetic",
         "fields": [
           {
@@ -1179,7 +1605,7 @@
     "valid": true,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -1206,7 +1632,7 @@
               }
             ]
           },
-          "validation": {
+          "responseValidation": {
             "min": 0,
             "max": 10
           },
@@ -1224,7 +1650,7 @@
     "valid": false,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -1251,7 +1677,7 @@
               }
             ]
           },
-          "validation": {
+          "responseValidation": {
             "min": 0,
             "max": 10
           },
@@ -1269,7 +1695,7 @@
     "valid": false,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -1296,7 +1722,7 @@
               }
             ]
           },
-          "validation": {
+          "responseValidation": {
             "min": 0,
             "max": 10
           },
@@ -1314,7 +1740,7 @@
     "valid": true,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -1368,7 +1794,7 @@
     "valid": false,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -1421,7 +1847,7 @@
     "valid": false,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -1459,7 +1885,7 @@
     "valid": true,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -1480,7 +1906,7 @@
     "valid": true,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -1498,7 +1924,7 @@
     "valid": false,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -1516,7 +1942,7 @@
     "valid": false,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -1575,7 +2001,7 @@
     "valid": false,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -1606,7 +2032,7 @@
     "valid": true,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -1633,7 +2059,7 @@
               }
             ]
           },
-          "validation": {
+          "responseValidation": {
             "min": 0,
             "max": 10
           },
@@ -1656,7 +2082,7 @@
     "valid": false,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -1679,11 +2105,1076 @@
     }
   },
   {
+    "name": "numeric sum of declared cells",
+    "valid": true,
+    "contract": "SurveyStructure",
+    "value": {
+      "surveyStructureVersion": "2.1.0",
+      "id": "synthetic",
+      "fields": [
+        {
+          "id": "q1",
+          "code": "Q01",
+          "type": "matrix",
+          "label": "Pregunta 1",
+          "matrix": {
+            "mode": "number",
+            "rows": [
+              {
+                "code": "R1",
+                "label": "Fila 1"
+              }
+            ],
+            "columns": [
+              {
+                "code": "A1",
+                "label": "Opción 1"
+              },
+              {
+                "code": "A2",
+                "label": "Opción 2"
+              }
+            ]
+          },
+          "responseValidation": {
+            "min": 0,
+            "max": 10
+          },
+          "visibility": {
+            "condition": {
+              "type": "numeric-aggregate",
+              "aggregation": "sum",
+              "responseReference": {
+                "fieldCode": "Q01"
+              },
+              "operator": "greater-than",
+              "value": 10
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "numeric sum subset",
+    "valid": true,
+    "contract": "SurveyStructure",
+    "value": {
+      "surveyStructureVersion": "2.1.0",
+      "id": "synthetic",
+      "fields": [
+        {
+          "id": "q1",
+          "code": "Q01",
+          "type": "matrix",
+          "label": "Pregunta 1",
+          "matrix": {
+            "mode": "number",
+            "rows": [
+              {
+                "code": "R1",
+                "label": "Fila 1"
+              }
+            ],
+            "columns": [
+              {
+                "code": "A1",
+                "label": "Opción 1"
+              },
+              {
+                "code": "A2",
+                "label": "Opción 2"
+              }
+            ]
+          },
+          "responseValidation": {
+            "min": 0,
+            "max": 10
+          },
+          "visibility": {
+            "condition": {
+              "type": "numeric-aggregate",
+              "aggregation": "sum",
+              "responseReference": {
+                "fieldCode": "Q01"
+              },
+              "operator": "greater-than",
+              "value": 10,
+              "responseItemCodes": [
+                "R1_A1"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "numeric sum does not interpret option codes as numbers",
+    "valid": false,
+    "contract": "SurveyStructure",
+    "value": {
+      "surveyStructureVersion": "2.1.0",
+      "id": "synthetic",
+      "fields": [
+        {
+          "id": "q1",
+          "code": "Q01",
+          "type": "matrix",
+          "label": "Pregunta 1",
+          "matrix": {
+            "mode": "single",
+            "rows": [
+              {
+                "code": "R1",
+                "label": "Fila 1"
+              }
+            ],
+            "columns": [
+              {
+                "code": "A1",
+                "label": "Opción 1"
+              },
+              {
+                "code": "A2",
+                "label": "Opción 2"
+              }
+            ]
+          },
+          "visibility": {
+            "condition": {
+              "type": "numeric-aggregate",
+              "aggregation": "sum",
+              "responseReference": {
+                "fieldCode": "Q01"
+              },
+              "operator": "greater-than",
+              "value": 10
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "numeric sum missing cell",
+    "valid": false,
+    "contract": "SurveyStructure",
+    "value": {
+      "surveyStructureVersion": "2.1.0",
+      "id": "synthetic",
+      "fields": [
+        {
+          "id": "q1",
+          "code": "Q01",
+          "type": "matrix",
+          "label": "Pregunta 1",
+          "matrix": {
+            "mode": "number",
+            "rows": [
+              {
+                "code": "R1",
+                "label": "Fila 1"
+              }
+            ],
+            "columns": [
+              {
+                "code": "A1",
+                "label": "Opción 1"
+              },
+              {
+                "code": "A2",
+                "label": "Opción 2"
+              }
+            ]
+          },
+          "responseValidation": {
+            "min": 0,
+            "max": 10
+          },
+          "visibility": {
+            "condition": {
+              "type": "numeric-aggregate",
+              "aggregation": "sum",
+              "responseReference": {
+                "fieldCode": "Q01"
+              },
+              "operator": "greater-than",
+              "value": 10,
+              "responseItemCodes": [
+                "R9_A1"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "numeric sum duplicate cell",
+    "valid": false,
+    "contract": "SurveyStructure",
+    "value": {
+      "surveyStructureVersion": "2.1.0",
+      "id": "synthetic",
+      "fields": [
+        {
+          "id": "q1",
+          "code": "Q01",
+          "type": "matrix",
+          "label": "Pregunta 1",
+          "matrix": {
+            "mode": "number",
+            "rows": [
+              {
+                "code": "R1",
+                "label": "Fila 1"
+              }
+            ],
+            "columns": [
+              {
+                "code": "A1",
+                "label": "Opción 1"
+              },
+              {
+                "code": "A2",
+                "label": "Opción 2"
+              }
+            ]
+          },
+          "responseValidation": {
+            "min": 0,
+            "max": 10
+          },
+          "visibility": {
+            "condition": {
+              "type": "numeric-aggregate",
+              "aggregation": "sum",
+              "responseReference": {
+                "fieldCode": "Q01"
+              },
+              "operator": "greater-than",
+              "value": 10,
+              "responseItemCodes": [
+                "R1_A1",
+                "R1_A1"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "numeric sum empty explicit subset",
+    "valid": false,
+    "contract": "SurveyStructure",
+    "value": {
+      "surveyStructureVersion": "2.1.0",
+      "id": "synthetic",
+      "fields": [
+        {
+          "id": "q1",
+          "code": "Q01",
+          "type": "matrix",
+          "label": "Pregunta 1",
+          "matrix": {
+            "mode": "number",
+            "rows": [
+              {
+                "code": "R1",
+                "label": "Fila 1"
+              }
+            ],
+            "columns": [
+              {
+                "code": "A1",
+                "label": "Opción 1"
+              },
+              {
+                "code": "A2",
+                "label": "Opción 2"
+              }
+            ]
+          },
+          "responseValidation": {
+            "min": 0,
+            "max": 10
+          },
+          "visibility": {
+            "condition": {
+              "type": "numeric-aggregate",
+              "aggregation": "sum",
+              "responseReference": {
+                "fieldCode": "Q01"
+              },
+              "operator": "greater-than",
+              "value": 10,
+              "responseItemCodes": []
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "numeric sum does not allow a second scalar target",
+    "valid": false,
+    "contract": "SurveyStructure",
+    "value": {
+      "surveyStructureVersion": "2.1.0",
+      "id": "synthetic",
+      "fields": [
+        {
+          "id": "q1",
+          "code": "Q01",
+          "type": "matrix",
+          "label": "Pregunta 1",
+          "matrix": {
+            "mode": "number",
+            "rows": [
+              {
+                "code": "R1",
+                "label": "Fila 1"
+              }
+            ],
+            "columns": [
+              {
+                "code": "A1",
+                "label": "Opción 1"
+              },
+              {
+                "code": "A2",
+                "label": "Opción 2"
+              }
+            ]
+          },
+          "responseValidation": {
+            "min": 0,
+            "max": 10
+          },
+          "visibility": {
+            "condition": {
+              "type": "numeric-aggregate",
+              "aggregation": "sum",
+              "responseReference": {
+                "fieldCode": "Q01",
+                "responseItemCode": "R1_A1"
+              },
+              "operator": "greater-than",
+              "value": 10
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "unknown numeric aggregation",
+    "valid": false,
+    "contract": "SurveyStructure",
+    "value": {
+      "surveyStructureVersion": "2.1.0",
+      "id": "synthetic",
+      "fields": [
+        {
+          "id": "q1",
+          "code": "Q01",
+          "type": "matrix",
+          "label": "Pregunta 1",
+          "matrix": {
+            "mode": "number",
+            "rows": [
+              {
+                "code": "R1",
+                "label": "Fila 1"
+              }
+            ],
+            "columns": [
+              {
+                "code": "A1",
+                "label": "Opción 1"
+              },
+              {
+                "code": "A2",
+                "label": "Opción 2"
+              }
+            ]
+          },
+          "responseValidation": {
+            "min": 0,
+            "max": 10
+          },
+          "visibility": {
+            "condition": {
+              "type": "numeric-aggregate",
+              "aggregation": "arbitrary",
+              "responseReference": {
+                "fieldCode": "Q01"
+              },
+              "operator": "greater-than",
+              "value": 10
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "numeric sum fractional threshold",
+    "valid": true,
+    "contract": "SurveyStructure",
+    "value": {
+      "surveyStructureVersion": "2.1.0",
+      "id": "synthetic",
+      "fields": [
+        {
+          "id": "q1",
+          "code": "Q01",
+          "type": "matrix",
+          "label": "Pregunta 1",
+          "matrix": {
+            "mode": "number",
+            "rows": [
+              {
+                "code": "R1",
+                "label": "Fila 1"
+              }
+            ],
+            "columns": [
+              {
+                "code": "A1",
+                "label": "Opción 1"
+              },
+              {
+                "code": "A2",
+                "label": "Opción 2"
+              }
+            ]
+          },
+          "responseValidation": {
+            "min": 0,
+            "max": 10
+          },
+          "visibility": {
+            "condition": {
+              "type": "numeric-aggregate",
+              "aggregation": "sum",
+              "responseReference": {
+                "fieldCode": "Q01"
+              },
+              "operator": "greater-than",
+              "value": 1.5
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "numeric min of declared cells",
+    "valid": true,
+    "contract": "SurveyStructure",
+    "value": {
+      "surveyStructureVersion": "2.1.0",
+      "id": "synthetic",
+      "fields": [
+        {
+          "id": "q1",
+          "code": "Q01",
+          "type": "matrix",
+          "label": "Pregunta 1",
+          "matrix": {
+            "mode": "number",
+            "rows": [
+              {
+                "code": "R1",
+                "label": "Fila 1"
+              }
+            ],
+            "columns": [
+              {
+                "code": "A1",
+                "label": "Opción 1"
+              },
+              {
+                "code": "A2",
+                "label": "Opción 2"
+              }
+            ]
+          },
+          "responseValidation": {
+            "min": 0,
+            "max": 10
+          },
+          "visibility": {
+            "condition": {
+              "type": "numeric-aggregate",
+              "aggregation": "min",
+              "responseReference": {
+                "fieldCode": "Q01"
+              },
+              "operator": "greater-than",
+              "value": 10
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "numeric min subset",
+    "valid": true,
+    "contract": "SurveyStructure",
+    "value": {
+      "surveyStructureVersion": "2.1.0",
+      "id": "synthetic",
+      "fields": [
+        {
+          "id": "q1",
+          "code": "Q01",
+          "type": "matrix",
+          "label": "Pregunta 1",
+          "matrix": {
+            "mode": "number",
+            "rows": [
+              {
+                "code": "R1",
+                "label": "Fila 1"
+              }
+            ],
+            "columns": [
+              {
+                "code": "A1",
+                "label": "Opción 1"
+              },
+              {
+                "code": "A2",
+                "label": "Opción 2"
+              }
+            ]
+          },
+          "responseValidation": {
+            "min": 0,
+            "max": 10
+          },
+          "visibility": {
+            "condition": {
+              "type": "numeric-aggregate",
+              "aggregation": "min",
+              "responseReference": {
+                "fieldCode": "Q01"
+              },
+              "operator": "greater-than",
+              "value": 10,
+              "responseItemCodes": [
+                "R1_A1"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "numeric min rejects coded options",
+    "valid": false,
+    "contract": "SurveyStructure",
+    "value": {
+      "surveyStructureVersion": "2.1.0",
+      "id": "synthetic",
+      "fields": [
+        {
+          "id": "q1",
+          "code": "Q01",
+          "type": "matrix",
+          "label": "Pregunta 1",
+          "matrix": {
+            "mode": "single",
+            "rows": [
+              {
+                "code": "R1",
+                "label": "Fila 1"
+              }
+            ],
+            "columns": [
+              {
+                "code": "A1",
+                "label": "Opción 1"
+              },
+              {
+                "code": "A2",
+                "label": "Opción 2"
+              }
+            ]
+          },
+          "visibility": {
+            "condition": {
+              "type": "numeric-aggregate",
+              "aggregation": "min",
+              "responseReference": {
+                "fieldCode": "Q01"
+              },
+              "operator": "greater-than",
+              "value": 10
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "numeric min rejects duplicate cells",
+    "valid": false,
+    "contract": "SurveyStructure",
+    "value": {
+      "surveyStructureVersion": "2.1.0",
+      "id": "synthetic",
+      "fields": [
+        {
+          "id": "q1",
+          "code": "Q01",
+          "type": "matrix",
+          "label": "Pregunta 1",
+          "matrix": {
+            "mode": "number",
+            "rows": [
+              {
+                "code": "R1",
+                "label": "Fila 1"
+              }
+            ],
+            "columns": [
+              {
+                "code": "A1",
+                "label": "Opción 1"
+              },
+              {
+                "code": "A2",
+                "label": "Opción 2"
+              }
+            ]
+          },
+          "responseValidation": {
+            "min": 0,
+            "max": 10
+          },
+          "visibility": {
+            "condition": {
+              "type": "numeric-aggregate",
+              "aggregation": "min",
+              "responseReference": {
+                "fieldCode": "Q01"
+              },
+              "operator": "greater-than",
+              "value": 10,
+              "responseItemCodes": [
+                "R1_A1",
+                "R1_A1"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "numeric max of declared cells",
+    "valid": true,
+    "contract": "SurveyStructure",
+    "value": {
+      "surveyStructureVersion": "2.1.0",
+      "id": "synthetic",
+      "fields": [
+        {
+          "id": "q1",
+          "code": "Q01",
+          "type": "matrix",
+          "label": "Pregunta 1",
+          "matrix": {
+            "mode": "number",
+            "rows": [
+              {
+                "code": "R1",
+                "label": "Fila 1"
+              }
+            ],
+            "columns": [
+              {
+                "code": "A1",
+                "label": "Opción 1"
+              },
+              {
+                "code": "A2",
+                "label": "Opción 2"
+              }
+            ]
+          },
+          "responseValidation": {
+            "min": 0,
+            "max": 10
+          },
+          "visibility": {
+            "condition": {
+              "type": "numeric-aggregate",
+              "aggregation": "max",
+              "responseReference": {
+                "fieldCode": "Q01"
+              },
+              "operator": "greater-than",
+              "value": 10
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "numeric max subset",
+    "valid": true,
+    "contract": "SurveyStructure",
+    "value": {
+      "surveyStructureVersion": "2.1.0",
+      "id": "synthetic",
+      "fields": [
+        {
+          "id": "q1",
+          "code": "Q01",
+          "type": "matrix",
+          "label": "Pregunta 1",
+          "matrix": {
+            "mode": "number",
+            "rows": [
+              {
+                "code": "R1",
+                "label": "Fila 1"
+              }
+            ],
+            "columns": [
+              {
+                "code": "A1",
+                "label": "Opción 1"
+              },
+              {
+                "code": "A2",
+                "label": "Opción 2"
+              }
+            ]
+          },
+          "responseValidation": {
+            "min": 0,
+            "max": 10
+          },
+          "visibility": {
+            "condition": {
+              "type": "numeric-aggregate",
+              "aggregation": "max",
+              "responseReference": {
+                "fieldCode": "Q01"
+              },
+              "operator": "greater-than",
+              "value": 10,
+              "responseItemCodes": [
+                "R1_A1"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "numeric max rejects coded options",
+    "valid": false,
+    "contract": "SurveyStructure",
+    "value": {
+      "surveyStructureVersion": "2.1.0",
+      "id": "synthetic",
+      "fields": [
+        {
+          "id": "q1",
+          "code": "Q01",
+          "type": "matrix",
+          "label": "Pregunta 1",
+          "matrix": {
+            "mode": "single",
+            "rows": [
+              {
+                "code": "R1",
+                "label": "Fila 1"
+              }
+            ],
+            "columns": [
+              {
+                "code": "A1",
+                "label": "Opción 1"
+              },
+              {
+                "code": "A2",
+                "label": "Opción 2"
+              }
+            ]
+          },
+          "visibility": {
+            "condition": {
+              "type": "numeric-aggregate",
+              "aggregation": "max",
+              "responseReference": {
+                "fieldCode": "Q01"
+              },
+              "operator": "greater-than",
+              "value": 10
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "numeric max rejects duplicate cells",
+    "valid": false,
+    "contract": "SurveyStructure",
+    "value": {
+      "surveyStructureVersion": "2.1.0",
+      "id": "synthetic",
+      "fields": [
+        {
+          "id": "q1",
+          "code": "Q01",
+          "type": "matrix",
+          "label": "Pregunta 1",
+          "matrix": {
+            "mode": "number",
+            "rows": [
+              {
+                "code": "R1",
+                "label": "Fila 1"
+              }
+            ],
+            "columns": [
+              {
+                "code": "A1",
+                "label": "Opción 1"
+              },
+              {
+                "code": "A2",
+                "label": "Opción 2"
+              }
+            ]
+          },
+          "responseValidation": {
+            "min": 0,
+            "max": 10
+          },
+          "visibility": {
+            "condition": {
+              "type": "numeric-aggregate",
+              "aggregation": "max",
+              "responseReference": {
+                "fieldCode": "Q01"
+              },
+              "operator": "greater-than",
+              "value": 10,
+              "responseItemCodes": [
+                "R1_A1",
+                "R1_A1"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "unverified avg aggregation",
+    "valid": false,
+    "contract": "SurveyStructure",
+    "value": {
+      "surveyStructureVersion": "2.1.0",
+      "id": "synthetic",
+      "fields": [
+        {
+          "id": "q1",
+          "code": "Q01",
+          "type": "matrix",
+          "label": "Pregunta 1",
+          "matrix": {
+            "mode": "number",
+            "rows": [
+              {
+                "code": "R1",
+                "label": "Fila 1"
+              }
+            ],
+            "columns": [
+              {
+                "code": "A1",
+                "label": "Opción 1"
+              },
+              {
+                "code": "A2",
+                "label": "Opción 2"
+              }
+            ]
+          },
+          "responseValidation": {
+            "min": 0,
+            "max": 10
+          },
+          "visibility": {
+            "condition": {
+              "type": "numeric-aggregate",
+              "aggregation": "avg",
+              "responseReference": {
+                "fieldCode": "Q01"
+              },
+              "operator": "greater-than",
+              "value": 10
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "answered count subset",
+    "valid": true,
+    "contract": "SurveyStructure",
+    "value": {
+      "surveyStructureVersion": "2.1.0",
+      "id": "synthetic",
+      "fields": [
+        {
+          "id": "q1",
+          "code": "Q01",
+          "type": "matrix",
+          "label": "Pregunta 1",
+          "matrix": {
+            "mode": "number",
+            "rows": [
+              {
+                "code": "R1",
+                "label": "Fila 1"
+              }
+            ],
+            "columns": [
+              {
+                "code": "A1",
+                "label": "Opción 1"
+              },
+              {
+                "code": "A2",
+                "label": "Opción 2"
+              }
+            ]
+          },
+          "responseValidation": {
+            "min": 0,
+            "max": 10
+          },
+          "visibility": {
+            "condition": {
+              "type": "answered-count",
+              "responseReference": {
+                "fieldCode": "Q01"
+              },
+              "operator": "greater-than",
+              "responseItemCodes": [
+                "R1_A2"
+              ],
+              "value": 1
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "selection count subset",
+    "valid": true,
+    "contract": "SurveyStructure",
+    "value": {
+      "surveyStructureVersion": "2.1.0",
+      "id": "synthetic",
+      "fields": [
+        {
+          "id": "q1",
+          "code": "Q01",
+          "type": "multiple-choice",
+          "label": "Pregunta 1",
+          "options": [
+            {
+              "code": "A1",
+              "label": "Opción 1"
+            },
+            {
+              "code": "A2",
+              "label": "Opción 2"
+            }
+          ],
+          "visibility": {
+            "condition": {
+              "type": "selection-count",
+              "responseReference": {
+                "fieldCode": "Q01"
+              },
+              "responseItemCodes": [
+                "A2"
+              ],
+              "operator": "equals",
+              "value": 1
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "selection count unknown item",
+    "valid": false,
+    "contract": "SurveyStructure",
+    "value": {
+      "surveyStructureVersion": "2.1.0",
+      "id": "synthetic",
+      "fields": [
+        {
+          "id": "q1",
+          "code": "Q01",
+          "type": "multiple-choice",
+          "label": "Pregunta 1",
+          "options": [
+            {
+              "code": "A1",
+              "label": "Opción 1"
+            },
+            {
+              "code": "A2",
+              "label": "Opción 2"
+            }
+          ],
+          "visibility": {
+            "condition": {
+              "type": "selection-count",
+              "responseReference": {
+                "fieldCode": "Q01"
+              },
+              "responseItemCodes": [
+                "A9"
+              ],
+              "operator": "equals",
+              "value": 1
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
     "name": "old reference property rejected",
     "valid": false,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -1698,6 +3189,1354 @@
                 "fieldCode": "Q01"
               }
             }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "surrounding whitespace in field code \" Q01\"",
+    "valid": false,
+    "contract": "SurveyStructure",
+    "value": {
+      "surveyStructureVersion": "2.1.0",
+      "id": "synthetic",
+      "fields": [
+        {
+          "id": "q1",
+          "code": " Q01",
+          "type": "short-text",
+          "label": "Pregunta 1"
+        }
+      ]
+    }
+  },
+  {
+    "name": "surrounding whitespace in field code \"Q01 \"",
+    "valid": false,
+    "contract": "SurveyStructure",
+    "value": {
+      "surveyStructureVersion": "2.1.0",
+      "id": "synthetic",
+      "fields": [
+        {
+          "id": "q1",
+          "code": "Q01 ",
+          "type": "short-text",
+          "label": "Pregunta 1"
+        }
+      ]
+    }
+  },
+  {
+    "name": "surrounding whitespace in field code \"\\tQ01\"",
+    "valid": false,
+    "contract": "SurveyStructure",
+    "value": {
+      "surveyStructureVersion": "2.1.0",
+      "id": "synthetic",
+      "fields": [
+        {
+          "id": "q1",
+          "code": "\tQ01",
+          "type": "short-text",
+          "label": "Pregunta 1"
+        }
+      ]
+    }
+  },
+  {
+    "name": "surrounding whitespace in field code \"Q01\\n\"",
+    "valid": false,
+    "contract": "SurveyStructure",
+    "value": {
+      "surveyStructureVersion": "2.1.0",
+      "id": "synthetic",
+      "fields": [
+        {
+          "id": "q1",
+          "code": "Q01\n",
+          "type": "short-text",
+          "label": "Pregunta 1"
+        }
+      ]
+    }
+  },
+  {
+    "name": "surrounding whitespace in field code \" \"",
+    "valid": false,
+    "contract": "SurveyStructure",
+    "value": {
+      "surveyStructureVersion": "2.1.0",
+      "id": "synthetic",
+      "fields": [
+        {
+          "id": "q1",
+          "code": " ",
+          "type": "short-text",
+          "label": "Pregunta 1"
+        }
+      ]
+    }
+  },
+  {
+    "name": "literal punctuation in field and response-item codes",
+    "valid": true,
+    "contract": "SurveyStructure",
+    "value": {
+      "surveyStructureVersion": "2.1.0",
+      "id": "synthetic",
+      "fields": [
+        {
+          "id": "q1",
+          "code": "Q.01[part]",
+          "type": "multiple-choice",
+          "label": "Pregunta 1",
+          "options": [
+            {
+              "code": "A.1[item]",
+              "label": "Option"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "name": "surrounding whitespace in option code",
+    "valid": false,
+    "contract": "SurveyStructure",
+    "value": {
+      "surveyStructureVersion": "2.1.0",
+      "id": "synthetic",
+      "fields": [
+        {
+          "id": "q1",
+          "code": "Q01",
+          "type": "multiple-choice",
+          "label": "Pregunta 1",
+          "options": [
+            {
+              "code": " A1",
+              "label": "Option"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "name": "surrounding whitespace in subquestion code",
+    "valid": false,
+    "contract": "SurveyStructure",
+    "value": {
+      "surveyStructureVersion": "2.1.0",
+      "id": "synthetic",
+      "fields": [
+        {
+          "id": "q1",
+          "code": "Q01",
+          "type": "multiple-input",
+          "label": "Pregunta 1",
+          "subquestions": [
+            {
+              "code": "S1 ",
+              "label": "Input"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "name": "Other duplicates ordinary option",
+    "valid": false,
+    "contract": "SurveyStructure",
+    "value": {
+      "surveyStructureVersion": "2.1.0",
+      "id": "synthetic",
+      "fields": [
+        {
+          "id": "q1",
+          "code": "Q01",
+          "type": "multiple-choice",
+          "label": "Pregunta 1",
+          "options": [
+            {
+              "code": "A1",
+              "label": "Opción 1"
+            },
+            {
+              "code": "A2",
+              "label": "Opción 2"
+            }
+          ],
+          "other": {
+            "code": "A1",
+            "label": "Other",
+            "textResponseKey": "Q01_OTHER"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "Other response key surrounding whitespace",
+    "valid": false,
+    "contract": "SurveyStructure",
+    "value": {
+      "surveyStructureVersion": "2.1.0",
+      "id": "synthetic",
+      "fields": [
+        {
+          "id": "q1",
+          "code": "Q01",
+          "type": "multiple-choice",
+          "label": "Pregunta 1",
+          "options": [
+            {
+              "code": "A1",
+              "label": "Opción 1"
+            },
+            {
+              "code": "A2",
+              "label": "Opción 2"
+            }
+          ],
+          "other": {
+            "code": "OTHER",
+            "label": "Other",
+            "textResponseKey": " Q01_OTHER"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "incomplete ECMAScript pattern",
+    "valid": false,
+    "contract": "SurveyStructure",
+    "value": {
+      "surveyStructureVersion": "2.1.0",
+      "id": "synthetic",
+      "fields": [
+        {
+          "id": "q1",
+          "code": "Q01",
+          "type": "short-text",
+          "label": "Pregunta 1",
+          "responseValidation": {
+            "responseFormatPattern": "["
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "ECMAScript flags are not embedded",
+    "valid": false,
+    "contract": "SurveyStructure",
+    "value": {
+      "surveyStructureVersion": "2.1.0",
+      "id": "synthetic",
+      "fields": [
+        {
+          "id": "q1",
+          "code": "Q01",
+          "type": "short-text",
+          "label": "Pregunta 1",
+          "responseValidation": {
+            "responseFormatPattern": "(?i)abc"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "valid ECMAScript pattern",
+    "valid": true,
+    "contract": "SurveyStructure",
+    "value": {
+      "surveyStructureVersion": "2.1.0",
+      "id": "synthetic",
+      "fields": [
+        {
+          "id": "q1",
+          "code": "Q01",
+          "type": "short-text",
+          "label": "Pregunta 1",
+          "responseValidation": {
+            "responseFormatPattern": "[a-z]+"
+          },
+          "defaultValue": "abc"
+        }
+      ]
+    }
+  },
+  {
+    "name": "default violates explicitly anchored pattern",
+    "valid": false,
+    "contract": "SurveyStructure",
+    "value": {
+      "surveyStructureVersion": "2.1.0",
+      "id": "synthetic",
+      "fields": [
+        {
+          "id": "q1",
+          "code": "Q01",
+          "type": "short-text",
+          "label": "Pregunta 1",
+          "responseValidation": {
+            "responseFormatPattern": "^[a-z]+$"
+          },
+          "defaultValue": "abc1"
+        }
+      ]
+    }
+  },
+  {
+    "name": "pattern preserves the supplied anchors",
+    "valid": true,
+    "contract": "SurveyStructure",
+    "value": {
+      "surveyStructureVersion": "2.1.0",
+      "id": "synthetic",
+      "fields": [
+        {
+          "id": "q1",
+          "code": "Q01",
+          "type": "short-text",
+          "label": "Pregunta 1",
+          "responseValidation": {
+            "responseFormatPattern": "^[0-9]{10}"
+          },
+          "defaultValue": "5512345678ABC"
+        }
+      ]
+    }
+  },
+  {
+    "name": "pattern checks the supplied start anchor",
+    "valid": false,
+    "contract": "SurveyStructure",
+    "value": {
+      "surveyStructureVersion": "2.1.0",
+      "id": "synthetic",
+      "fields": [
+        {
+          "id": "q1",
+          "code": "Q01",
+          "type": "short-text",
+          "label": "Pregunta 1",
+          "responseValidation": {
+            "responseFormatPattern": "^[0-9]{10}"
+          },
+          "defaultValue": "A5512345678"
+        }
+      ]
+    }
+  },
+  {
+    "name": "pattern preserves the ignore-case flag",
+    "valid": true,
+    "contract": "SurveyStructure",
+    "value": {
+      "surveyStructureVersion": "2.1.0",
+      "id": "synthetic",
+      "fields": [
+        {
+          "id": "q1",
+          "code": "Q01",
+          "type": "short-text",
+          "label": "Pregunta 1",
+          "responseValidation": {
+            "responseFormatPattern": "abc",
+            "patternFlags": "i"
+          },
+          "defaultValue": "ABC"
+        }
+      ]
+    }
+  },
+  {
+    "name": "pattern options require source",
+    "valid": false,
+    "contract": "SurveyStructure",
+    "value": {
+      "surveyStructureVersion": "2.1.0",
+      "id": "synthetic",
+      "fields": [
+        {
+          "id": "q1",
+          "code": "Q01",
+          "type": "short-text",
+          "label": "Pregunta 1",
+          "responseValidation": {
+            "patternFlags": "i"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "stateful regex flags not supported",
+    "valid": false,
+    "contract": "SurveyStructure",
+    "value": {
+      "surveyStructureVersion": "2.1.0",
+      "id": "synthetic",
+      "fields": [
+        {
+          "id": "q1",
+          "code": "Q01",
+          "type": "short-text",
+          "label": "Pregunta 1",
+          "responseValidation": {
+            "responseFormatPattern": "abc",
+            "patternFlags": "g"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "default violates text minimum",
+    "valid": false,
+    "contract": "SurveyStructure",
+    "value": {
+      "surveyStructureVersion": "2.1.0",
+      "id": "synthetic",
+      "fields": [
+        {
+          "id": "q1",
+          "code": "Q01",
+          "type": "short-text",
+          "label": "Pregunta 1",
+          "responseValidation": {
+            "minLength": 5
+          },
+          "defaultValue": "a"
+        }
+      ]
+    }
+  },
+  {
+    "name": "default violates text maximum",
+    "valid": false,
+    "contract": "SurveyStructure",
+    "value": {
+      "surveyStructureVersion": "2.1.0",
+      "id": "synthetic",
+      "fields": [
+        {
+          "id": "q1",
+          "code": "Q01",
+          "type": "short-text",
+          "label": "Pregunta 1",
+          "responseValidation": {
+            "maxLength": 1
+          },
+          "defaultValue": "ab"
+        }
+      ]
+    }
+  },
+  {
+    "name": "number default below minimum",
+    "valid": false,
+    "contract": "SurveyStructure",
+    "value": {
+      "surveyStructureVersion": "2.1.0",
+      "id": "synthetic",
+      "fields": [
+        {
+          "id": "q1",
+          "code": "Q01",
+          "type": "number",
+          "label": "Pregunta 1",
+          "responseValidation": {
+            "min": 10
+          },
+          "defaultValue": 5
+        }
+      ]
+    }
+  },
+  {
+    "name": "number default above maximum",
+    "valid": false,
+    "contract": "SurveyStructure",
+    "value": {
+      "surveyStructureVersion": "2.1.0",
+      "id": "synthetic",
+      "fields": [
+        {
+          "id": "q1",
+          "code": "Q01",
+          "type": "number",
+          "label": "Pregunta 1",
+          "responseValidation": {
+            "max": 10
+          },
+          "defaultValue": 11
+        }
+      ]
+    }
+  },
+  {
+    "name": "number fractional default for integer",
+    "valid": false,
+    "contract": "SurveyStructure",
+    "value": {
+      "surveyStructureVersion": "2.1.0",
+      "id": "synthetic",
+      "fields": [
+        {
+          "id": "q1",
+          "code": "Q01",
+          "type": "number",
+          "label": "Pregunta 1",
+          "responseValidation": {
+            "integer": true
+          },
+          "defaultValue": 1.5
+        }
+      ]
+    }
+  },
+  {
+    "name": "number default at boundary",
+    "valid": true,
+    "contract": "SurveyStructure",
+    "value": {
+      "surveyStructureVersion": "2.1.0",
+      "id": "synthetic",
+      "fields": [
+        {
+          "id": "q1",
+          "code": "Q01",
+          "type": "number",
+          "label": "Pregunta 1",
+          "responseValidation": {
+            "min": 0,
+            "max": 10,
+            "integer": true
+          },
+          "defaultValue": 0
+        }
+      ]
+    }
+  },
+  {
+    "name": "range default below minimum",
+    "valid": false,
+    "contract": "SurveyStructure",
+    "value": {
+      "surveyStructureVersion": "2.1.0",
+      "id": "synthetic",
+      "fields": [
+        {
+          "id": "q1",
+          "code": "Q01",
+          "type": "range",
+          "label": "Pregunta 1",
+          "responseValidation": {
+            "min": 10
+          },
+          "defaultValue": 5
+        }
+      ]
+    }
+  },
+  {
+    "name": "range default above maximum",
+    "valid": false,
+    "contract": "SurveyStructure",
+    "value": {
+      "surveyStructureVersion": "2.1.0",
+      "id": "synthetic",
+      "fields": [
+        {
+          "id": "q1",
+          "code": "Q01",
+          "type": "range",
+          "label": "Pregunta 1",
+          "responseValidation": {
+            "max": 10
+          },
+          "defaultValue": 11
+        }
+      ]
+    }
+  },
+  {
+    "name": "range fractional default for integer",
+    "valid": false,
+    "contract": "SurveyStructure",
+    "value": {
+      "surveyStructureVersion": "2.1.0",
+      "id": "synthetic",
+      "fields": [
+        {
+          "id": "q1",
+          "code": "Q01",
+          "type": "range",
+          "label": "Pregunta 1",
+          "responseValidation": {
+            "integer": true
+          },
+          "defaultValue": 1.5
+        }
+      ]
+    }
+  },
+  {
+    "name": "range default at boundary",
+    "valid": true,
+    "contract": "SurveyStructure",
+    "value": {
+      "surveyStructureVersion": "2.1.0",
+      "id": "synthetic",
+      "fields": [
+        {
+          "id": "q1",
+          "code": "Q01",
+          "type": "range",
+          "label": "Pregunta 1",
+          "responseValidation": {
+            "min": 0,
+            "max": 10,
+            "integer": true
+          },
+          "defaultValue": 0
+        }
+      ]
+    }
+  },
+  {
+    "name": "default violates selection minimum",
+    "valid": false,
+    "contract": "SurveyStructure",
+    "value": {
+      "surveyStructureVersion": "2.1.0",
+      "id": "synthetic",
+      "fields": [
+        {
+          "id": "q1",
+          "code": "Q01",
+          "type": "multiple-choice",
+          "label": "Pregunta 1",
+          "options": [
+            {
+              "code": "A1",
+              "label": "Opción 1"
+            },
+            {
+              "code": "A2",
+              "label": "Opción 2"
+            }
+          ],
+          "defaultValue": [
+            "A1"
+          ],
+          "responseValidation": {
+            "minSelections": 2
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "default violates selection maximum",
+    "valid": false,
+    "contract": "SurveyStructure",
+    "value": {
+      "surveyStructureVersion": "2.1.0",
+      "id": "synthetic",
+      "fields": [
+        {
+          "id": "q1",
+          "code": "Q01",
+          "type": "multiple-choice",
+          "label": "Pregunta 1",
+          "options": [
+            {
+              "code": "A1",
+              "label": "Opción 1"
+            },
+            {
+              "code": "A2",
+              "label": "Opción 2"
+            }
+          ],
+          "defaultValue": [
+            "A1",
+            "A2"
+          ],
+          "responseValidation": {
+            "maxSelections": 1
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "single-choice option is a value, not response cell",
+    "valid": false,
+    "contract": "SurveyStructure",
+    "value": {
+      "surveyStructureVersion": "2.1.0",
+      "id": "synthetic",
+      "fields": [
+        {
+          "id": "q1",
+          "code": "Q01",
+          "type": "single-choice",
+          "label": "Pregunta 1",
+          "options": [
+            {
+              "code": "A1",
+              "label": "Opción 1"
+            },
+            {
+              "code": "A2",
+              "label": "Opción 2"
+            }
+          ],
+          "visibility": {
+            "condition": {
+              "type": "comparison",
+              "responseReference": {
+                "fieldCode": "Q01",
+                "responseItemCode": "A1"
+              },
+              "operator": "equals",
+              "value": true
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "single-choice scalar answer",
+    "valid": true,
+    "contract": "SurveyStructure",
+    "value": {
+      "surveyStructureVersion": "2.1.0",
+      "id": "synthetic",
+      "fields": [
+        {
+          "id": "q1",
+          "code": "Q01",
+          "type": "single-choice",
+          "label": "Pregunta 1",
+          "options": [
+            {
+              "code": "A1",
+              "label": "Opción 1"
+            },
+            {
+              "code": "A2",
+              "label": "Opción 2"
+            }
+          ],
+          "visibility": {
+            "condition": {
+              "type": "comparison",
+              "responseReference": {
+                "fieldCode": "Q01"
+              },
+              "operator": "equals",
+              "value": "A1"
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "matrix single row is scalar",
+    "valid": true,
+    "contract": "SurveyStructure",
+    "value": {
+      "surveyStructureVersion": "2.1.0",
+      "id": "synthetic",
+      "fields": [
+        {
+          "id": "q1",
+          "code": "Q01",
+          "type": "matrix",
+          "label": "Pregunta 1",
+          "matrix": {
+            "mode": "single",
+            "rows": [
+              {
+                "code": "R1",
+                "label": "Fila 1"
+              }
+            ],
+            "columns": [
+              {
+                "code": "A1",
+                "label": "Opción 1"
+              },
+              {
+                "code": "A2",
+                "label": "Opción 2"
+              }
+            ]
+          },
+          "visibility": {
+            "condition": {
+              "type": "comparison",
+              "responseReference": {
+                "fieldCode": "Q01",
+                "responseItemCode": "R1"
+              },
+              "operator": "equals",
+              "value": "A1"
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "matrix single row-column is not a response",
+    "valid": false,
+    "contract": "SurveyStructure",
+    "value": {
+      "surveyStructureVersion": "2.1.0",
+      "id": "synthetic",
+      "fields": [
+        {
+          "id": "q1",
+          "code": "Q01",
+          "type": "matrix",
+          "label": "Pregunta 1",
+          "matrix": {
+            "mode": "single",
+            "rows": [
+              {
+                "code": "R1",
+                "label": "Fila 1"
+              }
+            ],
+            "columns": [
+              {
+                "code": "A1",
+                "label": "Opción 1"
+              },
+              {
+                "code": "A2",
+                "label": "Opción 2"
+              }
+            ]
+          },
+          "visibility": {
+            "condition": {
+              "type": "comparison",
+              "responseReference": {
+                "fieldCode": "Q01",
+                "responseItemCode": "R1_A1"
+              },
+              "operator": "equals",
+              "value": true
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "numeric matrix row is not scalar",
+    "valid": false,
+    "contract": "SurveyStructure",
+    "value": {
+      "surveyStructureVersion": "2.1.0",
+      "id": "synthetic",
+      "fields": [
+        {
+          "id": "q1",
+          "code": "Q01",
+          "type": "matrix",
+          "label": "Pregunta 1",
+          "matrix": {
+            "mode": "number",
+            "rows": [
+              {
+                "code": "R1",
+                "label": "Fila 1"
+              }
+            ],
+            "columns": [
+              {
+                "code": "A1",
+                "label": "Opción 1"
+              },
+              {
+                "code": "A2",
+                "label": "Opción 2"
+              }
+            ]
+          },
+          "responseValidation": {
+            "min": 0,
+            "max": 10
+          },
+          "visibility": {
+            "condition": {
+              "type": "comparison",
+              "responseReference": {
+                "fieldCode": "Q01",
+                "responseItemCode": "R1"
+              },
+              "operator": "equals",
+              "value": 2
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "numeric matrix cell is scalar",
+    "valid": true,
+    "contract": "SurveyStructure",
+    "value": {
+      "surveyStructureVersion": "2.1.0",
+      "id": "synthetic",
+      "fields": [
+        {
+          "id": "q1",
+          "code": "Q01",
+          "type": "matrix",
+          "label": "Pregunta 1",
+          "matrix": {
+            "mode": "number",
+            "rows": [
+              {
+                "code": "R1",
+                "label": "Fila 1"
+              }
+            ],
+            "columns": [
+              {
+                "code": "A1",
+                "label": "Opción 1"
+              },
+              {
+                "code": "A2",
+                "label": "Opción 2"
+              }
+            ]
+          },
+          "responseValidation": {
+            "min": 0,
+            "max": 10
+          },
+          "visibility": {
+            "condition": {
+              "type": "comparison",
+              "responseReference": {
+                "fieldCode": "Q01",
+                "responseItemCode": "R1_A1"
+              },
+              "operator": "equals",
+              "value": 2
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "numeric comparison literal is not coerced",
+    "valid": false,
+    "contract": "SurveyStructure",
+    "value": {
+      "surveyStructureVersion": "2.1.0",
+      "id": "synthetic",
+      "fields": [
+        {
+          "id": "q1",
+          "code": "Q01",
+          "type": "matrix",
+          "label": "Pregunta 1",
+          "matrix": {
+            "mode": "number",
+            "rows": [
+              {
+                "code": "R1",
+                "label": "Fila 1"
+              }
+            ],
+            "columns": [
+              {
+                "code": "A1",
+                "label": "Opción 1"
+              },
+              {
+                "code": "A2",
+                "label": "Opción 2"
+              }
+            ]
+          },
+          "responseValidation": {
+            "min": 0,
+            "max": 10
+          },
+          "visibility": {
+            "condition": {
+              "type": "comparison",
+              "responseReference": {
+                "fieldCode": "Q01",
+                "responseItemCode": "R1_A1"
+              },
+              "operator": "equals",
+              "value": "2"
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "text matrix row is not scalar",
+    "valid": false,
+    "contract": "SurveyStructure",
+    "value": {
+      "surveyStructureVersion": "2.1.0",
+      "id": "synthetic",
+      "fields": [
+        {
+          "id": "q1",
+          "code": "Q01",
+          "type": "matrix",
+          "label": "Pregunta 1",
+          "matrix": {
+            "mode": "text",
+            "rows": [
+              {
+                "code": "R1",
+                "label": "Fila 1"
+              }
+            ],
+            "columns": [
+              {
+                "code": "A1",
+                "label": "Opción 1"
+              },
+              {
+                "code": "A2",
+                "label": "Opción 2"
+              }
+            ]
+          },
+          "visibility": {
+            "condition": {
+              "type": "comparison",
+              "responseReference": {
+                "fieldCode": "Q01",
+                "responseItemCode": "R1"
+              },
+              "operator": "equals",
+              "value": "hello"
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "text matrix cell is scalar",
+    "valid": true,
+    "contract": "SurveyStructure",
+    "value": {
+      "surveyStructureVersion": "2.1.0",
+      "id": "synthetic",
+      "fields": [
+        {
+          "id": "q1",
+          "code": "Q01",
+          "type": "matrix",
+          "label": "Pregunta 1",
+          "matrix": {
+            "mode": "text",
+            "rows": [
+              {
+                "code": "R1",
+                "label": "Fila 1"
+              }
+            ],
+            "columns": [
+              {
+                "code": "A1",
+                "label": "Opción 1"
+              },
+              {
+                "code": "A2",
+                "label": "Opción 2"
+              }
+            ]
+          },
+          "visibility": {
+            "condition": {
+              "type": "comparison",
+              "responseReference": {
+                "fieldCode": "Q01",
+                "responseItemCode": "R1_A1"
+              },
+              "operator": "equals",
+              "value": "hello"
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "dual matrix row is not scalar",
+    "valid": false,
+    "contract": "SurveyStructure",
+    "value": {
+      "surveyStructureVersion": "2.1.0",
+      "id": "synthetic",
+      "fields": [
+        {
+          "id": "q1",
+          "code": "Q01",
+          "type": "matrix",
+          "label": "Pregunta 1",
+          "matrix": {
+            "mode": "dual-single",
+            "rows": [
+              {
+                "code": "R1",
+                "label": "Fila 1"
+              }
+            ],
+            "columns": [
+              {
+                "code": "0",
+                "label": "Escala 1",
+                "options": [
+                  {
+                    "code": "A1",
+                    "label": "Opción de escala 1"
+                  }
+                ]
+              },
+              {
+                "code": "1",
+                "label": "Escala 2",
+                "options": [
+                  {
+                    "code": "B1",
+                    "label": "Opción de escala 2"
+                  }
+                ]
+              }
+            ]
+          },
+          "visibility": {
+            "condition": {
+              "type": "comparison",
+              "responseReference": {
+                "fieldCode": "Q01",
+                "responseItemCode": "R1"
+              },
+              "operator": "equals",
+              "value": "A1"
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "dual matrix cell uses own scale options",
+    "valid": true,
+    "contract": "SurveyStructure",
+    "value": {
+      "surveyStructureVersion": "2.1.0",
+      "id": "synthetic",
+      "fields": [
+        {
+          "id": "q1",
+          "code": "Q01",
+          "type": "matrix",
+          "label": "Pregunta 1",
+          "matrix": {
+            "mode": "dual-single",
+            "rows": [
+              {
+                "code": "R1",
+                "label": "Fila 1"
+              }
+            ],
+            "columns": [
+              {
+                "code": "0",
+                "label": "Escala 1",
+                "options": [
+                  {
+                    "code": "A1",
+                    "label": "Opción de escala 1"
+                  }
+                ]
+              },
+              {
+                "code": "1",
+                "label": "Escala 2",
+                "options": [
+                  {
+                    "code": "B1",
+                    "label": "Opción de escala 2"
+                  }
+                ]
+              }
+            ]
+          },
+          "visibility": {
+            "condition": {
+              "type": "comparison",
+              "responseReference": {
+                "fieldCode": "Q01",
+                "responseItemCode": "R1_1"
+              },
+              "operator": "equals",
+              "value": "B1"
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "dual matrix cell rejects other scale options",
+    "valid": false,
+    "contract": "SurveyStructure",
+    "value": {
+      "surveyStructureVersion": "2.1.0",
+      "id": "synthetic",
+      "fields": [
+        {
+          "id": "q1",
+          "code": "Q01",
+          "type": "matrix",
+          "label": "Pregunta 1",
+          "matrix": {
+            "mode": "dual-single",
+            "rows": [
+              {
+                "code": "R1",
+                "label": "Fila 1"
+              }
+            ],
+            "columns": [
+              {
+                "code": "0",
+                "label": "Escala 1",
+                "options": [
+                  {
+                    "code": "A1",
+                    "label": "Opción de escala 1"
+                  }
+                ]
+              },
+              {
+                "code": "1",
+                "label": "Escala 2",
+                "options": [
+                  {
+                    "code": "B1",
+                    "label": "Opción de escala 2"
+                  }
+                ]
+              }
+            ]
+          },
+          "visibility": {
+            "condition": {
+              "type": "comparison",
+              "responseReference": {
+                "fieldCode": "Q01",
+                "responseItemCode": "R1_1"
+              },
+              "operator": "equals",
+              "value": "A1"
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "collection cannot be compared as scalar",
+    "valid": false,
+    "contract": "SurveyStructure",
+    "value": {
+      "surveyStructureVersion": "2.1.0",
+      "id": "synthetic",
+      "fields": [
+        {
+          "id": "q1",
+          "code": "Q01",
+          "type": "multiple-choice",
+          "label": "Pregunta 1",
+          "options": [
+            {
+              "code": "A1",
+              "label": "Opción 1"
+            },
+            {
+              "code": "A2",
+              "label": "Opción 2"
+            }
+          ],
+          "visibility": {
+            "condition": {
+              "type": "comparison",
+              "responseReference": {
+                "fieldCode": "Q01"
+              },
+              "operator": "equals",
+              "value": "A1"
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "native dynamic validation preserved",
+    "valid": true,
+    "contract": "SurveyStructure",
+    "value": {
+      "surveyStructureVersion": "2.1.0",
+      "id": "synthetic",
+      "fields": [
+        {
+          "id": "q1",
+          "code": "Q01",
+          "type": "number",
+          "label": "Pregunta 1",
+          "source": {
+            "platform": "limesurvey",
+            "originDetails": [
+              {
+                "type": "limesurvey-question",
+                "version": "1.0.0",
+                "nativeValidation": {
+                  "minimumNumericValueExpression": "LOW + 1",
+                  "maximumNumericValueExpression": "HIGH - 1",
+                  "minimumAnswerExpression": "LOW",
+                  "maximumAnswerExpression": "HIGH"
+                }
+              }
+            ]
           }
         }
       ]

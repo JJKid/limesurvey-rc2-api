@@ -5,6 +5,20 @@ from .condition_parser import UnsupportedConditionError, parse_limesurvey_condit
 from .source_values import _clean_html, _text, _number, _optional_number, _compact, _yes, _issue
 from .visibility_normalizer import log_unsupported_condition
 
+
+def normalize_groups(
+    groups: List[Dict[str, Any]],
+    condition_references: Dict[str, tuple[str, Optional[str]]],
+    issues: List[Dict[str, Any]],
+) -> List[Dict[str, Any]]:
+    """Normalize in source order, then assign consecutive portable group positions."""
+    normalized = [normalize_group(group, condition_references, issues) for group in groups]
+    ordered = sorted(normalized, key=lambda group: group["order"])
+    for index, group in enumerate(ordered):
+        group["order"] = index
+    return ordered
+
+
 def normalize_group(
     group: Dict[str, Any],
     condition_references: Dict[str, tuple[str, Optional[str]]],
@@ -26,21 +40,24 @@ def normalize_group(
         result["source"] = _compact({
             "platform": "limesurvey",
             "groupId": group_id or None,
-            "extensions": ([{
+            "originDetails": ([{
                 "type": "limesurvey-group",
                 "version": "1.0.0",
                 "groupRelevanceExpression": relevance,
             }] if relevance else None),
         })
+    for rule in ("random_group", "randomization_group"):
+        if not _text(group.get(rule)).strip():
+            continue
+        result["randomizationGroup"] = _text(group[rule]).strip()
     if relevance and relevance != "1":
         try:
             condition = parse_limesurvey_condition(relevance, condition_references)
-            if condition:
-                result["visibility"] = {"condition": condition}
+            result["visibility"] = {"condition": condition if condition is not None else {"type": "constant", "value": True}}
         except UnsupportedConditionError as error:
             log_unsupported_condition(relevance, scope="group", owner=group_id)
             issues.append(_issue(
-                "warning", "INVALID_EXPRESSION", str(error),
+                "warning", error.issue_code, str(error),
                 details={"sourceExpression": relevance, "scope": "group"},
             ))
     return result

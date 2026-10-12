@@ -126,7 +126,7 @@ def test_protected_route_requires_subject_expiration_and_internal_token_type(cli
         assert response.status_code == 401
 
 
-def test_surveys_timeout_returns_503(client, auth_headers, monkeypatch):
+def test_surveys_timeout_returns_504(client, auth_headers, monkeypatch, admitted_session):
     class DummySurveyApi:
         session_key = "dummy-session"
         url = "https://ls.example.org/admin/remotecontrol"
@@ -148,6 +148,6 @@ def test_surveys_timeout_returns_503(client, auth_headers, monkeypatch):
         "/surveys",
         headers={**auth_headers, "X-LimeSurvey-Session": "abc"},
     )
-    assert response.status_code == 503, response.text
+    assert response.status_code == 504, response.text
     payload = response.json()
-    assert payload["detail"]["code"] == "LS_UNREACHABLE"
+    assert payload["detail"]["code"] == "LS_REMOTE_TIMEOUT"

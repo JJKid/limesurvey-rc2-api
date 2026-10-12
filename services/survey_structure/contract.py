@@ -9,6 +9,9 @@ from typing import Any, Dict
 
 SCHEMA_DIRECTORY = Path(__file__).resolve().parents[2] / "schemas"
 VALIDATOR_PATH = SCHEMA_DIRECTORY / "validate-survey.cjs"
+SURVEY_STRUCTURE_VERSION = json.loads(
+    (SCHEMA_DIRECTORY / "survey-structure.schema.json").read_text(encoding="utf-8")
+)["definitions"]["SurveyStructure"]["properties"]["surveyStructureVersion"]["const"]
 MAX_DOCUMENT_BYTES = 16 * 1024 * 1024
 VALIDATION_TIMEOUT_SECONDS = 5
 

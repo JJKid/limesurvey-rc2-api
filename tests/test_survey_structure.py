@@ -21,9 +21,9 @@ EXAMPLE_DIRECTORY = Path(__file__).parents[1] / "examples"
 def test_supported_lss_fixtures_produce_survey_structure(path):
     load_result = survey_structure_from_lss(path.read_bytes())
     survey = load_result["survey"]
-    assert survey["contractVersion"] == "2.0.0"
+    assert survey["surveyStructureVersion"] == "2.1.0"
     assert survey["id"]
-    extension = survey["source"]["extensions"][0]
+    extension = survey["source"]["originDetails"][0]
     assert extension["type"] == "limesurvey-survey"
     assert extension["databaseSchemaVersion"] in {"348", "623", "643", "708"}
     assert survey["fields"]
@@ -110,7 +110,7 @@ def test_synthetic_display_question_lss_maps_x_without_a_response_field():
             "groupId": "10",
             "questionId": "100",
             "nativeType": "X",
-            "extensions": [{
+            "originDetails": [{
                 "type": "limesurvey-question",
                 "version": "1.0.0",
                 "questionRelevanceExpression": "1",
@@ -172,7 +172,7 @@ def test_builder_preserves_source_expression_and_emits_portable_condition():
     })
     field = next(item for item in load_result["survey"]["fields"] if item["code"] == "FOLLOW_UP")
     extension = next(
-        item for item in field["source"]["extensions"]
+        item for item in field["source"]["originDetails"]
         if item["type"] == "limesurvey-question"
     )
     assert extension["questionRelevanceExpression"] == '900001X10X100.NAOK == "A1"'
@@ -250,8 +250,8 @@ def test_builder_normalizes_internal_child_aliases_and_type_specific_validation(
         ],
     })
     fields = {field["code"]: field for field in load_result["survey"]["fields"]}
-    assert "minSelections" not in fields["ONE_CHOICE"].get("validation", {})
-    assert "maxSelections" not in fields["ONE_CHOICE"].get("validation", {})
+    assert "minSelections" not in fields["ONE_CHOICE"].get("responseValidation", {})
+    assert "maxSelections" not in fields["ONE_CHOICE"].get("responseValidation", {})
     assert ("SERVICES", "OPTION_1") in _condition_references(fields["FOLLOW_UP"])
 
 
@@ -270,11 +270,11 @@ def test_dynamic_selection_limit_is_reported_without_inventing_a_number():
         ],
     })
     field = load_result["survey"]["fields"][0]
-    assert "minSelections" not in field.get("validation", {})
+    assert "minSelections" not in field.get("responseValidation", {})
     issue = next(item for item in load_result["issues"] if item["code"] == "INVALID_VALIDATION")
     assert issue["level"] == "warning"
     assert issue["details"] == {"rule": "min_answers", "sourceValue": "LIMIT.NAOK"}
-    extension = field["source"]["extensions"][0]
+    extension = field["source"]["originDetails"][0]
     assert extension["nativeValidation"] == {
         "minimumAnswersExpression": "LIMIT.NAOK",
     }
@@ -313,15 +313,15 @@ def test_relevant_limesurvey_attributes_are_normalized_or_retained_explicitly():
     assert fields["VISIT_DATE"]["required"] is True
     assert fields["VISIT_DATE"]["dateValueType"] == "date-time"
     assert fields["VISIT_DATE"]["rendering"] == {"dateOrder": "date-time"}
-    assert fields["SERVICES"]["validation"] == {"minSelections": 1, "maxSelections": 2}
+    assert fields["SERVICES"]["responseValidation"] == {"minSelections": 1, "maxSelections": 2}
     assert [option["code"] for option in fields["SERVICES"]["options"]] == ["SQ001", "SQ002"]
     assert fields["SERVICES"]["other"] == {
         "code": "-oth-",
         "label": "Otro",
-        "textResponseKey": "SERVICES_OTHER_value",
-        "commentResponseKey": "SERVICES_OTHER_comment",
+        "textResponseKey": "SERVICESother",
+        "commentResponseKey": "SERVICES_othercomment",
     }
-    assert fields["SERVICES"]["source"]["extensions"][0]["nativeValidation"] == {
+    assert fields["SERVICES"]["source"]["originDetails"][0]["nativeValidation"] == {
         "minimumAnswersExpression": "1",
         "maximumAnswersExpression": "2",
         "questionValidationExpression": "count(self.NAOK) <= 2",
@@ -331,7 +331,8 @@ def test_relevant_limesurvey_attributes_are_normalized_or_retained_explicitly():
 @pytest.mark.parametrize(
     ("native_type", "semantic_type"),
     [
-        ("S", "short-text"), ("T", "long-text"), ("D", "date"),
+        ("S", "short-text"), ("T", "long-text"), ("U", "long-text"), ("D", "date"),
+        ("5", "single-choice"), ("A", "matrix"), ("C", "matrix"), ("E", "matrix"), ("K", "multiple-input"),
         ("Y", "yes-no"), ("G", "gender"), ("L", "single-choice"),
         ("!", "single-choice"), ("O", "list-with-comment"),
         ("M", "multiple-choice"), ("P", "multiple-choice-with-comments"),
@@ -351,7 +352,7 @@ def test_each_supported_native_type_has_an_explicit_semantic_mapping(native_type
             }
         },
     }]
-    if native_type in {"M", "P", "Q", "F", "H", "B", ";"}:
+    if native_type in {"M", "P", "Q", "K", "A", "C", "E", "F", "H", "B", ";"}:
         questions.extend([
             {
                 "qid": "101", "gid": "10", "parent_qid": "100", "title": "SQ001",
@@ -392,7 +393,7 @@ def test_matrix_source_order_does_not_mix_row_and_column_scales():
     }
 
 
-@pytest.mark.parametrize("native_type", ["A", "C", "E", "5", "K", "U", "I", "|", "*"])
+@pytest.mark.parametrize("native_type", ["I", "|", "*", "unknown"])
 def test_unimplemented_native_type_is_reported_instead_of_disappearing(native_type):
     result = build_survey_structure({
         "survey": {"sid": "synthetic-unsupported", "language": "es"},
@@ -419,7 +420,7 @@ def test_unknown_condition_reference_becomes_an_import_warning():
 
     field = load_result["survey"]["fields"][0]
     assert "visibility" not in field
-    issue = next(item for item in load_result["issues"] if item["code"] == "INVALID_EXPRESSION")
+    issue = next(item for item in load_result["issues"] if item["code"] == "MISSING_CONDITION_REFERENCE")
     assert issue["level"] == "warning"
     assert issue["questionCode"] == "Q1"
     assert "MISSING" in issue["message"]

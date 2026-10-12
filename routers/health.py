@@ -8,15 +8,15 @@ from typing import Any, Dict
 from fastapi import APIRouter, HTTPException
 
 from core.config import APP_NAME, ENV, IS_PRODUCTION, ALLOW_IN_MEMORY_STATE
-from schemas import DetailResp
+from schemas import ServiceStatusResponse
 from infrastructure.redis_client import get_redis_client
 
 
 router = APIRouter(tags=["health"])
 
 
-@router.get("/health", response_model=DetailResp)
-async def health() -> DetailResp:
+@router.get("/health", response_model=ServiceStatusResponse)
+async def health() -> ServiceStatusResponse:
     """Report readiness, including the required session store, without credentials."""
     redis = get_redis_client()
     if redis is None:
@@ -27,7 +27,7 @@ async def health() -> DetailResp:
             await asyncio.wait_for(redis.ping(), timeout=2)
         except Exception:
             raise HTTPException(status_code=503, detail="Session store is unavailable") from None
-    return DetailResp(detail="ok")
+    return ServiceStatusResponse(detail="ok")
 
 
 @router.get("/smoke", response_model=Dict[str, Any])

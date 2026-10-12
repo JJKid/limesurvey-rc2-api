@@ -75,6 +75,17 @@ async def load_responses(
         raise InvalidResponseExportError(
             'LimeSurvey JSON export must contain a "responses" array of objects.'
         )
+    # LimeSurvey JSON exports can wrap each record in its response id:
+    # {"responses": [{"12": {"id": "12", "Q1": "A1"}}]}.
+    # Unwrap only that envelope; keep the original id and all answer values.
+    normalized = []
+    for row in responses:
+        if len(row) == 1:
+            key, value = next(iter(row.items()))
+            if key.isdecimal() and isinstance(value, dict):
+                row = value
+        normalized.append(row)
+    responses = normalized
     try:
         SurveyResponseDataset(surveyId=str(sid), responses=responses)
     except ValidationError as exc:

@@ -4,9 +4,9 @@
     "SurveyStructure": {
       "type": "object",
       "properties": {
-        "contractVersion": {
+        "surveyStructureVersion": {
           "type": "string",
-          "const": "2.0.0"
+          "const": "2.1.0"
         },
         "id": {
           "type": "string",
@@ -46,6 +46,10 @@
               "order": {
                 "type": "integer",
                 "minimum": 0
+              },
+              "randomizationGroup": {
+                "type": "string",
+                "minLength": 1
               },
               "visibility": {
                 "type": "object",
@@ -141,10 +145,42 @@
                         "properties": {
                           "type": {
                             "type": "string",
+                            "const": "pattern-match"
+                          },
+                          "responseReference": {
+                            "$ref": "#/definitions/SurveyStructure/properties/groups/items/properties/visibility/properties/condition/anyOf/0/properties/responseReference"
+                          },
+                          "pattern": {
+                            "type": "string"
+                          },
+                          "patternFlags": {
+                            "type": "string",
+                            "pattern": "^(?!.*(.).*\\1)[ims]*$"
+                          }
+                        },
+                        "required": [
+                          "type",
+                          "responseReference",
+                          "pattern"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "type": {
+                            "type": "string",
                             "const": "selection-count"
                           },
                           "responseReference": {
                             "$ref": "#/definitions/SurveyStructure/properties/groups/items/properties/visibility/properties/condition/anyOf/0/properties/responseReference"
+                          },
+                          "responseItemCodes": {
+                            "type": "array",
+                            "items": {
+                              "$ref": "#/definitions/SurveyStructure/properties/groups/items/properties/visibility/properties/condition/anyOf/0/properties/responseReference/properties/fieldCode"
+                            },
+                            "minItems": 1
                           },
                           "operator": {
                             "type": "string",
@@ -180,11 +216,14 @@
                           "responseReference": {
                             "$ref": "#/definitions/SurveyStructure/properties/groups/items/properties/visibility/properties/condition/anyOf/0/properties/responseReference"
                           },
+                          "responseItemCodes": {
+                            "$ref": "#/definitions/SurveyStructure/properties/groups/items/properties/visibility/properties/condition/anyOf/3/properties/responseItemCodes"
+                          },
                           "operator": {
-                            "$ref": "#/definitions/SurveyStructure/properties/groups/items/properties/visibility/properties/condition/anyOf/2/properties/operator"
+                            "$ref": "#/definitions/SurveyStructure/properties/groups/items/properties/visibility/properties/condition/anyOf/3/properties/operator"
                           },
                           "value": {
-                            "$ref": "#/definitions/SurveyStructure/properties/groups/items/properties/visibility/properties/condition/anyOf/2/properties/value"
+                            "$ref": "#/definitions/SurveyStructure/properties/groups/items/properties/visibility/properties/condition/anyOf/3/properties/value"
                           }
                         },
                         "required": [
@@ -192,6 +231,43 @@
                           "responseReference",
                           "operator",
                           "value"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "type": {
+                            "type": "string",
+                            "const": "numeric-aggregate"
+                          },
+                          "responseReference": {
+                            "$ref": "#/definitions/SurveyStructure/properties/groups/items/properties/visibility/properties/condition/anyOf/0/properties/responseReference"
+                          },
+                          "responseItemCodes": {
+                            "$ref": "#/definitions/SurveyStructure/properties/groups/items/properties/visibility/properties/condition/anyOf/3/properties/responseItemCodes"
+                          },
+                          "operator": {
+                            "$ref": "#/definitions/SurveyStructure/properties/groups/items/properties/visibility/properties/condition/anyOf/3/properties/operator"
+                          },
+                          "value": {
+                            "type": "number"
+                          },
+                          "aggregation": {
+                            "type": "string",
+                            "enum": [
+                              "sum",
+                              "min",
+                              "max"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "type",
+                          "responseReference",
+                          "operator",
+                          "value",
+                          "aggregation"
                         ],
                         "additionalProperties": false
                       },
@@ -271,7 +347,7 @@
                   "groupId": {
                     "type": "string"
                   },
-                  "extensions": {
+                  "originDetails": {
                     "type": "array",
                     "items": {
                       "anyOf": [
@@ -304,6 +380,56 @@
                   "platform"
                 ],
                 "additionalProperties": false
+              },
+              "navigation": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "condition": {
+                      "$ref": "#/definitions/SurveyStructure/properties/groups/items/properties/visibility/properties/condition"
+                    },
+                    "destination": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "action": {
+                              "type": "string",
+                              "enum": [
+                                "next",
+                                "end",
+                                "start"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "action"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "groupId": {
+                              "type": "string",
+                              "minLength": 1
+                            }
+                          },
+                          "required": [
+                            "groupId"
+                          ],
+                          "additionalProperties": false
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "condition",
+                    "destination"
+                  ],
+                  "additionalProperties": false
+                }
               }
             },
             "required": [
@@ -348,14 +474,64 @@
                   "help": {
                     "type": "string"
                   },
+                  "images": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "url": {
+                          "type": "string",
+                          "format": "uri"
+                        },
+                        "alt": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "url",
+                        "alt"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
                   "required": {
                     "type": "boolean"
+                  },
+                  "grading": {
+                    "type": "object",
+                    "properties": {
+                      "points": {
+                        "type": "number",
+                        "minimum": 0
+                      },
+                      "correctAnswers": {
+                        "type": "array",
+                        "items": {
+                          "$ref": "#/definitions/SurveyStructure/properties/groups/items/properties/visibility/properties/condition/anyOf/0/properties/value"
+                        },
+                        "minItems": 1
+                      },
+                      "whenRight": {
+                        "type": "string"
+                      },
+                      "whenWrong": {
+                        "type": "string"
+                      },
+                      "generalFeedback": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "points",
+                      "correctAnswers"
+                    ],
+                    "additionalProperties": false
                   },
                   "order": {
                     "type": "integer",
                     "minimum": 0
                   },
-                  "validation": {
+                  "responseValidation": {
                     "type": "object",
                     "properties": {
                       "min": {
@@ -363,6 +539,20 @@
                       },
                       "max": {
                         "type": "number"
+                      },
+                      "dateMin": {
+                        "type": "string",
+                        "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                      },
+                      "dateMax": {
+                        "$ref": "#/definitions/SurveyStructure/properties/fields/items/anyOf/0/properties/responseValidation/properties/dateMin"
+                      },
+                      "rangeBehavior": {
+                        "type": "string",
+                        "enum": [
+                          "warning",
+                          "error"
+                        ]
                       },
                       "minLength": {
                         "type": "integer",
@@ -380,11 +570,64 @@
                         "type": "integer",
                         "minimum": 0
                       },
+                      "minAnswers": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "maxAnswers": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
                       "integer": {
                         "type": "boolean"
                       },
-                      "pattern": {
+                      "numericText": {
+                        "type": "boolean"
+                      },
+                      "itemMin": {
+                        "type": "number"
+                      },
+                      "itemMax": {
+                        "type": "number"
+                      },
+                      "sumMin": {
+                        "type": "number"
+                      },
+                      "sumMax": {
+                        "type": "number"
+                      },
+                      "sumEquals": {
+                        "type": "number"
+                      },
+                      "itemMinReference": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "itemMaxReference": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "sumMinReference": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "sumMaxReference": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "sumEqualsReference": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "sumAllowsMissing": {
+                        "type": "boolean"
+                      },
+                      "responseFormatPattern": {
                         "type": "string"
+                      },
+                      "patternFlags": {
+                        "type": "string",
+                        "pattern": "^(?!.*(.).*\\1)[ims]*$"
                       },
                       "messages": {
                         "type": "object",
@@ -410,14 +653,18 @@
                           "checkbox",
                           "slider",
                           "radio-group",
+                          "button-group",
+                          "emoticon-slider",
                           "dropdown",
                           "toggle",
                           "checkbox-group-with-comments",
                           "gender-selector",
                           "matrix-grid",
                           "multiple-input-list",
+                          "rating",
                           "numbered-radio-group",
                           "ranking-list",
+                          "checkbox-group",
                           "custom"
                         ]
                       },
@@ -428,6 +675,9 @@
                         "type": "boolean"
                       },
                       "disabled": {
+                        "type": "boolean"
+                      },
+                      "hidden": {
                         "type": "boolean"
                       },
                       "inputType": {
@@ -460,6 +710,62 @@
                           "date-time",
                           "time-date"
                         ]
+                      },
+                      "dateFormat": {
+                        "type": "string",
+                        "enum": [
+                          "dmy",
+                          "mdy",
+                          "ymd"
+                        ]
+                      },
+                      "dateDropdowns": {
+                        "type": "boolean"
+                      },
+                      "monthLabelStyle": {
+                        "type": "string",
+                        "enum": [
+                          "short",
+                          "long",
+                          "numeric"
+                        ]
+                      },
+                      "reverseYearOrder": {
+                        "type": "boolean"
+                      },
+                      "yearMin": {
+                        "type": "integer"
+                      },
+                      "yearMax": {
+                        "type": "integer"
+                      },
+                      "randomizationGroup": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "searchable": {
+                        "type": "boolean"
+                      },
+                      "optionsLayout": {
+                        "type": "string",
+                        "enum": [
+                          "horizontal",
+                          "vertical"
+                        ]
+                      },
+                      "ratingIcon": {
+                        "type": "string",
+                        "enum": [
+                          "star",
+                          "heart",
+                          "thumb-up"
+                        ]
+                      },
+                      "scaleMinLabel": {
+                        "type": "string"
+                      },
+                      "scaleMaxLabel": {
+                        "type": "string"
                       }
                     },
                     "additionalProperties": false
@@ -525,13 +831,12 @@
                             }
                           },
                           "required": [
-                            "responseItemCode",
                             "aliases"
                           ],
                           "additionalProperties": false
                         }
                       },
-                      "extensions": {
+                      "originDetails": {
                         "type": "array",
                         "items": {
                           "anyOf": [
@@ -590,9 +895,90 @@
                                     },
                                     "cellStepExpression": {
                                       "type": "string"
+                                    },
+                                    "minimumDateExpression": {
+                                      "type": "string"
+                                    },
+                                    "maximumDateExpression": {
+                                      "type": "string"
+                                    },
+                                    "maximumCharactersExpression": {
+                                      "type": "string"
+                                    },
+                                    "maximumRankingItemsExpression": {
+                                      "type": "string"
+                                    },
+                                    "regularExpression": {
+                                      "type": "string"
+                                    },
+                                    "minimumNumericAnswerValueExpression": {
+                                      "type": "string"
+                                    },
+                                    "maximumNumericAnswerValueExpression": {
+                                      "type": "string"
                                     }
                                   },
                                   "additionalProperties": false
+                                },
+                                "unconvertedAttributes": {
+                                  "type": "object",
+                                  "additionalProperties": {
+                                    "$ref": "#/definitions/SurveyStructure/properties/groups/items/properties/visibility/properties/condition/anyOf/0/properties/value"
+                                  }
+                                }
+                              },
+                              "required": [
+                                "type",
+                                "version"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "type": {
+                                  "type": "string",
+                                  "const": "redcap-question"
+                                },
+                                "version": {
+                                  "type": "string",
+                                  "const": "1.0.0"
+                                },
+                                "identifier": {
+                                  "type": "boolean"
+                                },
+                                "customAlignment": {
+                                  "type": "string"
+                                },
+                                "sectionHeader": {
+                                  "type": "string"
+                                },
+                                "requiredField": {
+                                  "type": "string"
+                                },
+                                "validationType": {
+                                  "type": "string"
+                                },
+                                "validationMin": {
+                                  "type": "string"
+                                },
+                                "validationMax": {
+                                  "type": "string"
+                                },
+                                "branchingLogic": {
+                                  "type": "string"
+                                },
+                                "questionNumber": {
+                                  "type": "string"
+                                },
+                                "fieldAnnotation": {
+                                  "type": "string"
+                                },
+                                "nativeMetadata": {
+                                  "type": "object",
+                                  "additionalProperties": {
+                                    "type": "string"
+                                  }
                                 }
                               },
                               "required": [
@@ -621,6 +1007,15 @@
                         "label": {
                           "type": "string"
                         },
+                        "commentResponseKey": {
+                          "$ref": "#/definitions/SurveyStructure/properties/groups/items/properties/visibility/properties/condition/anyOf/0/properties/responseReference/properties/fieldCode"
+                        },
+                        "exclusive": {
+                          "type": "boolean"
+                        },
+                        "visibility": {
+                          "$ref": "#/definitions/SurveyStructure/properties/groups/items/properties/visibility"
+                        },
                         "order": {
                           "type": "integer",
                           "minimum": 0
@@ -632,6 +1027,9 @@
                       ],
                       "additionalProperties": false
                     }
+                  },
+                  "commentResponseKey": {
+                    "$ref": "#/definitions/SurveyStructure/properties/groups/items/properties/visibility/properties/condition/anyOf/0/properties/responseReference/properties/fieldCode"
                   },
                   "defaultValue": {
                     "type": "string"
@@ -651,6 +1049,12 @@
                       },
                       "commentResponseKey": {
                         "$ref": "#/definitions/SurveyStructure/properties/groups/items/properties/visibility/properties/condition/anyOf/0/properties/responseReference/properties/fieldCode"
+                      },
+                      "textRequired": {
+                        "type": "boolean"
+                      },
+                      "commentRequired": {
+                        "type": "boolean"
                       }
                     },
                     "required": [
@@ -699,14 +1103,20 @@
                   "help": {
                     "$ref": "#/definitions/SurveyStructure/properties/fields/items/anyOf/0/properties/help"
                   },
+                  "images": {
+                    "$ref": "#/definitions/SurveyStructure/properties/fields/items/anyOf/0/properties/images"
+                  },
                   "required": {
                     "$ref": "#/definitions/SurveyStructure/properties/fields/items/anyOf/0/properties/required"
+                  },
+                  "grading": {
+                    "$ref": "#/definitions/SurveyStructure/properties/fields/items/anyOf/0/properties/grading"
                   },
                   "order": {
                     "$ref": "#/definitions/SurveyStructure/properties/fields/items/anyOf/0/properties/order"
                   },
-                  "validation": {
-                    "$ref": "#/definitions/SurveyStructure/properties/fields/items/anyOf/0/properties/validation"
+                  "responseValidation": {
+                    "$ref": "#/definitions/SurveyStructure/properties/fields/items/anyOf/0/properties/responseValidation"
                   },
                   "visibility": {
                     "$ref": "#/definitions/SurveyStructure/properties/fields/items/anyOf/0/properties/visibility"
@@ -770,14 +1180,20 @@
                   "help": {
                     "$ref": "#/definitions/SurveyStructure/properties/fields/items/anyOf/0/properties/help"
                   },
+                  "images": {
+                    "$ref": "#/definitions/SurveyStructure/properties/fields/items/anyOf/0/properties/images"
+                  },
                   "required": {
                     "$ref": "#/definitions/SurveyStructure/properties/fields/items/anyOf/0/properties/required"
+                  },
+                  "grading": {
+                    "$ref": "#/definitions/SurveyStructure/properties/fields/items/anyOf/0/properties/grading"
                   },
                   "order": {
                     "$ref": "#/definitions/SurveyStructure/properties/fields/items/anyOf/0/properties/order"
                   },
-                  "validation": {
-                    "$ref": "#/definitions/SurveyStructure/properties/fields/items/anyOf/0/properties/validation"
+                  "responseValidation": {
+                    "$ref": "#/definitions/SurveyStructure/properties/fields/items/anyOf/0/properties/responseValidation"
                   },
                   "visibility": {
                     "$ref": "#/definitions/SurveyStructure/properties/fields/items/anyOf/0/properties/visibility"
@@ -801,13 +1217,80 @@
                       "rows": {
                         "type": "array",
                         "items": {
-                          "$ref": "#/definitions/SurveyStructure/properties/fields/items/anyOf/0/properties/options/items"
+                          "type": "object",
+                          "properties": {
+                            "code": {
+                              "$ref": "#/definitions/SurveyStructure/properties/groups/items/properties/visibility/properties/condition/anyOf/0/properties/responseReference/properties/fieldCode"
+                            },
+                            "label": {
+                              "$ref": "#/definitions/SurveyStructure/properties/fields/items/anyOf/0/properties/options/items/properties/label"
+                            },
+                            "visibility": {
+                              "$ref": "#/definitions/SurveyStructure/properties/groups/items/properties/visibility"
+                            },
+                            "order": {
+                              "$ref": "#/definitions/SurveyStructure/properties/fields/items/anyOf/0/properties/options/items/properties/order"
+                            },
+                            "grading": {
+                              "$ref": "#/definitions/SurveyStructure/properties/fields/items/anyOf/0/properties/grading"
+                            },
+                            "required": {
+                              "type": "boolean"
+                            }
+                          },
+                          "required": [
+                            "code",
+                            "label"
+                          ],
+                          "additionalProperties": false
                         }
                       },
                       "columns": {
                         "type": "array",
                         "items": {
-                          "$ref": "#/definitions/SurveyStructure/properties/fields/items/anyOf/0/properties/options/items"
+                          "type": "object",
+                          "properties": {
+                            "code": {
+                              "$ref": "#/definitions/SurveyStructure/properties/groups/items/properties/visibility/properties/condition/anyOf/0/properties/responseReference/properties/fieldCode"
+                            },
+                            "label": {
+                              "$ref": "#/definitions/SurveyStructure/properties/fields/items/anyOf/0/properties/options/items/properties/label"
+                            },
+                            "visibility": {
+                              "$ref": "#/definitions/SurveyStructure/properties/fields/items/anyOf/0/properties/options/items/properties/visibility"
+                            },
+                            "order": {
+                              "$ref": "#/definitions/SurveyStructure/properties/fields/items/anyOf/0/properties/options/items/properties/order"
+                            }
+                          },
+                          "required": [
+                            "code",
+                            "label"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "cells": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "rowCode": {
+                              "$ref": "#/definitions/SurveyStructure/properties/groups/items/properties/visibility/properties/condition/anyOf/0/properties/responseReference/properties/fieldCode"
+                            },
+                            "columnCode": {
+                              "$ref": "#/definitions/SurveyStructure/properties/groups/items/properties/visibility/properties/condition/anyOf/0/properties/responseReference/properties/fieldCode"
+                            },
+                            "visibility": {
+                              "$ref": "#/definitions/SurveyStructure/properties/groups/items/properties/visibility"
+                            }
+                          },
+                          "required": [
+                            "rowCode",
+                            "columnCode",
+                            "visibility"
+                          ],
+                          "additionalProperties": false
                         }
                       }
                     },
@@ -859,14 +1342,20 @@
                   "help": {
                     "$ref": "#/definitions/SurveyStructure/properties/fields/items/anyOf/0/properties/help"
                   },
+                  "images": {
+                    "$ref": "#/definitions/SurveyStructure/properties/fields/items/anyOf/0/properties/images"
+                  },
                   "required": {
                     "$ref": "#/definitions/SurveyStructure/properties/fields/items/anyOf/0/properties/required"
+                  },
+                  "grading": {
+                    "$ref": "#/definitions/SurveyStructure/properties/fields/items/anyOf/0/properties/grading"
                   },
                   "order": {
                     "$ref": "#/definitions/SurveyStructure/properties/fields/items/anyOf/0/properties/order"
                   },
-                  "validation": {
-                    "$ref": "#/definitions/SurveyStructure/properties/fields/items/anyOf/0/properties/validation"
+                  "responseValidation": {
+                    "$ref": "#/definitions/SurveyStructure/properties/fields/items/anyOf/0/properties/responseValidation"
                   },
                   "visibility": {
                     "$ref": "#/definitions/SurveyStructure/properties/fields/items/anyOf/0/properties/visibility"
@@ -892,6 +1381,9 @@
                       },
                       "columns": {
                         "$ref": "#/definitions/SurveyStructure/properties/fields/items/anyOf/2/properties/matrix/properties/columns"
+                      },
+                      "cells": {
+                        "$ref": "#/definitions/SurveyStructure/properties/fields/items/anyOf/2/properties/matrix/properties/cells"
                       }
                     },
                     "required": [
@@ -945,14 +1437,20 @@
                   "help": {
                     "$ref": "#/definitions/SurveyStructure/properties/fields/items/anyOf/0/properties/help"
                   },
+                  "images": {
+                    "$ref": "#/definitions/SurveyStructure/properties/fields/items/anyOf/0/properties/images"
+                  },
                   "required": {
                     "$ref": "#/definitions/SurveyStructure/properties/fields/items/anyOf/0/properties/required"
+                  },
+                  "grading": {
+                    "$ref": "#/definitions/SurveyStructure/properties/fields/items/anyOf/0/properties/grading"
                   },
                   "order": {
                     "$ref": "#/definitions/SurveyStructure/properties/fields/items/anyOf/0/properties/order"
                   },
-                  "validation": {
-                    "$ref": "#/definitions/SurveyStructure/properties/fields/items/anyOf/0/properties/validation"
+                  "responseValidation": {
+                    "$ref": "#/definitions/SurveyStructure/properties/fields/items/anyOf/0/properties/responseValidation"
                   },
                   "visibility": {
                     "$ref": "#/definitions/SurveyStructure/properties/fields/items/anyOf/0/properties/visibility"
@@ -978,6 +1476,9 @@
                       },
                       "columns": {
                         "$ref": "#/definitions/SurveyStructure/properties/fields/items/anyOf/2/properties/matrix/properties/columns"
+                      },
+                      "cells": {
+                        "$ref": "#/definitions/SurveyStructure/properties/fields/items/anyOf/2/properties/matrix/properties/cells"
                       }
                     },
                     "required": [
@@ -1031,14 +1532,20 @@
                   "help": {
                     "$ref": "#/definitions/SurveyStructure/properties/fields/items/anyOf/0/properties/help"
                   },
+                  "images": {
+                    "$ref": "#/definitions/SurveyStructure/properties/fields/items/anyOf/0/properties/images"
+                  },
                   "required": {
                     "$ref": "#/definitions/SurveyStructure/properties/fields/items/anyOf/0/properties/required"
+                  },
+                  "grading": {
+                    "$ref": "#/definitions/SurveyStructure/properties/fields/items/anyOf/0/properties/grading"
                   },
                   "order": {
                     "$ref": "#/definitions/SurveyStructure/properties/fields/items/anyOf/0/properties/order"
                   },
-                  "validation": {
-                    "$ref": "#/definitions/SurveyStructure/properties/fields/items/anyOf/0/properties/validation"
+                  "responseValidation": {
+                    "$ref": "#/definitions/SurveyStructure/properties/fields/items/anyOf/0/properties/responseValidation"
                   },
                   "visibility": {
                     "$ref": "#/definitions/SurveyStructure/properties/fields/items/anyOf/0/properties/visibility"
@@ -1064,6 +1571,9 @@
                       },
                       "columns": {
                         "$ref": "#/definitions/SurveyStructure/properties/fields/items/anyOf/2/properties/matrix/properties/columns"
+                      },
+                      "cells": {
+                        "$ref": "#/definitions/SurveyStructure/properties/fields/items/anyOf/2/properties/matrix/properties/cells"
                       }
                     },
                     "required": [
@@ -1117,14 +1627,20 @@
                   "help": {
                     "$ref": "#/definitions/SurveyStructure/properties/fields/items/anyOf/0/properties/help"
                   },
+                  "images": {
+                    "$ref": "#/definitions/SurveyStructure/properties/fields/items/anyOf/0/properties/images"
+                  },
                   "required": {
                     "$ref": "#/definitions/SurveyStructure/properties/fields/items/anyOf/0/properties/required"
+                  },
+                  "grading": {
+                    "$ref": "#/definitions/SurveyStructure/properties/fields/items/anyOf/0/properties/grading"
                   },
                   "order": {
                     "$ref": "#/definitions/SurveyStructure/properties/fields/items/anyOf/0/properties/order"
                   },
-                  "validation": {
-                    "$ref": "#/definitions/SurveyStructure/properties/fields/items/anyOf/0/properties/validation"
+                  "responseValidation": {
+                    "$ref": "#/definitions/SurveyStructure/properties/fields/items/anyOf/0/properties/responseValidation"
                   },
                   "visibility": {
                     "$ref": "#/definitions/SurveyStructure/properties/fields/items/anyOf/0/properties/visibility"
@@ -1159,13 +1675,16 @@
                             "label": {
                               "$ref": "#/definitions/SurveyStructure/properties/fields/items/anyOf/0/properties/options/items/properties/label"
                             },
+                            "visibility": {
+                              "$ref": "#/definitions/SurveyStructure/properties/fields/items/anyOf/0/properties/options/items/properties/visibility"
+                            },
                             "order": {
                               "$ref": "#/definitions/SurveyStructure/properties/fields/items/anyOf/0/properties/options/items/properties/order"
                             },
                             "options": {
                               "type": "array",
                               "items": {
-                                "$ref": "#/definitions/SurveyStructure/properties/fields/items/anyOf/0/properties/options/items"
+                                "$ref": "#/definitions/SurveyStructure/properties/fields/items/anyOf/2/properties/matrix/properties/columns/items"
                               },
                               "minItems": 1
                             }
@@ -1179,6 +1698,9 @@
                         },
                         "minItems": 2,
                         "maxItems": 2
+                      },
+                      "cells": {
+                        "$ref": "#/definitions/SurveyStructure/properties/fields/items/anyOf/2/properties/matrix/properties/cells"
                       }
                     },
                     "required": [
@@ -1232,14 +1754,20 @@
                   "help": {
                     "$ref": "#/definitions/SurveyStructure/properties/fields/items/anyOf/0/properties/help"
                   },
+                  "images": {
+                    "$ref": "#/definitions/SurveyStructure/properties/fields/items/anyOf/0/properties/images"
+                  },
                   "required": {
                     "$ref": "#/definitions/SurveyStructure/properties/fields/items/anyOf/0/properties/required"
+                  },
+                  "grading": {
+                    "$ref": "#/definitions/SurveyStructure/properties/fields/items/anyOf/0/properties/grading"
                   },
                   "order": {
                     "$ref": "#/definitions/SurveyStructure/properties/fields/items/anyOf/0/properties/order"
                   },
-                  "validation": {
-                    "$ref": "#/definitions/SurveyStructure/properties/fields/items/anyOf/0/properties/validation"
+                  "responseValidation": {
+                    "$ref": "#/definitions/SurveyStructure/properties/fields/items/anyOf/0/properties/responseValidation"
                   },
                   "visibility": {
                     "$ref": "#/definitions/SurveyStructure/properties/fields/items/anyOf/0/properties/visibility"
@@ -1323,14 +1851,20 @@
                   "help": {
                     "$ref": "#/definitions/SurveyStructure/properties/fields/items/anyOf/0/properties/help"
                   },
+                  "images": {
+                    "$ref": "#/definitions/SurveyStructure/properties/fields/items/anyOf/0/properties/images"
+                  },
                   "required": {
                     "$ref": "#/definitions/SurveyStructure/properties/fields/items/anyOf/0/properties/required"
+                  },
+                  "grading": {
+                    "$ref": "#/definitions/SurveyStructure/properties/fields/items/anyOf/0/properties/grading"
                   },
                   "order": {
                     "$ref": "#/definitions/SurveyStructure/properties/fields/items/anyOf/0/properties/order"
                   },
-                  "validation": {
-                    "$ref": "#/definitions/SurveyStructure/properties/fields/items/anyOf/0/properties/validation"
+                  "responseValidation": {
+                    "$ref": "#/definitions/SurveyStructure/properties/fields/items/anyOf/0/properties/responseValidation"
                   },
                   "visibility": {
                     "$ref": "#/definitions/SurveyStructure/properties/fields/items/anyOf/0/properties/visibility"
@@ -1384,14 +1918,20 @@
                   "help": {
                     "$ref": "#/definitions/SurveyStructure/properties/fields/items/anyOf/0/properties/help"
                   },
+                  "images": {
+                    "$ref": "#/definitions/SurveyStructure/properties/fields/items/anyOf/0/properties/images"
+                  },
                   "required": {
                     "$ref": "#/definitions/SurveyStructure/properties/fields/items/anyOf/0/properties/required"
+                  },
+                  "grading": {
+                    "$ref": "#/definitions/SurveyStructure/properties/fields/items/anyOf/0/properties/grading"
                   },
                   "order": {
                     "$ref": "#/definitions/SurveyStructure/properties/fields/items/anyOf/0/properties/order"
                   },
-                  "validation": {
-                    "$ref": "#/definitions/SurveyStructure/properties/fields/items/anyOf/0/properties/validation"
+                  "responseValidation": {
+                    "$ref": "#/definitions/SurveyStructure/properties/fields/items/anyOf/0/properties/responseValidation"
                   },
                   "visibility": {
                     "$ref": "#/definitions/SurveyStructure/properties/fields/items/anyOf/0/properties/visibility"
@@ -1405,8 +1945,22 @@
                   "source": {
                     "$ref": "#/definitions/SurveyStructure/properties/fields/items/anyOf/0/properties/source"
                   },
+                  "responseValueType": {
+                    "type": "string",
+                    "enum": [
+                      "number",
+                      "text"
+                    ]
+                  },
                   "defaultValue": {
-                    "type": "number"
+                    "anyOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "string"
+                      }
+                    ]
                   }
                 },
                 "required": [
@@ -1442,14 +1996,20 @@
                   "help": {
                     "$ref": "#/definitions/SurveyStructure/properties/fields/items/anyOf/0/properties/help"
                   },
+                  "images": {
+                    "$ref": "#/definitions/SurveyStructure/properties/fields/items/anyOf/0/properties/images"
+                  },
                   "required": {
                     "$ref": "#/definitions/SurveyStructure/properties/fields/items/anyOf/0/properties/required"
+                  },
+                  "grading": {
+                    "$ref": "#/definitions/SurveyStructure/properties/fields/items/anyOf/0/properties/grading"
                   },
                   "order": {
                     "$ref": "#/definitions/SurveyStructure/properties/fields/items/anyOf/0/properties/order"
                   },
-                  "validation": {
-                    "$ref": "#/definitions/SurveyStructure/properties/fields/items/anyOf/0/properties/validation"
+                  "responseValidation": {
+                    "$ref": "#/definitions/SurveyStructure/properties/fields/items/anyOf/0/properties/responseValidation"
                   },
                   "visibility": {
                     "$ref": "#/definitions/SurveyStructure/properties/fields/items/anyOf/0/properties/visibility"
@@ -1468,6 +2028,7 @@
                     "enum": [
                       "date",
                       "month-year",
+                      "month-day",
                       "date-time",
                       "time",
                       "year"
@@ -1511,14 +2072,20 @@
                   "help": {
                     "$ref": "#/definitions/SurveyStructure/properties/fields/items/anyOf/0/properties/help"
                   },
+                  "images": {
+                    "$ref": "#/definitions/SurveyStructure/properties/fields/items/anyOf/0/properties/images"
+                  },
                   "required": {
                     "$ref": "#/definitions/SurveyStructure/properties/fields/items/anyOf/0/properties/required"
+                  },
+                  "grading": {
+                    "$ref": "#/definitions/SurveyStructure/properties/fields/items/anyOf/0/properties/grading"
                   },
                   "order": {
                     "$ref": "#/definitions/SurveyStructure/properties/fields/items/anyOf/0/properties/order"
                   },
-                  "validation": {
-                    "$ref": "#/definitions/SurveyStructure/properties/fields/items/anyOf/0/properties/validation"
+                  "responseValidation": {
+                    "$ref": "#/definitions/SurveyStructure/properties/fields/items/anyOf/0/properties/responseValidation"
                   },
                   "visibility": {
                     "$ref": "#/definitions/SurveyStructure/properties/fields/items/anyOf/0/properties/visibility"
@@ -1569,14 +2136,20 @@
                   "help": {
                     "$ref": "#/definitions/SurveyStructure/properties/fields/items/anyOf/0/properties/help"
                   },
+                  "images": {
+                    "$ref": "#/definitions/SurveyStructure/properties/fields/items/anyOf/0/properties/images"
+                  },
                   "required": {
                     "$ref": "#/definitions/SurveyStructure/properties/fields/items/anyOf/0/properties/required"
+                  },
+                  "grading": {
+                    "$ref": "#/definitions/SurveyStructure/properties/fields/items/anyOf/0/properties/grading"
                   },
                   "order": {
                     "$ref": "#/definitions/SurveyStructure/properties/fields/items/anyOf/0/properties/order"
                   },
-                  "validation": {
-                    "$ref": "#/definitions/SurveyStructure/properties/fields/items/anyOf/0/properties/validation"
+                  "responseValidation": {
+                    "$ref": "#/definitions/SurveyStructure/properties/fields/items/anyOf/0/properties/responseValidation"
                   },
                   "visibility": {
                     "$ref": "#/definitions/SurveyStructure/properties/fields/items/anyOf/0/properties/visibility"
@@ -1624,14 +2197,20 @@
                   "help": {
                     "$ref": "#/definitions/SurveyStructure/properties/fields/items/anyOf/0/properties/help"
                   },
+                  "images": {
+                    "$ref": "#/definitions/SurveyStructure/properties/fields/items/anyOf/0/properties/images"
+                  },
                   "required": {
                     "$ref": "#/definitions/SurveyStructure/properties/fields/items/anyOf/0/properties/required"
+                  },
+                  "grading": {
+                    "$ref": "#/definitions/SurveyStructure/properties/fields/items/anyOf/0/properties/grading"
                   },
                   "order": {
                     "$ref": "#/definitions/SurveyStructure/properties/fields/items/anyOf/0/properties/order"
                   },
-                  "validation": {
-                    "$ref": "#/definitions/SurveyStructure/properties/fields/items/anyOf/0/properties/validation"
+                  "responseValidation": {
+                    "$ref": "#/definitions/SurveyStructure/properties/fields/items/anyOf/0/properties/responseValidation"
                   },
                   "visibility": {
                     "$ref": "#/definitions/SurveyStructure/properties/fields/items/anyOf/0/properties/visibility"
@@ -1732,7 +2311,7 @@
               "type": "string",
               "format": "date-time"
             },
-            "extensions": {
+            "originDetails": {
               "type": "array",
               "items": {
                 "anyOf": [
@@ -1756,6 +2335,32 @@
                       "version"
                     ],
                     "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "const": "redcap-survey"
+                      },
+                      "version": {
+                        "type": "string",
+                        "const": "1.0.0"
+                      },
+                      "targetCollectionMode": {
+                        "type": "string",
+                        "enum": [
+                          "survey",
+                          "data-entry",
+                          "unknown"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "type",
+                      "version"
+                    ],
+                    "additionalProperties": false
                   }
                 ]
               }
@@ -1768,7 +2373,7 @@
         }
       },
       "required": [
-        "contractVersion",
+        "surveyStructureVersion",
         "id",
         "fields"
       ],

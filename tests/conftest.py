@@ -60,3 +60,17 @@ def auth_headers():
         headers={"typ": JWT_TOKEN_TYPE},
     )
     return {"Authorization": f"Bearer {token}"}
+
+
+@pytest.fixture
+def admitted_session(monkeypatch):
+    """Route unit tests keep JWT/dependency logic but fake local session storage."""
+    from unittest.mock import AsyncMock
+    from repositories.session_repository import LimeSurveySessionRecord, session_repository
+    record = LimeSurveySessionRecord(
+        url="https://example.test/remotecontrol", username="test", remote_session_key="synthetic",
+        owner_subject="pytest-user", owner_issuer=FORM_BUILDER_SERVICE_JWT_ISSUER,
+        expires_at=__import__("time").time() + 60,
+    )
+    monkeypatch.setattr(session_repository, "find", AsyncMock(return_value=record))
+    monkeypatch.setattr(session_repository, "renew_activity", AsyncMock(return_value=True))

@@ -1,6 +1,7 @@
 """Normalize field visibility and report unsupported syntax without executing it."""
 
 import logging
+import os
 import re
 from typing import Any, Dict, List, Optional
 from .condition_parser import UnsupportedConditionError, parse_limesurvey_condition
@@ -9,39 +10,58 @@ from .source_values import _issue, _text
 logger = logging.getLogger("uvicorn.error")
 
 
+def field_visibility_expression(question: Dict[str, Any]) -> str:
+    """Select the field rule once for both conversion and source counting."""
+    return next((value for key in ("relevance", "condition", "full_condition")
+                 if (value := _text(question.get(key)).strip()) and value != "1"), "")
+
+
+def report_child_relevance(children: List[Dict[str, Any]], issues: List[Dict[str, Any]],
+                           field_id: str, question_code: str) -> None:
+    """Retain unsupported per-item relevance as a diagnostic, not parent visibility."""
+    spanish = os.environ.get("APP_LOCALE", "es").strip().lower().replace("_", "-").split("-")[0] == "es"
+    for child in children:
+        expression = _text(child.get("relevance"))
+        if expression.strip().lower() in {"", "1", "true"}:
+            continue
+        identity = f"{_text(child.get('title'))} (qid={_text(child.get('qid'))})"
+        message = (f"La relevancia de la subpregunta {identity} no se ejecuta; se conserva en este diagnóstico."
+                   if spanish else f"Relevance for subquestion {identity} is not executed; it is retained in this diagnostic.")
+        log_unsupported_condition(expression, scope="field", owner=question_code)
+        issues.append(_issue("warning", "UNSUPPORTED_SOURCE_EXPRESSION", message,
+                             field_id=field_id, question_code=question_code,
+                             details={"sourceExpression": expression}))
+
+
 def normalize_field_visibility(
     question: Dict[str, Any],
     condition_references: Dict[str, tuple[str, Optional[str]]],
     issues: List[Dict[str, Any]],
     field_id: str,
     question_code: str,
+    *, row_code: Optional[str] = None, child_question_id: Optional[str] = None,
 ) -> Dict[str, Any]:
-    full = _text(question.get("full_condition")).strip()
-    relevance = _text(question.get("relevance")).strip()
-    legacy_condition = _text(question.get("condition")).strip()
     # Group relevance is represented once on SurveyStructure.groups. Formly
     # combines it with this field-level condition when producing the runtime
     # projection, so it must not be copied into every field here.
-    expression = next((candidate for candidate in (
-        relevance,
-        legacy_condition,
-        full,
-    ) if candidate and candidate != "1"), "")
+    expression = field_visibility_expression(question)
     if not expression:
         return {}
     try:
         condition = parse_limesurvey_condition(
             expression,
             condition_references,
-            current_field_code=question_code,
+            # Row this/self need an explicit response-cell context. A synthetic
+            # parent_row code could instead name an unrelated real question.
+            current_field_code=None if row_code else question_code,
         )
-        return {"condition": condition} if condition else {}
+        return {"condition": condition if condition is not None else {"type": "constant", "value": True}}
     except UnsupportedConditionError as error:
         log_unsupported_condition(expression, scope="field", owner=question_code)
         issues.append(_issue(
-            "warning", "INVALID_EXPRESSION", str(error),
+            "warning", error.issue_code, str(error),
             field_id=field_id, question_code=question_code,
-            details={"sourceExpression": expression},
+            details={"sourceExpression": expression, **({"rowCode": row_code, "childQuestionId": child_question_id or ""} if row_code else {})},
         ))
         return {}
 

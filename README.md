@@ -6,7 +6,7 @@ FastAPI service for authenticating services against LimeSurvey RemoteControl 2, 
 
 ## 1. Configure and run
 
-The recommended deployment uses `limesurvey-dictionary-api`'s `compose.yaml`. **The dictionary API's current development revision depends on unpublished local npm archives.** Its package prerequisites must be resolved before promising a clean standalone deployment; see that repository's README. FastAPI itself carries the generated contract artifacts and local validator.
+For the complete ecosystem, follow [the Form Builder deployment guide](../../docs/guias/despliegue/despliegue-ecosistema.md). A standalone dictionary installation uses `limesurvey-dictionary-api`'s `compose.yaml`. Its lockfile installs exact npm registry versions, which must be published before a clean build. FastAPI carries generated contract artifacts and a local validator.
 
 ```bash
 mkdir limesurvey-dictionary-service
@@ -159,7 +159,7 @@ Response:
 ```json
 {
   "survey": {
-    "contractVersion": "2.0.0",
+    "surveyStructureVersion": "2.1.0",
     "id": "783587",
     "fields": []
   },
@@ -249,11 +249,24 @@ Install Node 18 or later as well (Docker includes Node 22). Normalizer output is
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
-pip install -r requirements-dev.txt
+pip install -r requirements-dev.txt -r requirements-calibration.txt
 pytest -q -m "not integration"
 ```
 
 Synthetic tests are included. Additional comparisons using local `tests/fixtures/` exports are explicitly skipped when that directory is absent; its data is not published in this repository.
+
+Include Redis tests using a **disposable local instance**, separate from application data:
+
+```bash
+docker run --detach --rm --name form-builder-test-redis \
+  --publish 127.0.0.1:16379:6379 redis:7 redis-server --save '' --appendonly no
+REDIS_HOST=127.0.0.1 REDIS_PORT=16379 REDIS_USERNAME='' REDIS_PASSWORD='' \
+REDIS_SSL=false LS_TEST_REDIS=1 LS_SESSION_TEST_REDIS_URL=redis://127.0.0.1:16379/15 \
+pytest -q -m "not integration"
+docker stop form-builder-test-redis
+```
+
+Distinguish local tests from the two optional LimeSurvey comparisons. Skipped tests are not passed tests. Login returns `LimeSurveySessionKeyResponse`, containing only `session_key`.
 
 Real integration test:
 
@@ -277,15 +290,9 @@ LS_REMOTE_READ_TIMEOUT_SECONDS=30
 LS_SURVEY_LOAD_TIMEOUT_SECONDS=120
 ```
 
-Automatic concurrency tuning is optional and disabled by default. When enabled, it runs in the background over a bounded sample and retains the result for 72 hours:
-
-```dotenv
-LS_OPTIMIZER_ENABLED=false
-LS_OPTIMIZER_TTL_SECONDS=259200
-LS_OPTIMIZER_MIN_SUCCESS_RATE=0.95
-LS_OPTIMIZER_MAX_SURVEYS=3
-LS_OPTIMIZER_MAX_GROUPS=10
-LS_OPTIMIZER_MAX_SAMPLE_QUESTIONS=10
-```
+Automatic background tuning is no longer registered by the application. `LS_OPTIMIZER_*`
+settings are obsolete. Current concurrency limits use `LS_ACCOUNT_MAX_CONCURRENT_CALLS`
+and `LS_SERVER_MAX_CONCURRENT_CALLS`; calibration is an explicit procedure in
+[the calibration guide](docs/usl-calibration.es.md), not a startup task.
 
 `.lss` files are limited to 20 MiB. The importer rejects `DOCTYPE` and `ENTITY` declarations, uses a parser protected against entity expansion and converts HTML labels and help text to plain text.

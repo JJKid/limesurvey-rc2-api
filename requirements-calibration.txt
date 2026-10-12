@@ -1,0 +1,15 @@
+# Optional offline analysis only; never install into the production image.
+# Python 3.12; calibration and plotting tested with these versions.
+numpy==2.3.5
+scipy==1.16.3
+matplotlib==3.10.8
+# Plotting dependencies pinned for the reproducible analysis environment.
+contourpy==1.4.0
+cycler==0.12.1
+fonttools==4.65.0
+kiwisolver==1.5.1
+packaging==26.3
+pillow==12.3.0
+pyparsing==3.3.3
+python-dateutil==2.9.0.post0
+six==1.17.0

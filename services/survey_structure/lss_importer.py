@@ -6,6 +6,7 @@ from defusedxml import ElementTree as ET
 from defusedxml.common import DefusedXmlException
 from collections import defaultdict
 from typing import Any, Dict, Iterable, List, Optional
+from services.survey_languages import SurveyLanguageError, select_language_rows
 
 from services.survey_structure.normalizer import (
     SurveyStructureSourceError,
@@ -51,7 +52,7 @@ def survey_structure_from_lss(content: bytes, language: Optional[str] = None) ->
 
     groups = [
         {**row, **group_l10ns.get(_text(row.get("gid")), {})}
-        for row in _rows(root, "groups")
+        for row in select_language_rows(_rows(root, "groups"), selected_language, "gid")
     ]
     answers_by_qid = _group_answers(root, answer_l10ns, selected_language)
     attributes_by_qid = _group_attributes(root, selected_language)
@@ -141,7 +142,7 @@ def _merge_questions(
     language: str,
 ) -> List[Dict[str, Any]]:
     questions: List[Dict[str, Any]] = []
-    for row in [*_rows(root, "questions"), *_rows(root, "subquestions")]:
+    for row in select_language_rows([*_rows(root, "questions"), *_rows(root, "subquestions")], language, "qid"):
         qid = _text(row.get("qid"))
         merged = {**row, **localizations.get(qid, {})}
         if language and merged.get("language") and merged.get("language") != language:
@@ -203,10 +204,12 @@ def _select_language_row(
     language: str,
 ) -> Dict[str, Any]:
     values = list(rows)
-    return next(
-        (row for row in values if _text(row.get(language_key)) == language),
-        values[0] if values else {},
-    )
+    selected = next((row for row in values if _text(row.get(language_key)) == language), None)
+    if selected is not None:
+        return selected
+    if values and language and any(row.get(language_key) for row in values):
+        raise SurveyLanguageError(f"Missing {language} translation in {language_key} rows.")
+    return values[0] if values else {}
 
 
 def _text(value: Any) -> str:
