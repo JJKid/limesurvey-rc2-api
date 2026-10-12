@@ -23,11 +23,11 @@ class LimeSurveyCredentials(BaseModel):
     password: str
 
 
-class SessionKeyResp(BaseModel):
+class LimeSurveySessionKeyResponse(BaseModel):
     session_key: str
 
 
-class DetailResp(BaseModel):
+class ServiceStatusResponse(BaseModel):
     detail: str
 
 

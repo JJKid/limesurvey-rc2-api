@@ -3,7 +3,7 @@ from unittest.mock import AsyncMock
 import routers.survey_structures as survey_structures_router
 
 
-def test_survey_structure_returns_the_importer_contract(client, auth_headers, monkeypatch):
+def test_survey_structure_returns_the_importer_contract(client, auth_headers, monkeypatch, admitted_session):
     survey = {
         "sid": "123",
         "active": "Y",
@@ -45,7 +45,7 @@ def test_survey_structure_returns_the_importer_contract(client, auth_headers, mo
         AsyncMock(return_value=object()),
     )
 
-    async def load_result(_api, _sid, _language, refresh=False):
+    async def load_result(_api, _sid, _language, refresh=False, timeout_seconds=None):
         assert refresh is False
         from services.survey_structure import build_survey_structure
         return build_survey_structure({
@@ -74,7 +74,7 @@ def test_survey_structure_returns_the_importer_contract(client, auth_headers, mo
     assert response.status_code == 200
     payload = response.json()
     survey_definition = payload["survey"]
-    assert survey_definition["contractVersion"] == "2.0.0"
+    assert survey_definition["surveyStructureVersion"] == "2.1.0"
     assert survey_definition["id"] == "123"
     assert survey_definition["groups"][0]["id"] == "10"
     assert survey_definition["fields"][0]["source"]["questionId"] == "100"

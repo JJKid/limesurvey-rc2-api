@@ -92,7 +92,7 @@ def _supported_semantic_projection(survey):
     """Exclude transport-only provenance while comparing supported survey behavior."""
     field_keys = {
         "id", "code", "type", "label", "groupId", "parentId", "help",
-        "required", "order", "defaultValue", "validation", "visibility",
+        "required", "order", "defaultValue", "responseValidation", "visibility",
         "rendering", "responseEncoding", "options", "subquestions", "matrix", "other",
         "dateValueType", "childrenFields",
     }

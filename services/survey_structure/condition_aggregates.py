@@ -80,7 +80,7 @@ def parse_aggregate(expression, references, current_field_code, operators):
         condition_type = 'numeric-aggregate'
     elif native in {'M', 'P'}:
         condition_type = 'selection-count'
-    elif native in {'Q', ';', 'F', 'H', 'B', '1'} or numeric_matrix:
+    elif native in {'Q', ';', 'F', 'H', 'A', 'B', 'C', 'E', '1'} or numeric_matrix:
         condition_type = 'answered-count'
     else:
         raise UnsupportedConditionError('Count inputs must have one supported, homogeneous response-cell type.')

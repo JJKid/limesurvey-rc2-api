@@ -40,21 +40,24 @@ def normalize_group(
         result["source"] = _compact({
             "platform": "limesurvey",
             "groupId": group_id or None,
-            "extensions": ([{
+            "originDetails": ([{
                 "type": "limesurvey-group",
                 "version": "1.0.0",
                 "groupRelevanceExpression": relevance,
             }] if relevance else None),
         })
+    for rule in ("random_group", "randomization_group"):
+        if not _text(group.get(rule)).strip():
+            continue
+        result["randomizationGroup"] = _text(group[rule]).strip()
     if relevance and relevance != "1":
         try:
             condition = parse_limesurvey_condition(relevance, condition_references)
-            if condition:
-                result["visibility"] = {"condition": condition}
+            result["visibility"] = {"condition": condition if condition is not None else {"type": "constant", "value": True}}
         except UnsupportedConditionError as error:
             log_unsupported_condition(relevance, scope="group", owner=group_id)
             issues.append(_issue(
-                "warning", "INVALID_EXPRESSION", str(error),
+                "warning", error.issue_code, str(error),
                 details={"sourceExpression": relevance, "scope": "group"},
             ))
     return result

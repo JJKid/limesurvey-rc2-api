@@ -6,14 +6,9 @@ FastAPI para autenticar servicios contra LimeSurvey RemoteControl 2, listar
 encuestas, producir `SurveyStructure` y exportar respuestas. No genera
 diccionarios; `limesurvey-dictionary-api` utiliza su salida para hacerlo.
 
-El Compose de Form Builder ya incluye este adaptador. Para importar desde la pantalla basta
-usar esa instalación; la aplicación gestiona la comunicación interna. El despliegue siguiente
-corresponde al uso independiente del diccionario. Las llamadas directas a FastAPI se reservan
-para desarrollar o integrar otro backend, no para configurar cada navegador consumidor.
-
 ## 1. Configurar y levantar
 
-La forma recomendada usa el `compose.yaml` de `limesurvey-dictionary-api`. **La revisión de desarrollo actual de esa API depende de archivos npm locales todavía sin publicar.** Antes de ofrecer un despliegue independiente limpio deben resolverse esas dependencias; consulte su README. FastAPI incluye sus artefactos de contrato generados y el validador local:
+Para el ecosistema completo, seguir la [guía de despliegue de Form Builder](../../docs/guias/despliegue/despliegue-ecosistema.md). Una instalación independiente de diccionarios usa su `compose.yaml`. Sus dependencias están fijadas al registro npm y deben estar publicadas antes de una construcción limpia. FastAPI incluye sus artefactos de contrato generados y el validador local:
 
 ```bash
 mkdir limesurvey-dictionary-service
@@ -178,7 +173,7 @@ Respuesta:
 ```json
 {
   "survey": {
-    "contractVersion": "2.0.0",
+    "surveyStructureVersion": "2.1.0",
     "id": "783587",
     "fields": []
   },
@@ -266,36 +261,6 @@ valida la estructura normalizada.
 FastAPI coloca el error en `detail`. Cuando es estructurado, el código se
 encuentra en `detail.code`.
 
-### Subconjunto portátil de ExpressionScript
-
-La importación traduce condiciones; nunca ejecuta ExpressionScript de origen.
-La [tabla de expresiones admitidas y límites](https://github.com/JJKid/form-builder/blob/master/form-builder-client/src/app/docs/LIMESURVEY_EXPRESSION_COMPATIBILITY_MATRIX.md)
-detalla los conteos de pregunta completa, listas de celdas `.NAOK` distintas de
-una misma pregunta, `sum`/`min`/`max` de matrices numéricas e `if` booleano de un solo nivel.
-En matrices de casillas se cuentan selecciones con `countif("1", ...)`, no con
-`count`; las preguntas con comentarios requieren `nocomments` para contar opciones.
-Los conteos de toda una selección múltiple con «Otro» no se traducen, ni siquiera
-con `nocomments`: el texto de «Otro» no es una marca ordinaria de opción seleccionada.
-Sí puede contarse una lista explícita de opciones ordinarias declaradas; excluye «Otro».
-`sq_X` / `nosq_X`, agregados de comentarios, listas repetidas o entre preguntas,
-aritmética general, `if` anidado o de resultado numérico/textual y
-`avg`/`mean` conservan el aviso `INVALID_EXPRESSION`. Estas formas
-acotadas no implican compatibilidad completa de validación por celda ni de
-relevancia en cascada.
-
-La relevancia no trivial de una subpregunta no se ejecuta: un aviso
-`INVALID_EXPRESSION` identifica a la hija y conserva la expresión en
-`details.sourceExpression`. Vacío, `1` y `true` no requieren aviso; `0` y `false`
-sí, porque ocultan la subpregunta.
-
-`avg`/`mean` no son funciones nativas del núcleo LimeSurvey verificado y nunca
-se sustituyen silenciosamente. `min`/`max` sólo admiten comparaciones cuyo
-resultado vacío sea falso en las implementaciones PHP y de navegador revisadas:
-`==` distinto de cero, `>` no negativo, `>=` positivo y `<`/`<=` negativo.
-Las demás comparaciones generan una incidencia explícita. `min` requiere todas
-las celdas seleccionadas no vacías; `max` omite blancos pero necesita al menos
-un número. Los extremos vacíos nunca se convierten en cero.
-
 ## 8. Pruebas automatizadas
 
 Sin una instancia LimeSurvey:
@@ -310,7 +275,7 @@ si no puede ejecutarse, la solicitud falla sin devolver datos sin validar.
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
-pip install -r requirements-dev.txt
+pip install -r requirements-dev.txt -r requirements-calibration.txt
 pytest -q -m "not integration"
 ```
 
@@ -318,10 +283,18 @@ Las pruebas sintéticas están incluidas. Las comparaciones adicionales con
 exportaciones locales de `tests/fixtures/` se omiten explícitamente si esa
 carpeta no está presente; sus datos no se publican en este repositorio.
 
-Al actualizar dependencias Python, resuelva `requirements-dev.txt` con sus restricciones,
-ejecute `python -m pip check` y repita las pruebas. Pydantic exige una versión exacta de
-`pydantic-core`: deben actualizarse juntos, no el motor por separado.
-No use `--no-deps` para forzar un motor incompatible.
+Para incluir las pruebas de Redis, use una instancia **local desechable**, separada de la aplicación:
+
+```bash
+docker run --detach --rm --name form-builder-test-redis \
+  --publish 127.0.0.1:16379:6379 redis:7 redis-server --save '' --appendonly no
+REDIS_HOST=127.0.0.1 REDIS_PORT=16379 REDIS_USERNAME='' REDIS_PASSWORD='' \
+REDIS_SSL=false LS_TEST_REDIS=1 LS_SESSION_TEST_REDIS_URL=redis://127.0.0.1:16379/15 \
+pytest -q -m "not integration"
+docker stop form-builder-test-redis
+```
+
+El resultado debe distinguir las pruebas locales de las dos comparaciones opcionales con una instancia LimeSurvey. Una prueba omitida no cuenta como aprobada. El login devuelve `LimeSurveySessionKeyResponse`, cuyo único campo es `session_key`.
 
 Prueba de integración real:
 
@@ -347,18 +320,11 @@ LS_REMOTE_READ_TIMEOUT_SECONDS=30
 LS_SURVEY_LOAD_TIMEOUT_SECONDS=120
 ```
 
-El ajuste automático de concurrencia es opcional y permanece desactivado por
-defecto. Si se habilita, se ejecuta en segundo plano sobre una muestra acotada
-y conserva el resultado durante 72 horas:
-
-```dotenv
-LS_OPTIMIZER_ENABLED=false
-LS_OPTIMIZER_TTL_SECONDS=259200
-LS_OPTIMIZER_MIN_SUCCESS_RATE=0.95
-LS_OPTIMIZER_MAX_SURVEYS=3
-LS_OPTIMIZER_MAX_GROUPS=10
-LS_OPTIMIZER_MAX_SAMPLE_QUESTIONS=10
-```
+El ajuste automático anterior ya no se registra al arrancar la aplicación y las
+variables `LS_OPTIMIZER_*` no se leen. Los límites actuales se configuran con
+`LS_ACCOUNT_MAX_CONCURRENT_CALLS` y `LS_SERVER_MAX_CONCURRENT_CALLS`. La
+[calibración](docs/usl-calibration.es.md) es una operación explícita, no una tarea
+que se ejecute automáticamente al iniciar.
 
 Los archivos `.lss` se limitan a 20 MiB. El importador rechaza declaraciones
 `DOCTYPE` y `ENTITY`, usa un analizador protegido contra expansión de

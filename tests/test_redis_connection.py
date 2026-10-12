@@ -8,14 +8,13 @@ from infrastructure import redis_client
 
 def test_redis_tls_verifies_certificate_and_hostname(monkeypatch):
     client = AsyncMock()
-    factory = lambda **kwargs: client
     captured = {}
 
-    def capture(**kwargs):
-        captured.update(kwargs)
-        return factory(**kwargs)
+    def capture(pool):
+        captured.update(pool.connection_kwargs)
+        return client
 
-    monkeypatch.setattr(redis_client.redis, "Redis", capture)
+    monkeypatch.setattr(redis_client.redis.Redis, "from_pool", capture)
     monkeypatch.setattr(redis_client, "REDIS_SSL", True)
     monkeypatch.setattr(redis_client, "REDIS_USERNAME", "fastapi")
     monkeypatch.setattr(redis_client, "REDIS_SSL_CA_CERTS", "/run/redis-ca/ca.crt")

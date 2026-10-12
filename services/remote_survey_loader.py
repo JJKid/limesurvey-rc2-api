@@ -9,15 +9,16 @@ from __future__ import annotations
 
 import asyncio
 import logging
+from functools import partial
 from typing import Any, Dict, Optional
 
 from core.account_identity import account_cache_id
-from core.config import DEFAULT_OPTIMAL_PARAMS
+from core.config import LS_REMOTE_MAX_ATTEMPTS, LS_SURVEY_MAX_CONCURRENT_CALLS
 from repositories.cache_repository import cache_repository
 from schemas import QuestionsResp
-from services.limesurvey_fetchers import make_fetchers
-from services.optimizer_service import get_cached_optimal_params
-from services.remote_call_executor import run_remote_call
+from services.limesurvey_fetchers import call_with_retry, make_fetchers
+from services.round_robin import round_robin
+from services.survey_structure import SurveyStructureSourceError
 
 
 logger = logging.getLogger("uvicorn.error")
@@ -41,7 +42,7 @@ def build_grouped_questions_cache_key(
     """
     account_hash = account_cache_id(api)
     language_key = (language or "auto").strip().lower()
-    return f"survey:questions:groups:props:{account_hash}:{sid}:{language_key}"
+    return f"survey:questions:groups:props:v2:{account_hash}:{sid}:{language_key}"
 
 
 async def load_questions(
@@ -50,11 +51,14 @@ async def load_questions(
     language: Optional[str] = None,
     survey_groups: Optional[QuestionsResp] = None,
     refresh: bool = False,
+    *,
+    question_concurrency: Optional[int] = None,
+    cache_result: bool = True,
 ) -> QuestionsResp:
     """Load and enrich all questions for one LimeSurvey survey.
 
     Reuse a short-lived account/language-specific cache when available. On a
-    cache miss, read the optimizer parameters, bound concurrent remote calls
+    cache miss, use the configured concurrency limit to bound remote calls
     with a semaphore, retry temporary network failures, merge group relevance
     with question data and cache the completed result.
     """
@@ -69,13 +73,17 @@ async def load_questions(
         )
         return cached_questions
 
-    params = await get_cached_optimal_params(api) or DEFAULT_OPTIMAL_PARAMS
-    semaphore = asyncio.Semaphore(params["semaphore"])
-    max_attempts = params["maxAttempts"]
+    concurrency = LS_SURVEY_MAX_CONCURRENT_CALLS if question_concurrency is None else question_concurrency
+    if concurrency < 1:
+        raise ValueError("Question concurrency must be positive")
+    semaphore = None if round_robin.get() else asyncio.Semaphore(concurrency)
+    max_attempts = LS_REMOTE_MAX_ATTEMPTS
 
     logger.info("grouped_questions cache miss sid=%s cache_key=%s", sid, cache_key)
     if survey_groups is None:
-        survey_groups = await run_remote_call(api, api.survey.list_groups, sid, language)
+        survey_groups = await call_with_retry(
+            partial(api.survey.list_groups, sid, language), None, api, max_attempts,
+        )
     if not survey_groups:
         raise SurveyGroupsNotFoundError(f"No groups found for survey ID {sid}")
 
@@ -83,11 +91,11 @@ async def load_questions(
         "grouped_questions loading sid=%s groups=%s semaphore=%s max_attempts=%s",
         sid,
         len(survey_groups),
-        params["semaphore"],
+        concurrency,
         max_attempts,
     )
     fetch_questions, fetch_properties = make_fetchers(api)
-    group_results = await asyncio.gather(*(
+    group_results = await gather_cancel_on_error(*(
         _load_group_questions(
             sid=sid,
             group=group,
@@ -100,9 +108,31 @@ async def load_questions(
         for group in survey_groups
     ))
     questions = [question for group_result in group_results for question in group_result]
+    # Some LS rows point to a stale/missing group but still belong to a question.
+    # Fetch their full properties: the embedded summary lacks order and relevance.
+    known_ids = {str(question["qid"]) for question in questions}
+    missing_children = {}
+    for question in questions:
+        children = question.get("subquestions")
+        if isinstance(children, dict):
+            for child_id in children:
+                if str(child_id) not in known_ids:
+                    missing_children[str(child_id)] = str(question["qid"])
+    child_results = await gather_cancel_on_error(*(
+        fetch_properties(child_id, semaphore, max_attempts, language)
+        for child_id in missing_children
+    ))
+    for (child_id, parent_id), child in zip(missing_children.items(), child_results):
+        if (str(child.get("qid")) != child_id or str(child.get("parent_qid")) != parent_id
+                or str(child.get("sid")) != str(sid)):
+            raise SurveyStructureSourceError(
+                f"Subquestion {child_id} does not belong to question {parent_id} in survey {sid}."
+            )
+        questions.append(child)
     logger.info("grouped_questions loaded sid=%s questions=%s", sid, len(questions))
 
-    await cache_repository.set_json(cache_key, questions, QUESTIONS_CACHE_TTL_SECONDS)
+    if cache_result:
+        await cache_repository.set_json(cache_key, questions, QUESTIONS_CACHE_TTL_SECONDS)
     if questions:
         logger.info(
             "grouped_questions cache set sid=%s cache_key=%s ttl_seconds=%s",
@@ -153,7 +183,7 @@ async def _load_group_questions(
         fetch_properties(question["qid"], semaphore, max_attempts, language)
         for question in group_questions
     ]
-    results = await asyncio.gather(*tasks)
+    results = await gather_cancel_on_error(*tasks)
 
     enriched_questions: QuestionsResp = []
     for question, result in zip(group_questions, results):
@@ -174,3 +204,15 @@ async def _load_group_questions(
         len(group_questions) - len(enriched_questions),
     )
     return enriched_questions
+
+
+async def gather_cancel_on_error(*coroutines):
+    """Do not leave sibling fetches launching requests after an import failed."""
+    tasks = [asyncio.create_task(coroutine) for coroutine in coroutines]
+    try:
+        return await asyncio.gather(*tasks)
+    except BaseException:
+        for task in tasks:
+            task.cancel()
+        await asyncio.gather(*tasks, return_exceptions=True)
+        raise

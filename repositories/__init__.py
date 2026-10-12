@@ -1,1 +1,1 @@
-"""Persistence abstractions for sessions, caches, limits, and optimizer data."""
+"""Persistence abstractions for sessions, caches, and concurrency limits."""

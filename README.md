@@ -6,12 +6,7 @@ FastAPI service for authenticating services against LimeSurvey RemoteControl 2, 
 
 ## 1. Configure and run
 
-Form Builder's Compose deployment already includes this adapter. Importing from its interface
-uses that installation and the application handles internal communication. The setup below is
-for a standalone dictionary service. Direct FastAPI calls are for development or integration
-with another backend, not configuration of each consuming browser.
-
-The recommended deployment uses `limesurvey-dictionary-api`'s `compose.yaml`. **The dictionary API's current development revision depends on unpublished local npm archives.** Its package prerequisites must be resolved before promising a clean standalone deployment; see that repository's README. FastAPI itself carries the generated contract artifacts and local validator.
+For the complete ecosystem, follow [the Form Builder deployment guide](../../docs/guias/despliegue/despliegue-ecosistema.md). A standalone dictionary installation uses `limesurvey-dictionary-api`'s `compose.yaml`. Its lockfile installs exact npm registry versions, which must be published before a clean build. FastAPI carries generated contract artifacts and a local validator.
 
 ```bash
 mkdir limesurvey-dictionary-service
@@ -164,7 +159,7 @@ Response:
 ```json
 {
   "survey": {
-    "contractVersion": "2.0.0",
+    "surveyStructureVersion": "2.1.0",
     "id": "783587",
     "fields": []
   },
@@ -245,33 +240,6 @@ The route returns `SurveyLoadResult`, limits the file to 20 MiB, rejects unsafe 
 
 FastAPI puts errors in `detail`. Structured errors carry their code in `detail.code`.
 
-### Portable ExpressionScript subset
-
-Import translates conditions, never executes source ExpressionScript. The
-[supported expressions and limits](https://github.com/JJKid/form-builder/blob/master/form-builder-client/src/app/docs/LIMESURVEY_EXPRESSION_COMPATIBILITY_MATRIX.md)
-lists the supported neutral forms: whole-question counts, distinct explicit
-`.NAOK` response-cell lists from one question, numeric-matrix `sum`/`min`/`max`, and one-level
-boolean `if`. Numeric-matrix checkbox selection uses `countif("1", ...)`, not
-plain `count`; comments require `nocomments` when counting selections.
-Whole-question counts on multiple choice with Other are not translated, even with
-`nocomments`: the Other text input is not an ordinary selected-option flag.
-An explicit list of declared ordinary options can still be counted; it excludes Other.
-`sq_X` / `nosq_X`, comment aggregates, cross-question/repeated lists, general
-arithmetic, nested/value-producing `if`, and `avg`/`mean` remain
-`INVALID_EXPRESSION` issues. No full per-cell validation or cascading-relevance
-compatibility is implied by these bounded forms.
-
-Nontrivial per-subquestion relevance is not executed: an `INVALID_EXPRESSION`
-warning identifies the child and preserves its expression in `details.sourceExpression`.
-Empty relevance, `1` and `true` need no warning; `0` and `false` do, because they hide the child.
-
-`avg`/`mean` are not built-in functions in the verified LimeSurvey core and are
-never silently aliased. `min`/`max` accept only comparisons whose empty result
-is false in both inspected PHP and browser implementations: `==` nonzero,
-`>` nonnegative, `>=` positive, and `<`/`<=` negative thresholds. Other comparisons
-remain explicit import issues. Min requires all selected cells to be nonblank;
-max skips blanks but needs at least one number. Empty extrema never become zero.
-
 ## 8. Automated tests
 
 Without a LimeSurvey instance:
@@ -281,16 +249,24 @@ Install Node 18 or later as well (Docker includes Node 22). Normalizer output is
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
-pip install -r requirements-dev.txt
+pip install -r requirements-dev.txt -r requirements-calibration.txt
 pytest -q -m "not integration"
 ```
 
 Synthetic tests are included. Additional comparisons using local `tests/fixtures/` exports are explicitly skipped when that directory is absent; its data is not published in this repository.
 
-When updating Python dependencies, resolve `requirements-dev.txt` with its constraints,
-run `python -m pip check`, then rerun the tests. Pydantic requires an exact
-`pydantic-core` version: update that pair together, not the engine independently.
-Never bypass the resolver with `--no-deps` to force an incompatible engine.
+Include Redis tests using a **disposable local instance**, separate from application data:
+
+```bash
+docker run --detach --rm --name form-builder-test-redis \
+  --publish 127.0.0.1:16379:6379 redis:7 redis-server --save '' --appendonly no
+REDIS_HOST=127.0.0.1 REDIS_PORT=16379 REDIS_USERNAME='' REDIS_PASSWORD='' \
+REDIS_SSL=false LS_TEST_REDIS=1 LS_SESSION_TEST_REDIS_URL=redis://127.0.0.1:16379/15 \
+pytest -q -m "not integration"
+docker stop form-builder-test-redis
+```
+
+Distinguish local tests from the two optional LimeSurvey comparisons. Skipped tests are not passed tests. Login returns `LimeSurveySessionKeyResponse`, containing only `session_key`.
 
 Real integration test:
 
@@ -314,15 +290,9 @@ LS_REMOTE_READ_TIMEOUT_SECONDS=30
 LS_SURVEY_LOAD_TIMEOUT_SECONDS=120
 ```
 
-Automatic concurrency tuning is optional and disabled by default. When enabled, it runs in the background over a bounded sample and retains the result for 72 hours:
-
-```dotenv
-LS_OPTIMIZER_ENABLED=false
-LS_OPTIMIZER_TTL_SECONDS=259200
-LS_OPTIMIZER_MIN_SUCCESS_RATE=0.95
-LS_OPTIMIZER_MAX_SURVEYS=3
-LS_OPTIMIZER_MAX_GROUPS=10
-LS_OPTIMIZER_MAX_SAMPLE_QUESTIONS=10
-```
+Automatic background tuning is no longer registered by the application. `LS_OPTIMIZER_*`
+settings are obsolete. Current concurrency limits use `LS_ACCOUNT_MAX_CONCURRENT_CALLS`
+and `LS_SERVER_MAX_CONCURRENT_CALLS`; calibration is an explicit procedure in
+[the calibration guide](docs/usl-calibration.es.md), not a startup task.
 
 `.lss` files are limited to 20 MiB. The importer rejects `DOCTYPE` and `ENTITY` declarations, uses a parser protected against entity expansion and converts HTML labels and help text to plain text.

@@ -12,12 +12,11 @@ jobs:
       FORM_BUILDER_SERVICE_JWT_SECRET: test-form-builder-secret-with-at-least-32-characters
       DICTIONARY_SERVICE_JWT_SECRET: test-dictionary-secret-with-at-least-32-characters
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
           node-version: "22"
-          package-manager-cache: false
-      - uses: actions/setup-python@v7
+      - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
           cache: pip
@@ -25,7 +24,7 @@ jobs:
       - run: pip-audit -r requirements-dev.txt
       - run: pytest -q -m "not integration"
       - run: python scripts/verify_compatibility.py > compatibility.json
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@v4
         with:
           name: synthetic-compatibility
           path: compatibility.json

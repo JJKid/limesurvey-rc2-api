@@ -4,7 +4,7 @@
     "valid": true,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -21,7 +21,7 @@
     "valid": true,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": []
     }
@@ -31,7 +31,7 @@
     "valid": true,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -62,7 +62,7 @@
     "valid": false,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -85,7 +85,7 @@
     "valid": false,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -108,7 +108,7 @@
     "valid": false,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -126,7 +126,7 @@
     "valid": false,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -144,7 +144,7 @@
     "valid": false,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -175,7 +175,7 @@
     "valid": false,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -201,7 +201,7 @@
     "valid": true,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -227,7 +227,7 @@
     "valid": false,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -254,7 +254,7 @@
     "valid": false,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -279,7 +279,7 @@
     "valid": true,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -304,7 +304,7 @@
     "valid": false,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -340,7 +340,7 @@
     "valid": false,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -363,7 +363,7 @@
     "valid": false,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -383,7 +383,7 @@
     "valid": false,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -401,7 +401,7 @@
     "valid": false,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -418,7 +418,7 @@
     "valid": false,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -445,7 +445,7 @@
     "valid": false,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -462,7 +462,7 @@
     "valid": false,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -489,7 +489,7 @@
     "valid": false,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -497,7 +497,7 @@
           "code": "Q01",
           "type": "short-text",
           "label": "Pregunta 1",
-          "validation": {
+          "responseValidation": {
             "minSelections": 1
           }
         }
@@ -509,7 +509,7 @@
     "valid": false,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -527,7 +527,7 @@
               "label": "Opción 2"
             }
           ],
-          "validation": {
+          "responseValidation": {
             "maxSelections": 1
           }
         }
@@ -539,7 +539,7 @@
     "valid": false,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -547,7 +547,7 @@
           "code": "Q01",
           "type": "short-text",
           "label": "Pregunta 1",
-          "validation": {
+          "responseValidation": {
             "min": 1
           }
         }
@@ -559,7 +559,7 @@
     "valid": false,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -567,8 +567,310 @@
           "code": "Q01",
           "type": "number",
           "label": "Pregunta 1",
-          "validation": {
+          "responseValidation": {
             "minLength": 1
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "numeric character limit",
+    "valid": true,
+    "contract": "SurveyStructure",
+    "value": {
+      "surveyStructureVersion": "2.1.0",
+      "id": "synthetic",
+      "fields": [
+        {
+          "id": "q1",
+          "code": "Q01",
+          "type": "number",
+          "label": "Pregunta 1",
+          "responseValidation": {
+            "maxLength": 3
+          },
+          "defaultValue": -12
+        }
+      ]
+    }
+  },
+  {
+    "name": "numeric character limit counts sign",
+    "valid": false,
+    "contract": "SurveyStructure",
+    "value": {
+      "surveyStructureVersion": "2.1.0",
+      "id": "synthetic",
+      "fields": [
+        {
+          "id": "q1",
+          "code": "Q01",
+          "type": "number",
+          "label": "Pregunta 1",
+          "responseValidation": {
+            "maxLength": 3
+          },
+          "defaultValue": -123
+        }
+      ]
+    }
+  },
+  {
+    "name": "numeric character limit counts decimal point",
+    "valid": false,
+    "contract": "SurveyStructure",
+    "value": {
+      "surveyStructureVersion": "2.1.0",
+      "id": "synthetic",
+      "fields": [
+        {
+          "id": "q1",
+          "code": "Q01",
+          "type": "number",
+          "label": "Pregunta 1",
+          "responseValidation": {
+            "maxLength": 3
+          },
+          "defaultValue": 1.23
+        }
+      ]
+    }
+  },
+  {
+    "name": "numeric character limit expands large exponent",
+    "valid": false,
+    "contract": "SurveyStructure",
+    "value": {
+      "surveyStructureVersion": "2.1.0",
+      "id": "synthetic",
+      "fields": [
+        {
+          "id": "q1",
+          "code": "Q01",
+          "type": "number",
+          "label": "Pregunta 1",
+          "responseValidation": {
+            "maxLength": 9
+          },
+          "defaultValue": 1e+21
+        }
+      ]
+    }
+  },
+  {
+    "name": "numeric character limit expands small exponent",
+    "valid": false,
+    "contract": "SurveyStructure",
+    "value": {
+      "surveyStructureVersion": "2.1.0",
+      "id": "synthetic",
+      "fields": [
+        {
+          "id": "q1",
+          "code": "Q01",
+          "type": "number",
+          "label": "Pregunta 1",
+          "responseValidation": {
+            "maxLength": 8
+          },
+          "defaultValue": 1e-7
+        }
+      ]
+    }
+  },
+  {
+    "name": "numeric character limit accepts exact decimal length",
+    "valid": true,
+    "contract": "SurveyStructure",
+    "value": {
+      "surveyStructureVersion": "2.1.0",
+      "id": "synthetic",
+      "fields": [
+        {
+          "id": "q1",
+          "code": "Q01",
+          "type": "number",
+          "label": "Pregunta 1",
+          "responseValidation": {
+            "maxLength": 9
+          },
+          "defaultValue": 1e-7
+        }
+      ]
+    }
+  },
+  {
+    "name": "length limit not valid on choice",
+    "valid": false,
+    "contract": "SurveyStructure",
+    "value": {
+      "surveyStructureVersion": "2.1.0",
+      "id": "synthetic",
+      "fields": [
+        {
+          "id": "q1",
+          "code": "Q01",
+          "type": "multiple-choice",
+          "label": "Pregunta 1",
+          "options": [
+            {
+              "code": "A1",
+              "label": "Opción 1"
+            },
+            {
+              "code": "A2",
+              "label": "Opción 2"
+            }
+          ],
+          "responseValidation": {
+            "maxLength": 3
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "multiple text default length 3",
+    "valid": true,
+    "contract": "SurveyStructure",
+    "value": {
+      "surveyStructureVersion": "2.1.0",
+      "id": "synthetic",
+      "fields": [
+        {
+          "id": "q1",
+          "code": "Q01",
+          "type": "multiple-input",
+          "label": "Pregunta 1",
+          "subquestions": [
+            {
+              "code": "S1",
+              "label": "Input"
+            }
+          ],
+          "responseValidation": {
+            "maxLength": 3
+          },
+          "defaultValue": {
+            "S1": "abc"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "text matrix default length 3",
+    "valid": true,
+    "contract": "SurveyStructure",
+    "value": {
+      "surveyStructureVersion": "2.1.0",
+      "id": "synthetic",
+      "fields": [
+        {
+          "id": "q1",
+          "code": "Q01",
+          "type": "matrix",
+          "label": "Pregunta 1",
+          "matrix": {
+            "mode": "text",
+            "rows": [
+              {
+                "code": "R1",
+                "label": "Fila 1"
+              }
+            ],
+            "columns": [
+              {
+                "code": "A1",
+                "label": "Opción 1"
+              },
+              {
+                "code": "A2",
+                "label": "Opción 2"
+              }
+            ]
+          },
+          "responseValidation": {
+            "maxLength": 3
+          },
+          "defaultValue": {
+            "R1": {
+              "A1": "abc"
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "multiple text default length 4",
+    "valid": false,
+    "contract": "SurveyStructure",
+    "value": {
+      "surveyStructureVersion": "2.1.0",
+      "id": "synthetic",
+      "fields": [
+        {
+          "id": "q1",
+          "code": "Q01",
+          "type": "multiple-input",
+          "label": "Pregunta 1",
+          "subquestions": [
+            {
+              "code": "S1",
+              "label": "Input"
+            }
+          ],
+          "responseValidation": {
+            "maxLength": 3
+          },
+          "defaultValue": {
+            "S1": "abcd"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "text matrix default length 4",
+    "valid": false,
+    "contract": "SurveyStructure",
+    "value": {
+      "surveyStructureVersion": "2.1.0",
+      "id": "synthetic",
+      "fields": [
+        {
+          "id": "q1",
+          "code": "Q01",
+          "type": "matrix",
+          "label": "Pregunta 1",
+          "matrix": {
+            "mode": "text",
+            "rows": [
+              {
+                "code": "R1",
+                "label": "Fila 1"
+              }
+            ],
+            "columns": [
+              {
+                "code": "A1",
+                "label": "Opción 1"
+              },
+              {
+                "code": "A2",
+                "label": "Opción 2"
+              }
+            ]
+          },
+          "responseValidation": {
+            "maxLength": 3
+          },
+          "defaultValue": {
+            "R1": {
+              "A1": "abcd"
+            }
           }
         }
       ]
@@ -579,7 +881,7 @@
     "valid": false,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -587,7 +889,7 @@
           "code": "Q01",
           "type": "number",
           "label": "Pregunta 1",
-          "validation": {
+          "responseValidation": {
             "min": 10,
             "max": 1
           }
@@ -600,7 +902,7 @@
     "valid": false,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -631,7 +933,7 @@
     "valid": false,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -662,7 +964,7 @@
     "valid": false,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -694,7 +996,7 @@
     "valid": false,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -715,7 +1017,7 @@
     "valid": false,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -745,7 +1047,7 @@
     "valid": false,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -776,7 +1078,7 @@
     "valid": false,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -806,7 +1108,7 @@
     "valid": false,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -845,7 +1147,7 @@
     "valid": false,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -884,7 +1186,7 @@
     "valid": true,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -923,7 +1225,7 @@
     "valid": false,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -949,7 +1251,7 @@
     "valid": false,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -968,7 +1270,7 @@
     "valid": true,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -987,7 +1289,7 @@
     "valid": false,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -1019,7 +1321,7 @@
     "valid": false,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -1052,7 +1354,7 @@
     "valid": false,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -1062,7 +1364,7 @@
           "label": "Pregunta 1",
           "source": {
             "platform": "limesurvey",
-            "extensions": [
+            "originDetails": [
               {
                 "type": "limesurvey-survey",
                 "version": "1.0.0"
@@ -1078,7 +1380,7 @@
     "valid": false,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -1088,7 +1390,7 @@
           "label": "Pregunta 1",
           "source": {
             "platform": "limesurvey",
-            "extensions": [
+            "originDetails": [
               {
                 "type": "unknown",
                 "version": "1.0.0"
@@ -1105,7 +1407,7 @@
     "contract": "SurveyLoadResult",
     "value": {
       "survey": {
-        "contractVersion": "2.0.0",
+        "surveyStructureVersion": "2.1.0",
         "id": "synthetic",
         "fields": [
           {
@@ -1125,7 +1427,7 @@
     "contract": "SurveyLoadResult",
     "value": {
       "survey": {
-        "contractVersion": "2.0.0",
+        "surveyStructureVersion": "2.1.0",
         "id": "synthetic",
         "fields": [
           {
@@ -1156,7 +1458,7 @@
     "contract": "SurveyLoadResult",
     "value": {
       "survey": {
-        "contractVersion": "2.0.0",
+        "surveyStructureVersion": "2.1.0",
         "id": "synthetic",
         "fields": [
           {
@@ -1187,7 +1489,7 @@
     "contract": "SurveyLoadResult",
     "value": {
       "survey": {
-        "contractVersion": "2.0.0",
+        "surveyStructureVersion": "2.1.0",
         "id": "synthetic",
         "fields": [
           {
@@ -1218,7 +1520,7 @@
     "contract": "SurveyLoadResult",
     "value": {
       "survey": {
-        "contractVersion": "2.0.0",
+        "surveyStructureVersion": "2.1.0",
         "id": "synthetic",
         "fields": [
           {
@@ -1249,7 +1551,7 @@
     "contract": "SurveyLoadResult",
     "value": {
       "survey": {
-        "contractVersion": "2.0.0",
+        "surveyStructureVersion": "2.1.0",
         "id": "synthetic",
         "fields": [
           {
@@ -1275,7 +1577,7 @@
     "contract": "SurveyLoadResult",
     "value": {
       "survey": {
-        "contractVersion": "2.0.0",
+        "surveyStructureVersion": "2.1.0",
         "id": "synthetic",
         "fields": [
           {
@@ -1303,7 +1605,7 @@
     "valid": true,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -1330,7 +1632,7 @@
               }
             ]
           },
-          "validation": {
+          "responseValidation": {
             "min": 0,
             "max": 10
           },
@@ -1348,7 +1650,7 @@
     "valid": false,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -1375,7 +1677,7 @@
               }
             ]
           },
-          "validation": {
+          "responseValidation": {
             "min": 0,
             "max": 10
           },
@@ -1393,7 +1695,7 @@
     "valid": false,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -1420,7 +1722,7 @@
               }
             ]
           },
-          "validation": {
+          "responseValidation": {
             "min": 0,
             "max": 10
           },
@@ -1438,7 +1740,7 @@
     "valid": true,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -1492,7 +1794,7 @@
     "valid": false,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -1545,7 +1847,7 @@
     "valid": false,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -1583,7 +1885,7 @@
     "valid": true,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -1604,7 +1906,7 @@
     "valid": true,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -1622,7 +1924,7 @@
     "valid": false,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -1640,7 +1942,7 @@
     "valid": false,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -1699,7 +2001,7 @@
     "valid": false,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -1730,7 +2032,7 @@
     "valid": true,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -1757,7 +2059,7 @@
               }
             ]
           },
-          "validation": {
+          "responseValidation": {
             "min": 0,
             "max": 10
           },
@@ -1780,7 +2082,7 @@
     "valid": false,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -1807,7 +2109,7 @@
     "valid": true,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -1834,7 +2136,7 @@
               }
             ]
           },
-          "validation": {
+          "responseValidation": {
             "min": 0,
             "max": 10
           },
@@ -1858,7 +2160,7 @@
     "valid": true,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -1885,7 +2187,7 @@
               }
             ]
           },
-          "validation": {
+          "responseValidation": {
             "min": 0,
             "max": 10
           },
@@ -1912,7 +2214,7 @@
     "valid": false,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -1959,7 +2261,7 @@
     "valid": false,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -1986,7 +2288,7 @@
               }
             ]
           },
-          "validation": {
+          "responseValidation": {
             "min": 0,
             "max": 10
           },
@@ -2013,7 +2315,7 @@
     "valid": false,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -2040,7 +2342,7 @@
               }
             ]
           },
-          "validation": {
+          "responseValidation": {
             "min": 0,
             "max": 10
           },
@@ -2068,7 +2370,7 @@
     "valid": false,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -2095,7 +2397,7 @@
               }
             ]
           },
-          "validation": {
+          "responseValidation": {
             "min": 0,
             "max": 10
           },
@@ -2120,7 +2422,7 @@
     "valid": false,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -2147,7 +2449,7 @@
               }
             ]
           },
-          "validation": {
+          "responseValidation": {
             "min": 0,
             "max": 10
           },
@@ -2172,7 +2474,7 @@
     "valid": false,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -2199,7 +2501,7 @@
               }
             ]
           },
-          "validation": {
+          "responseValidation": {
             "min": 0,
             "max": 10
           },
@@ -2223,7 +2525,7 @@
     "valid": true,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -2250,7 +2552,7 @@
               }
             ]
           },
-          "validation": {
+          "responseValidation": {
             "min": 0,
             "max": 10
           },
@@ -2274,7 +2576,7 @@
     "valid": true,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -2301,7 +2603,7 @@
               }
             ]
           },
-          "validation": {
+          "responseValidation": {
             "min": 0,
             "max": 10
           },
@@ -2325,7 +2627,7 @@
     "valid": true,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -2352,7 +2654,7 @@
               }
             ]
           },
-          "validation": {
+          "responseValidation": {
             "min": 0,
             "max": 10
           },
@@ -2379,7 +2681,7 @@
     "valid": false,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -2426,7 +2728,7 @@
     "valid": false,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -2453,7 +2755,7 @@
               }
             ]
           },
-          "validation": {
+          "responseValidation": {
             "min": 0,
             "max": 10
           },
@@ -2481,7 +2783,7 @@
     "valid": true,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -2508,7 +2810,7 @@
               }
             ]
           },
-          "validation": {
+          "responseValidation": {
             "min": 0,
             "max": 10
           },
@@ -2532,7 +2834,7 @@
     "valid": true,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -2559,7 +2861,7 @@
               }
             ]
           },
-          "validation": {
+          "responseValidation": {
             "min": 0,
             "max": 10
           },
@@ -2586,7 +2888,7 @@
     "valid": false,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -2633,7 +2935,7 @@
     "valid": false,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -2660,7 +2962,7 @@
               }
             ]
           },
-          "validation": {
+          "responseValidation": {
             "min": 0,
             "max": 10
           },
@@ -2688,7 +2990,7 @@
     "valid": false,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -2715,7 +3017,7 @@
               }
             ]
           },
-          "validation": {
+          "responseValidation": {
             "min": 0,
             "max": 10
           },
@@ -2739,7 +3041,7 @@
     "valid": true,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -2766,7 +3068,7 @@
               }
             ]
           },
-          "validation": {
+          "responseValidation": {
             "min": 0,
             "max": 10
           },
@@ -2792,7 +3094,7 @@
     "valid": true,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -2832,7 +3134,7 @@
     "valid": false,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -2872,7 +3174,7 @@
     "valid": false,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -2897,7 +3199,7 @@
     "valid": false,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -2914,7 +3216,7 @@
     "valid": false,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -2931,7 +3233,7 @@
     "valid": false,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -2948,7 +3250,7 @@
     "valid": false,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -2965,7 +3267,7 @@
     "valid": false,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -2982,7 +3284,7 @@
     "valid": true,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -3005,7 +3307,7 @@
     "valid": false,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -3028,7 +3330,7 @@
     "valid": false,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -3051,7 +3353,7 @@
     "valid": false,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -3083,7 +3385,7 @@
     "valid": false,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -3115,7 +3417,7 @@
     "valid": false,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -3123,8 +3425,8 @@
           "code": "Q01",
           "type": "short-text",
           "label": "Pregunta 1",
-          "validation": {
-            "pattern": "["
+          "responseValidation": {
+            "responseFormatPattern": "["
           }
         }
       ]
@@ -3135,7 +3437,7 @@
     "valid": false,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -3143,8 +3445,8 @@
           "code": "Q01",
           "type": "short-text",
           "label": "Pregunta 1",
-          "validation": {
-            "pattern": "(?i)abc"
+          "responseValidation": {
+            "responseFormatPattern": "(?i)abc"
           }
         }
       ]
@@ -3155,7 +3457,7 @@
     "valid": true,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -3163,8 +3465,8 @@
           "code": "Q01",
           "type": "short-text",
           "label": "Pregunta 1",
-          "validation": {
-            "pattern": "[a-z]+"
+          "responseValidation": {
+            "responseFormatPattern": "[a-z]+"
           },
           "defaultValue": "abc"
         }
@@ -3172,11 +3474,11 @@
     }
   },
   {
-    "name": "default violates whole-input pattern",
+    "name": "default violates explicitly anchored pattern",
     "valid": false,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -3184,10 +3486,115 @@
           "code": "Q01",
           "type": "short-text",
           "label": "Pregunta 1",
-          "validation": {
-            "pattern": "[a-z]+"
+          "responseValidation": {
+            "responseFormatPattern": "^[a-z]+$"
           },
           "defaultValue": "abc1"
+        }
+      ]
+    }
+  },
+  {
+    "name": "pattern preserves the supplied anchors",
+    "valid": true,
+    "contract": "SurveyStructure",
+    "value": {
+      "surveyStructureVersion": "2.1.0",
+      "id": "synthetic",
+      "fields": [
+        {
+          "id": "q1",
+          "code": "Q01",
+          "type": "short-text",
+          "label": "Pregunta 1",
+          "responseValidation": {
+            "responseFormatPattern": "^[0-9]{10}"
+          },
+          "defaultValue": "5512345678ABC"
+        }
+      ]
+    }
+  },
+  {
+    "name": "pattern checks the supplied start anchor",
+    "valid": false,
+    "contract": "SurveyStructure",
+    "value": {
+      "surveyStructureVersion": "2.1.0",
+      "id": "synthetic",
+      "fields": [
+        {
+          "id": "q1",
+          "code": "Q01",
+          "type": "short-text",
+          "label": "Pregunta 1",
+          "responseValidation": {
+            "responseFormatPattern": "^[0-9]{10}"
+          },
+          "defaultValue": "A5512345678"
+        }
+      ]
+    }
+  },
+  {
+    "name": "pattern preserves the ignore-case flag",
+    "valid": true,
+    "contract": "SurveyStructure",
+    "value": {
+      "surveyStructureVersion": "2.1.0",
+      "id": "synthetic",
+      "fields": [
+        {
+          "id": "q1",
+          "code": "Q01",
+          "type": "short-text",
+          "label": "Pregunta 1",
+          "responseValidation": {
+            "responseFormatPattern": "abc",
+            "patternFlags": "i"
+          },
+          "defaultValue": "ABC"
+        }
+      ]
+    }
+  },
+  {
+    "name": "pattern options require source",
+    "valid": false,
+    "contract": "SurveyStructure",
+    "value": {
+      "surveyStructureVersion": "2.1.0",
+      "id": "synthetic",
+      "fields": [
+        {
+          "id": "q1",
+          "code": "Q01",
+          "type": "short-text",
+          "label": "Pregunta 1",
+          "responseValidation": {
+            "patternFlags": "i"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "stateful regex flags not supported",
+    "valid": false,
+    "contract": "SurveyStructure",
+    "value": {
+      "surveyStructureVersion": "2.1.0",
+      "id": "synthetic",
+      "fields": [
+        {
+          "id": "q1",
+          "code": "Q01",
+          "type": "short-text",
+          "label": "Pregunta 1",
+          "responseValidation": {
+            "responseFormatPattern": "abc",
+            "patternFlags": "g"
+          }
         }
       ]
     }
@@ -3197,7 +3604,7 @@
     "valid": false,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -3205,7 +3612,7 @@
           "code": "Q01",
           "type": "short-text",
           "label": "Pregunta 1",
-          "validation": {
+          "responseValidation": {
             "minLength": 5
           },
           "defaultValue": "a"
@@ -3218,7 +3625,7 @@
     "valid": false,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -3226,7 +3633,7 @@
           "code": "Q01",
           "type": "short-text",
           "label": "Pregunta 1",
-          "validation": {
+          "responseValidation": {
             "maxLength": 1
           },
           "defaultValue": "ab"
@@ -3239,7 +3646,7 @@
     "valid": false,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -3247,7 +3654,7 @@
           "code": "Q01",
           "type": "number",
           "label": "Pregunta 1",
-          "validation": {
+          "responseValidation": {
             "min": 10
           },
           "defaultValue": 5
@@ -3260,7 +3667,7 @@
     "valid": false,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -3268,7 +3675,7 @@
           "code": "Q01",
           "type": "number",
           "label": "Pregunta 1",
-          "validation": {
+          "responseValidation": {
             "max": 10
           },
           "defaultValue": 11
@@ -3281,7 +3688,7 @@
     "valid": false,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -3289,7 +3696,7 @@
           "code": "Q01",
           "type": "number",
           "label": "Pregunta 1",
-          "validation": {
+          "responseValidation": {
             "integer": true
           },
           "defaultValue": 1.5
@@ -3302,7 +3709,7 @@
     "valid": true,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -3310,7 +3717,7 @@
           "code": "Q01",
           "type": "number",
           "label": "Pregunta 1",
-          "validation": {
+          "responseValidation": {
             "min": 0,
             "max": 10,
             "integer": true
@@ -3325,7 +3732,7 @@
     "valid": false,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -3333,7 +3740,7 @@
           "code": "Q01",
           "type": "range",
           "label": "Pregunta 1",
-          "validation": {
+          "responseValidation": {
             "min": 10
           },
           "defaultValue": 5
@@ -3346,7 +3753,7 @@
     "valid": false,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -3354,7 +3761,7 @@
           "code": "Q01",
           "type": "range",
           "label": "Pregunta 1",
-          "validation": {
+          "responseValidation": {
             "max": 10
           },
           "defaultValue": 11
@@ -3367,7 +3774,7 @@
     "valid": false,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -3375,7 +3782,7 @@
           "code": "Q01",
           "type": "range",
           "label": "Pregunta 1",
-          "validation": {
+          "responseValidation": {
             "integer": true
           },
           "defaultValue": 1.5
@@ -3388,7 +3795,7 @@
     "valid": true,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -3396,7 +3803,7 @@
           "code": "Q01",
           "type": "range",
           "label": "Pregunta 1",
-          "validation": {
+          "responseValidation": {
             "min": 0,
             "max": 10,
             "integer": true
@@ -3411,7 +3818,7 @@
     "valid": false,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -3432,7 +3839,7 @@
           "defaultValue": [
             "A1"
           ],
-          "validation": {
+          "responseValidation": {
             "minSelections": 2
           }
         }
@@ -3444,7 +3851,7 @@
     "valid": false,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -3466,7 +3873,7 @@
             "A1",
             "A2"
           ],
-          "validation": {
+          "responseValidation": {
             "maxSelections": 1
           }
         }
@@ -3478,7 +3885,7 @@
     "valid": false,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -3516,7 +3923,7 @@
     "valid": true,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -3553,7 +3960,7 @@
     "valid": true,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -3600,7 +4007,7 @@
     "valid": false,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -3647,7 +4054,7 @@
     "valid": false,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -3674,7 +4081,7 @@
               }
             ]
           },
-          "validation": {
+          "responseValidation": {
             "min": 0,
             "max": 10
           },
@@ -3698,7 +4105,7 @@
     "valid": true,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -3725,7 +4132,7 @@
               }
             ]
           },
-          "validation": {
+          "responseValidation": {
             "min": 0,
             "max": 10
           },
@@ -3749,7 +4156,7 @@
     "valid": false,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -3776,7 +4183,7 @@
               }
             ]
           },
-          "validation": {
+          "responseValidation": {
             "min": 0,
             "max": 10
           },
@@ -3800,7 +4207,7 @@
     "valid": false,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -3847,7 +4254,7 @@
     "valid": true,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -3894,7 +4301,7 @@
     "valid": false,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -3953,7 +4360,7 @@
     "valid": true,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -4012,7 +4419,7 @@
     "valid": false,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -4071,7 +4478,7 @@
     "valid": false,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -4108,7 +4515,7 @@
     "valid": true,
     "contract": "SurveyStructure",
     "value": {
-      "contractVersion": "2.0.0",
+      "surveyStructureVersion": "2.1.0",
       "id": "synthetic",
       "fields": [
         {
@@ -4118,7 +4525,7 @@
           "label": "Pregunta 1",
           "source": {
             "platform": "limesurvey",
-            "extensions": [
+            "originDetails": [
               {
                 "type": "limesurvey-question",
                 "version": "1.0.0",

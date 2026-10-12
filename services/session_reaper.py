@@ -1,6 +1,7 @@
 """Close remote LimeSurvey sessions after their local authorization expires."""
 
 import asyncio
+from services.remote_call_executor import run_remote_call
 import logging
 
 from repositories.session_repository import session_repository
@@ -25,7 +26,7 @@ async def run_session_reaper(stop: asyncio.Event, interval_seconds: float = 30.0
                     username=record.username,
                     session_key=record.remote_session_key,
                 )
-                await asyncio.to_thread(api.close)
+                await run_remote_call(api, api.close)
             except Exception as exc:
                 logger.warning(
                     "Could not close expired LimeSurvey session local_id_suffix=%s: %s",

@@ -30,11 +30,13 @@ class DummySurveyOperations:
 
 
 class DummyApi:
+    url = "https://example.test/admin/remotecontrol"
+    username = "reader"
     def __init__(self, content: bytes):
         self.survey = DummySurveyOperations(content)
 
 
-def test_response_endpoint_returns_dataset_without_caching(client, auth_headers, monkeypatch):
+def test_response_endpoint_returns_dataset_without_caching(client, auth_headers, monkeypatch, admitted_session):
     content = json.dumps({"responses": [{"Q01": "A1"}]}).encode()
     api = DummyApi(content)
     async def resume(_session_key, _auth): return api
@@ -66,7 +68,7 @@ def test_response_endpoint_returns_dataset_without_caching(client, auth_headers,
     })]
 
 
-def test_response_endpoint_returns_original_csv(client, auth_headers, monkeypatch):
+def test_response_endpoint_returns_original_csv(client, auth_headers, monkeypatch, admitted_session):
     api = DummyApi(b"id,Q01\n1,A1\n")
     async def resume(_session_key, _auth): return api
     async def allow(_session_key, _sid): return None
@@ -88,7 +90,7 @@ def test_response_endpoint_returns_original_csv(client, auth_headers, monkeypatc
     assert response.content == b"id,Q01\n1,A1\n"
 
 
-def test_response_endpoint_rejects_inverted_id_range(client, auth_headers):
+def test_response_endpoint_rejects_inverted_id_range(client, auth_headers, admitted_session):
     response = client.get(
         "/survey_responses/123?fromResponseId=20&toResponseId=10",
         headers={**auth_headers, "X-LimeSurvey-Session": "local-session"},
@@ -98,7 +100,7 @@ def test_response_endpoint_rejects_inverted_id_range(client, auth_headers):
     assert response.json()["detail"]["code"] == "INVALID_RESPONSE_RANGE"
 
 
-def test_unauthorized_session_does_not_consume_its_owners_export_quota(client, auth_headers, monkeypatch):
+def test_unauthorized_session_does_not_consume_its_owners_export_quota(client, auth_headers, monkeypatch, admitted_session):
     from fastapi import HTTPException
     from unittest.mock import AsyncMock
 

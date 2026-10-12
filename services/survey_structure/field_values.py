@@ -1,5 +1,7 @@
 """Read field options, typed validation limits and default/date values."""
 import re
+import math
+from datetime import date
 from typing import Any, Dict, List, Optional
 from .source_values import _clean_html, _issue, _record, _text, _number, _optional_number, _yes, _compact
 
@@ -7,13 +9,26 @@ from .source_values import _clean_html, _issue, _record, _text, _number, _option
 def _has_source_validation(question: Dict[str, Any]) -> bool:
     """Count questions with required or recognized source validation attributes, not rules."""
     attributes = _record(_record(question.get("result")).get("attributes") or question.get("attributes"))
-    return _yes(question.get("mandatory")) or bool(_native_validation(attributes)) or _yes(attributes.get("num_value_int_only"))
+    validation = _native_validation(attributes) or {}
+    if _optional_number(attributes.get("min_answers")) == 0:
+        validation.pop("minimumAnswersExpression", None)
+    if _optional_number(attributes.get("maximum_chars")) == 0:
+        validation.pop("maximumCharactersExpression", None)
+    if _optional_number(attributes.get("max_subquestions")) == 0:
+        validation.pop("maximumRankingItemsExpression", None)
+    # A zero answer-count minimum adds no restriction. Numeric questions instead
+    # use minimum_answer as a numeric lower bound, where zero is meaningful.
+    if question.get("type") != "N" and _optional_number(attributes.get("minimum_answer")) == 0:
+        validation.pop("minimumAnswerExpression", None)
+    pattern = _record(question.get('result')).get('preg', question.get('preg'))
+    numeric_text = question.get("type") in {"S", "Q", ";"} and _yes(attributes.get("numbers_only"))
+    return _yes(question.get("mandatory")) or bool(validation) or bool(_text(pattern).strip()) or _yes(attributes.get("num_value_int_only")) or numeric_text
 
 
 def _native_validation(attributes: Dict[str, Any]) -> Optional[Dict[str, str]]:
     """Retain LimeSurvey-only validation text without treating it as portable behavior.
 
-    Fixed numeric limits are also normalized into ``field.validation`` when the
+    Fixed numeric limits are also normalized into ``field.responseValidation`` when the
     semantic field type supports them. Original expressions remain here so an
     importer report, diagnostic tool or future exporter can explain their
     source without forcing neutral consumers to understand ExpressionScript.
@@ -30,6 +45,12 @@ def _native_validation(attributes: Dict[str, Any]) -> Optional[Dict[str, str]]:
         "maximumAnswersExpression": _text(attributes.get("max_answers")).strip() or None,
         "questionValidationExpression": _text(attributes.get("em_validation_q")).strip() or None,
         "subquestionValidationExpression": _text(attributes.get("em_validation_sq")).strip() or None,
+        "minimumDateExpression": _text(attributes.get("date_min")).strip() or None,
+        "maximumDateExpression": _text(attributes.get("date_max")).strip() or None,
+        "maximumCharactersExpression": _text(attributes.get("maximum_chars")).strip() or None,
+        "maximumRankingItemsExpression": _text(attributes.get("max_subquestions")).strip() or None,
+        "minimumNumericAnswerValueExpression": _text(attributes.get("min_num_value_n")).strip() or None,
+        "maximumNumericAnswerValueExpression": _text(attributes.get("max_num_value_n")).strip() or None,
     })
     return values or None
 
@@ -40,6 +61,7 @@ def _validation(
     issues: List[Dict[str, Any]],
     field_id: str,
     question_code: str,
+    native_type: str = "",
 ) -> Dict[str, Any]:
     """Translate only validation rules that apply to the canonical field type.
 
@@ -65,11 +87,43 @@ def _validation(
             _yes(attributes.get("num_value_int_only"))
             if attributes.get("num_value_int_only") is not None else None
         )
+        # Current LimeSurvey N bounds validate the individual answer. If legacy
+        # bounds are also present, both constraints apply to the same scalar.
+        for portable, rule, combine in (("min", "min_num_value_n", max), ("max", "max_num_value_n", min)):
+            value = _validation_number(attributes.get(rule), rule, issues, field_id, question_code)
+            if value is not None:
+                previous = validation.get(portable)
+                validation[portable] = value if previous is None else combine(previous, value)
     if field_type in {"multiple-choice", "multiple-choice-with-comments", "ranking"}:
         validation.update({
             "minSelections": numeric_limits["min_answers"],
             "maxSelections": numeric_limits["max_answers"],
         })
+    if field_type == "ranking":
+        capacity = _validation_number(attributes.get("max_subquestions"), "max_subquestions", issues, field_id, question_code)
+        if capacity is not None and capacity > 0 and capacity == int(capacity):
+            previous = validation.get("maxSelections")
+            validation["maxSelections"] = int(capacity) if previous is None else min(previous, int(capacity))
+    if field_type in {"short-text", "long-text", "number", "multiple-input"} or native_type == ";":
+        maximum_chars = _optional_number(attributes.get("maximum_chars"))
+        if maximum_chars is not None and maximum_chars > 0 and maximum_chars == int(maximum_chars):
+            validation["maxLength"] = int(maximum_chars)
+    if native_type in {"S", "Q", ";"} and _yes(attributes.get("numbers_only")):
+        validation["numericText"] = True
+    if field_type == "date":
+        for native, neutral in (("date_min", "dateMin"), ("date_max", "dateMax")):
+            raw = _text(attributes.get(native)).strip()
+            try:
+                if re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", raw):
+                    validation[neutral] = date.fromisoformat(raw).isoformat()
+                elif re.fullmatch(r"[0-9]{2}/[0-9]{2}/[0-9]{4}", raw):
+                    month, day, year = map(int, raw.split("/"))
+                    validation[neutral] = date(year, month, day).isoformat()
+            except ValueError:
+                pass
+        if validation.get("dateMin", "") > validation.get("dateMax", "9999-12-31"):
+            validation.pop("dateMin", None)
+            validation.pop("dateMax", None)
     for rule in ("em_validation_q", "em_validation_sq"):
         value = attributes.get(rule)
         if value is not None and _text(value).strip():
@@ -112,6 +166,49 @@ def _validation_number(
     return None
 
 
+def _normalize_answer_count_validation(
+    field: Dict[str, Any], attributes: Dict[str, Any], issues: List[Dict[str, Any]],
+    field_id: str, question_code: str,
+) -> None:
+    """Preserve verified fixed matrix limits; diagnose other nonredundant collection rules."""
+    if field["type"] == "multiple-input":
+        items, cells_per_item, unit = field["subquestions"], 1, "inputs"
+    elif field["type"] == "matrix":
+        # The verified LimeSurvey answer-count switch excludes native H;
+        # sharing a portable matrix type does not establish native applicability.
+        if field.get("source", {}).get("nativeType") == "H":
+            return
+        matrix = field["matrix"]
+        items = matrix["rows"]
+        cells_per_item = len(matrix["columns"]) if matrix["mode"] in {"text", "number", "multiple"} else 1
+        # LimeSurvey counts single answers and complete dual-scale pairs by row;
+        # text/numeric matrices count their individual response cells.
+        unit = "rows" if matrix["mode"] in {"single", "dual-single"} else "cells"
+    else:
+        return
+    possible = sum(item.get("visibility", {}).get("condition") != {"type": "constant", "value": False}
+                   for item in items) * cells_per_item
+    always_visible = sum(not item.get("visibility") or item["visibility"]["condition"] == {"type": "constant", "value": True}
+                         for item in items)
+    required_per_item = 1 if field.get("matrix", {}).get("mode") == "multiple" else cells_per_item
+    guaranteed = always_visible * required_per_item if field.get("required") else 0
+    for rule, relation in (("min_answers", "at least"), ("max_answers", "at most")):
+        value = _optional_number(attributes.get(rule))
+        # Dynamic expressions already have INVALID_VALIDATION from _validation_number.
+        if value is None or (rule == "min_answers" and value <= guaranteed) or (rule == "max_answers" and value >= possible):
+            continue
+        if field["type"] == "matrix" and field.get("source", {}).get("nativeType") in {";", "F"} and value >= 0:
+            # Counts are integers: >=1.5 is >=2, <=1.5 is <=1. Keep expressions
+            # diagnosed above, rather than pretending a dynamic rule is fixed.
+            key = "minAnswers" if rule == "min_answers" else "maxAnswers"
+            field.setdefault("responseValidation", {})[key] = math.ceil(value) if rule == "min_answers" else math.floor(value)
+            continue
+        issues.append(_issue("warning", "INVALID_VALIDATION",
+            f"Question {question_code} requires {relation} {value} answered {unit} ({rule}); this response-count limit is preserved in the source but is not enforced by the portable renderer.",
+            field_id=field_id, question_code=question_code,
+            details={"rule": rule, "sourceValue": attributes[rule]}))
+
+
 def _options(value: Any) -> List[Dict[str, Any]]:
     source = _record(value)
     result = []
@@ -138,6 +235,10 @@ def _localized_fixed_labels(language: str) -> Dict[str, str]:
         return {
             "yes": "Sí",
             "no": "No",
+            "uncertain": "No sé",
+            "increase": "Aumenta",
+            "same": "Igual",
+            "decrease": "Disminuye",
             "other": "Otro",
             "female": "Femenino",
             "male": "Masculino",
@@ -145,6 +246,10 @@ def _localized_fixed_labels(language: str) -> Dict[str, str]:
     return {
         "yes": "Yes",
         "no": "No",
+        "uncertain": "Uncertain",
+        "increase": "Increase",
+        "same": "Same",
+        "decrease": "Decrease",
         "other": "Other",
         "female": "Female",
         "male": "Male",

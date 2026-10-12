@@ -2,17 +2,17 @@
 
 import asyncio
 import random
-from typing import Awaitable, Callable, Optional, TypeVar
+from typing import Callable, Optional, TypeVar
+from functools import partial
 
 import requests
 
-from core.account_identity import account_cache_id
 from core.config import (
     LS_REMOTE_BACKOFF_BASE_SECONDS,
     LS_REMOTE_BACKOFF_JITTER_RATIO,
     LS_REMOTE_BACKOFF_MAX_SECONDS,
 )
-from repositories.concurrency_repository import account_concurrency_slot
+from services.remote_call_executor import run_remote_call
 from services.limesurvey_client import LimeSurveyClient
 
 
@@ -36,15 +36,15 @@ def make_fetchers(api: LimeSurveyClient):
         retry. After the last attempt, propagate the final error to the layer
         that maps it to ``LS_UNREACHABLE``.
         """
-        return await _call_with_retry(
-            lambda: asyncio.to_thread(
+        return await call_with_retry(
+            partial(
                 api.survey.list_questions,
                 survey_id,
                 group_id,
                 language,
             ),
             sem,
-            account_cache_id(api),
+            api,
             max_attempts,
         )
 
@@ -56,34 +56,33 @@ def make_fetchers(api: LimeSurveyClient):
         Properties enrich the basic question row with type, required state,
         conditions, options, subquestions, and other available data.
         """
-        return await _call_with_retry(
-            lambda: asyncio.to_thread(
+        return await call_with_retry(
+            partial(
                 api.question.get_question_properties,
                 qid,
                 None,
                 language,
             ),
             sem,
-            account_cache_id(api),
+            api,
             max_attempts,
         )
 
     return fetch_questions_by_group, fetch_question_properties
 
 
-async def _call_with_retry(
-    operation: Callable[[], Awaitable[T]],
-    local_semaphore: asyncio.Semaphore,
-    account_id: str,
+async def call_with_retry(
+    operation: Callable[[], T],
+    local_semaphore: Optional[asyncio.Semaphore],
+    api: LimeSurveyClient,
     max_attempts: int,
 ) -> T:
     """Run one RC2 call with local/global limits and retry transient failures."""
     attempts = max(1, int(max_attempts))
     for attempt_index in range(attempts):
         try:
-            async with local_semaphore:
-                async with account_concurrency_slot(account_id):
-                    return await operation()
+            return await run_remote_call(api, operation, _local_semaphore=local_semaphore,
+                                         _attempt=attempt_index + 1)
         except (requests.Timeout, requests.ConnectionError):
             if attempt_index == attempts - 1:
                 raise

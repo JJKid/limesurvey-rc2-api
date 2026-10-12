@@ -8,15 +8,15 @@ import threading
 import uuid
 from urllib.parse import urlsplit, urlunsplit
 
-from fastapi import APIRouter, BackgroundTasks, Depends, Header, HTTPException, Request
+from fastapi import APIRouter, Depends, Header, HTTPException, Request
 
-from core.config import LS_LOGIN_TIMEOUT_SECONDS, LS_OPTIMIZER_ENABLED
+from core.config import LS_LOGIN_TIMEOUT_SECONDS
 from core.limesurvey_url import LimeSurveyUrlPolicyError, validate_limesurvey_url
 from core.security import AuthenticatedIdentity, verify_token
-from schemas import DetailResp, LimeSurveyCredentials, SessionKeyResp
-from services.optimizer_service import get_cached_optimal_params, optimize_user_account_params
+from schemas import ServiceStatusResponse, LimeSurveyCredentials, LimeSurveySessionKeyResponse
 from services.login_rate_limiter import enforce_login_rate_limit
 from services.limesurvey_client import LimeSurveyClient
+from services.remote_call_executor import run_remote_call
 from services.limesurvey_session_service import (
     delete_limesurvey_session,
     resume_limesurvey_client,
@@ -44,13 +44,12 @@ def resolve_limesurvey_url_for_container(url: str) -> str:
     return urlunsplit((parsed.scheme, netloc, parsed.path, parsed.query, parsed.fragment))
 
 
-@router.post("/login-limesurvey", response_model=SessionKeyResp)
+@router.post("/login-limesurvey", response_model=LimeSurveySessionKeyResponse)
 async def login_limesurvey(
     credentials: LimeSurveyCredentials,
     request: Request,
-    background: BackgroundTasks,
     auth: AuthenticatedIdentity = Depends(verify_token),
-) -> SessionKeyResp:
+) -> LimeSurveySessionKeyResponse:
     """Open a LimeSurvey session and return an opaque local key.
 
     Receive the RemoteControl 2 URL, username, and password. Citric obtains the
@@ -99,7 +98,7 @@ async def login_limesurvey(
     session_key = None
     try:
         try:
-            await asyncio.wait_for(asyncio.to_thread(open_session), timeout=LS_LOGIN_TIMEOUT_SECONDS)
+            await asyncio.wait_for(run_remote_call(api, open_session), timeout=LS_LOGIN_TIMEOUT_SECONDS)
         except asyncio.TimeoutError as exc:
             raise HTTPException(
                 status_code=504,
@@ -116,17 +115,10 @@ async def login_limesurvey(
             remote_session_key=api.session_key,
             owner=auth,
         )
-        if LS_OPTIMIZER_ENABLED:
-            try:
-                if not await get_cached_optimal_params(api):
-                    background.add_task(optimize_user_account_params, api)
-            except Exception as exc:
-                # Optional tuning must not hide a successfully persisted login.
-                logger.warning("Login completed without optimizer scheduling (%s).", type(exc).__name__)
     except BaseException:
         abandoned.set()
         if finished.is_set():
-            await asyncio.to_thread(close_abandoned_session)
+            await run_remote_call(api, close_abandoned_session)
         if session_key is not None:
             try:
                 await delete_limesurvey_session(session_key)
@@ -134,14 +126,14 @@ async def login_limesurvey(
                 logger.warning("Could not remove a failed local session write (%s).", type(exc).__name__)
         raise
 
-    return SessionKeyResp(session_key=session_key)
+    return LimeSurveySessionKeyResponse(session_key=session_key)
 
 
-@router.get("/logout-limesurvey", response_model=DetailResp)
+@router.get("/logout-limesurvey", response_model=ServiceStatusResponse)
 async def logout_limesurvey(
     session_key: str = Header(..., alias="X-LimeSurvey-Session"),
     auth: AuthenticatedIdentity = Depends(verify_token),
-) -> DetailResp:
+) -> ServiceStatusResponse:
     """Close the remote session and delete its local key.
 
     Read the local key from ``X-LimeSurvey-Session``. Attempt the remote logout
@@ -149,10 +141,10 @@ async def logout_limesurvey(
     """
     api = await resume_limesurvey_client(session_key, auth)
     try:
-        await asyncio.to_thread(api.close)
+        await run_remote_call(api, api.close)
     except Exception:
         # Best-effort remote close; local cleanup must still happen.
         pass
 
     await delete_limesurvey_session(session_key)
-    return DetailResp(detail="Session closed")
+    return ServiceStatusResponse(detail="Session closed")

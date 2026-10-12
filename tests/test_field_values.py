@@ -36,8 +36,8 @@ def test_dynamic_numeric_limit_is_retained_and_explicitly_not_enforced(rule, nat
         "qid": "synthetic-question", "title": "AMOUNT", "type": "N", "question": "Amount",
         "result": {"attributes": {rule: value}},
     }, [], "synthetic-survey", "en", issues, {})
-    assert portable_name not in field.get("validation", {})
-    assert field["source"]["extensions"][0]["nativeValidation"][native_name] == value
+    assert portable_name not in field.get("responseValidation", {})
+    assert field["source"]["originDetails"][0]["nativeValidation"][native_name] == value
     assert any(issue["code"] == "INVALID_VALIDATION" and issue["details"] == {"rule": rule, "sourceValue": value}
                for issue in issues)
 
@@ -49,7 +49,7 @@ def test_native_expression_has_a_warning_that_preservation_is_not_execution(rule
         "qid": "synthetic-question", "title": "AMOUNT", "type": "N", "question": "Amount",
         "result": {"attributes": {rule: "self.NAOK > 0"}},
     }, [], "synthetic-survey", "en", issues, {})
-    assert field["source"]["extensions"][0]["nativeValidation"]
+    assert field["source"]["originDetails"][0]["nativeValidation"]
     assert any(issue["code"] == "INVALID_VALIDATION" and issue["details"]["rule"] == rule for issue in issues)
 
 
@@ -59,8 +59,8 @@ def test_numeric_zero_has_priority_over_legacy_alias_and_dynamic_alias_is_still_
         "qid": "synthetic-question", "title": "AMOUNT", "type": "N", "question": "Amount",
         "result": {"attributes": {"min_num_value": 0, "minimum_answer": "LIMIT.NAOK"}},
     }, [], "synthetic-survey", "en", issues, {})
-    assert field["validation"]["min"] == 0
-    native = field["source"]["extensions"][0]["nativeValidation"]
+    assert field["responseValidation"]["min"] == 0
+    native = field["source"]["originDetails"][0]["nativeValidation"]
     assert native["minimumNumericValueExpression"] == "0"
     assert native["minimumAnswerExpression"] == "LIMIT.NAOK"
     assert any(issue["details"]["rule"] == "minimum_answer" for issue in issues)
@@ -78,6 +78,6 @@ def test_dynamic_validation_round_trip_satisfies_the_packaged_shared_contract():
         }],
     })
     field = result["survey"]["fields"][0]
-    assert "validation" not in field
-    assert len(field["source"]["extensions"][0]["nativeValidation"]) == len(rules)
+    assert "responseValidation" not in field
+    assert len(field["source"]["originDetails"][0]["nativeValidation"]) == len(rules)
     assert {issue["details"]["rule"] for issue in result["issues"] if issue["code"] == "INVALID_VALIDATION"} == set(rules)

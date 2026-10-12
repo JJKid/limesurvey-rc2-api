@@ -85,7 +85,7 @@ def test_child_relevance_is_preserved_in_a_warning_without_hiding_parent(source,
     result = child_relevance_result(source, expression)
     assert len(result["issues"]) == 1
     issue = result["issues"][0]
-    assert issue["code"] == "INVALID_EXPRESSION"
+    assert issue["code"] == "UNSUPPORTED_SOURCE_EXPRESSION"
     assert issue["level"] == "warning"
     assert (issue["fieldId"], issue["questionCode"]) == ("100", "Q1")
     assert issue["details"]["sourceExpression"] == expression

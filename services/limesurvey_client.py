@@ -10,13 +10,15 @@ from __future__ import annotations
 from typing import Optional
 
 from citric import Client
+from citric.exceptions import LimeSurveyStatusError
 from models.limesurvey_remote import (
     LimeSurveyGroupRows,
     LimeSurveyPropertyMap,
     LimeSurveyQuestionRows,
     LimeSurveySurveyRows,
 )
-from services.citric_session_adapter import create_citric_client, resume_citric_client
+from services.citric_session_adapter import create_citric_client, resume_citric_client, close_citric_transport
+from services.survey_languages import select_language_rows
 
 
 class _SurveyOperations:
@@ -31,7 +33,7 @@ class _SurveyOperations:
 
     def list_groups(self, survey_id: int, language: Optional[str] = None) -> LimeSurveyGroupRows:
         """Return a survey's question groups in the requested language."""
-        return self._owner.client.list_groups(survey_id, language)
+        return select_language_rows(self._owner.client.list_groups(survey_id, language), language, "gid")
 
     def list_questions(
         self,
@@ -40,7 +42,16 @@ class _SurveyOperations:
         language: Optional[str] = None,
     ) -> LimeSurveyQuestionRows:
         """Return survey questions, optionally filtered by group and language."""
-        return self._owner.client.list_questions(survey_id, group_id, language)
+        try:
+            rows = self._owner.client.list_questions(survey_id, group_id, language)
+        except LimeSurveyStatusError as error:
+            # Only the explicit empty-group response is recoverable. Permission,
+            # session, invalid-group and property errors must still abort imports.
+            message = str(error).split(" (error code:", 1)[0].strip().casefold()
+            if group_id is not None and message == "no questions found" and error.error_code in {None, "ERR_NO_DATA"}:
+                return []
+            raise
+        return select_language_rows(rows, language, "qid")
 
     def get_survey_properties(self, survey_id: int, settings=None) -> LimeSurveyPropertyMap:
         """Return the requested survey-level properties."""
@@ -109,7 +120,7 @@ class _QuestionOperations:
 class LimeSurveyClient:
     """Expose only the Citric behavior required by the adapter API.
 
-    Routers, caches, and optimizers remain independent from Citric internals.
+    Routers, caches, and loaders remain independent from Citric internals.
     The facade can also restore a previously issued remote session key without
     storing or requesting the LimeSurvey password again.
     """
@@ -155,3 +166,8 @@ class LimeSurveyClient:
     def close(self) -> None:
         """Release the remote session in LimeSurvey."""
         self.client.close()
+
+    def close_transport(self) -> None:
+        """Dispose local HTTP connections while retaining the remote login."""
+        if self._client is not None:
+            close_citric_transport(self._client)

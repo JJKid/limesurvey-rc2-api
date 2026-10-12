@@ -3,6 +3,45 @@
 from html.parser import HTMLParser
 import re
 from typing import Any
+from urllib.parse import urljoin, urlsplit
+
+
+class _JavaScriptDetector(HTMLParser):
+    """Recognize executable markup, never interpret code or unescape text as markup."""
+
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=True)
+        self.in_script = False
+        self.found = False
+
+    def handle_starttag(self, tag: str, attrs) -> None:
+        attributes = dict(attrs)
+        if tag == 'script':
+            self.in_script = (attributes.get('type') or '').strip().lower() in {
+                '', 'module', 'text/javascript', 'application/javascript', 'text/ecmascript', 'application/ecmascript',
+            }
+            if self.in_script and (attributes.get('src') or '').strip():
+                self.found = True
+        if any(name.startswith('on') and value and value.strip() for name, value in attrs):
+            self.found = True
+        if any(name in {'href', 'src', 'action', 'formaction', 'xlink:href'} and value
+               and value.strip().lower().startswith('javascript:') for name, value in attrs):
+            self.found = True
+
+    def handle_endtag(self, tag: str) -> None:
+        if tag == 'script':
+            self.in_script = False
+
+    def handle_data(self, data: str) -> None:
+        if self.in_script and data.strip():
+            self.found = True
+
+
+def contains_embedded_javascript(value: Any) -> bool:
+    parser = _JavaScriptDetector()
+    parser.feed('' if value is None else str(value))
+    parser.close()
+    return parser.found
 
 
 class _PlainTextParser(HTMLParser):
@@ -37,3 +76,29 @@ def plain_text_from_html(value: Any) -> str:
     parser.close()
     lines = [re.sub(r"[ \t\r\f\v]+", " ", line).strip() for line in "".join(parser.parts).splitlines()]
     return "\n".join(line for line in lines if line)
+
+
+def question_images(value: Any, remote_url: str = "") -> list[dict[str, str]]:
+    """Keep HTTP(S) images as question content; do not retain executable markup."""
+    class ImageParser(HTMLParser):
+        def __init__(self) -> None:
+            super().__init__(convert_charrefs=True)
+            self.images: list[dict[str, str]] = []
+
+        def handle_starttag(self, tag: str, attrs) -> None:
+            if tag != "img":
+                return
+            attributes = dict(attrs)
+            src = (attributes.get("src") or "").strip()
+            if not src:
+                return
+            url = urljoin(remote_url, src) if remote_url else src
+            parsed = urlsplit(url)
+            if parsed.scheme not in {"http", "https"} or not parsed.netloc:
+                return
+            self.images.append({"url": url, "alt": (attributes.get("alt") or "").strip()})
+
+    parser = ImageParser()
+    parser.feed("" if value is None else str(value))
+    parser.close()
+    return parser.images

@@ -9,11 +9,11 @@ from fastapi import APIRouter, Depends, Header, Query
 
 from core.account_identity import account_cache_id
 from core.config import LS_SURVEYS_TIMEOUT_SECONDS
-from core.security import AuthenticatedIdentity, verify_token
+from core.security import AuthenticatedIdentity
 from schemas import SurveysResp
 from services.error_mapper import raise_limesurvey_error
 from repositories.cache_repository import cache_repository
-from services.limesurvey_session_service import resume_limesurvey_client
+from services.limesurvey_session_service import active_limesurvey_session, resume_limesurvey_client
 from services.remote_call_executor import run_remote_call
 
 
@@ -32,7 +32,7 @@ async def list_surveys(
         False,
         description="Bypass the short-lived survey-list cache and read LimeSurvey again.",
     ),
-    auth: AuthenticatedIdentity = Depends(verify_token),
+    auth: AuthenticatedIdentity = Depends(active_limesurvey_session, scope="request"),
 ) -> SurveysResp:
     """
     List available surveys for an active LS session.

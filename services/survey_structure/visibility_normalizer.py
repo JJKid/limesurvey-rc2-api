@@ -28,7 +28,7 @@ def report_child_relevance(children: List[Dict[str, Any]], issues: List[Dict[str
         message = (f"La relevancia de la subpregunta {identity} no se ejecuta; se conserva en este diagnóstico."
                    if spanish else f"Relevance for subquestion {identity} is not executed; it is retained in this diagnostic.")
         log_unsupported_condition(expression, scope="field", owner=question_code)
-        issues.append(_issue("warning", "INVALID_EXPRESSION", message,
+        issues.append(_issue("warning", "UNSUPPORTED_SOURCE_EXPRESSION", message,
                              field_id=field_id, question_code=question_code,
                              details={"sourceExpression": expression}))
 
@@ -39,6 +39,7 @@ def normalize_field_visibility(
     issues: List[Dict[str, Any]],
     field_id: str,
     question_code: str,
+    *, row_code: Optional[str] = None, child_question_id: Optional[str] = None,
 ) -> Dict[str, Any]:
     # Group relevance is represented once on SurveyStructure.groups. Formly
     # combines it with this field-level condition when producing the runtime
@@ -50,15 +51,17 @@ def normalize_field_visibility(
         condition = parse_limesurvey_condition(
             expression,
             condition_references,
-            current_field_code=question_code,
+            # Row this/self need an explicit response-cell context. A synthetic
+            # parent_row code could instead name an unrelated real question.
+            current_field_code=None if row_code else question_code,
         )
-        return {"condition": condition} if condition else {}
+        return {"condition": condition if condition is not None else {"type": "constant", "value": True}}
     except UnsupportedConditionError as error:
         log_unsupported_condition(expression, scope="field", owner=question_code)
         issues.append(_issue(
-            "warning", "INVALID_EXPRESSION", str(error),
+            "warning", error.issue_code, str(error),
             field_id=field_id, question_code=question_code,
-            details={"sourceExpression": expression},
+            details={"sourceExpression": expression, **({"rowCode": row_code, "childQuestionId": child_question_id or ""} if row_code else {})},
         ))
         return {}
 

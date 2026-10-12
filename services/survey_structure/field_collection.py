@@ -3,7 +3,7 @@
 from collections import defaultdict
 from typing import Any, Dict, List, Optional
 
-from .field_normalizer import normalize_field
+from .field_normalizer import normalize_field, QUESTION_TYPES
 from .field_values import _has_source_validation
 from .source_values import _issue, _number, _record, _text
 from .visibility_normalizer import field_visibility_expression
@@ -16,6 +16,7 @@ def normalize_fields(
     language: str,
     issues: List[Dict[str, Any]],
     condition_references: Dict[str, tuple[str, Optional[str]]],
+    remote_url: str = "",
 ) -> tuple[List[Dict[str, Any]], Dict[str, Any]]:
     """Keep source diagnostics/counts even when a question cannot become a field."""
     children_by_parent: Dict[str, List[Dict[str, Any]]] = defaultdict(list)
@@ -73,7 +74,7 @@ def normalize_fields(
             survey_id,
             language,
             issues,
-            condition_references,
+            condition_references, remote_url,
         )
         if field:
             field["order"] = len(fields)
@@ -94,12 +95,21 @@ def normalize_fields(
             ):
                 integrated_children += len(children)
 
+    unconverted_validation_ids = {issue.get('fieldId') for issue in issues if issue.get('code') in {'INVALID_VALIDATION', 'UNSUPPORTED_TIMER'}}
+    unconverted_visibility_rules = sum(issue.get('code') in {'INVALID_EXPRESSION', 'MISSING_CONDITION_REFERENCE', 'UNSUPPORTED_SOURCE_EXPRESSION'}
+                                      and issue.get('details', {}).get('rule') == 'hidden' for issue in issues)
     return fields, {
         "topLevelQuestions": len(top_level),
         "childQuestions": len(questions) - len(top_level),
         "integratedChildren": integrated_children,
         "detectedTypes": sorted({_text(question.get("type")).strip() for question in top_level}),
         "conditionsDetected": sum(bool(field_visibility_expression(question)) for question in top_level)
-            + sum(_text(group.get("grelevance")).strip() not in {"", "1"} for group in groups),
-        "validationQuestions": sum(_has_source_validation(question) for question in top_level),
+            + sum(bool(field_visibility_expression({"relevance": child.get("relevance")}))
+                  for question in top_level if QUESTION_TYPES.get(_text(question.get("type"))) == "matrix"
+                  for child in children_by_parent[_text(question.get("qid"))]
+                  if _text(child.get("scale_id") or "0") == "0")
+            + sum(_text(group.get("grelevance")).strip() not in {"", "1"} for group in groups)
+            + unconverted_visibility_rules,
+        "validationQuestions": sum(_has_source_validation(question) or _text(question.get('qid')) in unconverted_validation_ids
+                                   for question in top_level),
     }

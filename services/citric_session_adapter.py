@@ -34,6 +34,11 @@ def create_citric_client(url: str, username: str, password: str) -> Client:
     )
 
 
+def close_citric_transport(client: Client) -> None:
+    """Close this client's HTTP pools without releasing its shared RC2 key."""
+    client.session._session.close()  # type: ignore[attr-defined]
+
+
 def resume_citric_client(url: str, remote_session_key: str) -> Client:
     """Attach Citric 2.3.0 to a previously issued LimeSurvey session key.
 

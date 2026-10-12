@@ -4067,33 +4067,14 @@ var jsonValueSchema = external_exports.lazy(() => external_exports.union([
 ]));
 var jsonObjectSchema = external_exports.record(jsonValueSchema);
 
-// dist/schemas/field-collections.js
-var surveyStructureOptionSchema = external_exports.object({
-  code: surveyCodeSchema,
-  label: external_exports.string(),
-  order: external_exports.number().int().nonnegative().optional()
+// dist/schemas/grading.js
+var surveyGradingSchema = external_exports.object({
+  points: external_exports.number().finite().nonnegative(),
+  correctAnswers: external_exports.array(jsonPrimitiveSchema).min(1),
+  whenRight: external_exports.string().optional(),
+  whenWrong: external_exports.string().optional(),
+  generalFeedback: external_exports.string().optional()
 }).strict();
-var surveyStructureSubquestionSchema = external_exports.object({
-  id: external_exports.string().optional(),
-  code: surveyCodeSchema,
-  label: external_exports.string(),
-  order: external_exports.number().int().nonnegative().optional()
-}).strict();
-var surveyStructureBasicMatrixSchema = external_exports.object({
-  mode: external_exports.enum(["single", "multiple", "text"]),
-  rows: external_exports.array(surveyStructureOptionSchema),
-  columns: external_exports.array(surveyStructureOptionSchema)
-}).strict();
-var surveyStructureNumberMatrixSchema = surveyStructureBasicMatrixSchema.extend({ mode: external_exports.literal("number") });
-var surveyStructureDualMatrixSchema = surveyStructureBasicMatrixSchema.extend({
-  mode: external_exports.literal("dual-single"),
-  columns: external_exports.array(surveyStructureOptionSchema.extend({ options: external_exports.array(surveyStructureOptionSchema).min(1) })).length(2)
-});
-var surveyStructureMatrixSchema = external_exports.union([
-  surveyStructureBasicMatrixSchema,
-  surveyStructureNumberMatrixSchema,
-  surveyStructureDualMatrixSchema
-]);
 
 // dist/schemas/conditions.js
 var surveyConditionReferenceSchema = external_exports.object({
@@ -4117,6 +4098,18 @@ var surveyAnsweredConditionSchema = external_exports.object({
   type: external_exports.enum(["answered", "not-answered"]),
   responseReference: surveyConditionReferenceSchema
 }).strict();
+var surveyPatternConditionSchema = external_exports.object({
+  type: external_exports.literal("pattern-match"),
+  responseReference: surveyConditionReferenceSchema,
+  pattern: external_exports.string(),
+  patternFlags: external_exports.string().regex(/^(?!.*(.).*\1)[ims]*$/).optional()
+}).strict().superRefine((condition, context) => {
+  try {
+    new RegExp(condition.pattern, condition.patternFlags);
+  } catch {
+    context.addIssue({ code: external_exports.ZodIssueCode.custom, path: ["pattern"], message: "Invalid ECMAScript pattern." });
+  }
+});
 var surveySelectionCountConditionSchema = external_exports.object({
   type: external_exports.literal("selection-count"),
   responseReference: surveyConditionReferenceSchema,
@@ -4147,6 +4140,7 @@ var surveyConstantConditionSchema = external_exports.object({
 var surveyConditionSchema = external_exports.lazy(() => external_exports.union([
   surveyComparisonConditionSchema,
   surveyAnsweredConditionSchema,
+  surveyPatternConditionSchema,
   surveySelectionCountConditionSchema,
   surveyAnsweredCountConditionSchema,
   surveyNumericAggregateConditionSchema,
@@ -4164,6 +4158,48 @@ var surveyStructureVisibilitySchema = external_exports.object({
   condition: surveyConditionSchema
 }).strict();
 
+// dist/schemas/field-collections.js
+var surveyStructureOptionSchema = external_exports.object({
+  code: surveyCodeSchema,
+  label: external_exports.string(),
+  commentResponseKey: surveyCodeSchema.optional(),
+  exclusive: external_exports.boolean().optional(),
+  visibility: surveyStructureVisibilitySchema.optional(),
+  order: external_exports.number().int().nonnegative().optional()
+}).strict();
+var surveyStructureSubquestionSchema = external_exports.object({
+  id: external_exports.string().optional(),
+  code: surveyCodeSchema,
+  label: external_exports.string(),
+  order: external_exports.number().int().nonnegative().optional()
+}).strict();
+var matrixItemSchema = surveyStructureOptionSchema.omit({ exclusive: true, commentResponseKey: true });
+var surveyStructureBasicMatrixSchema = external_exports.object({
+  mode: external_exports.enum(["single", "multiple", "text"]),
+  rows: external_exports.array(matrixItemSchema.extend({
+    visibility: surveyStructureVisibilitySchema.optional(),
+    grading: surveyGradingSchema.optional(),
+    /** When absent, inherit the matrix's required setting. */
+    required: external_exports.boolean().optional()
+  })),
+  columns: external_exports.array(matrixItemSchema),
+  cells: external_exports.array(external_exports.object({
+    rowCode: surveyCodeSchema,
+    columnCode: surveyCodeSchema,
+    visibility: surveyStructureVisibilitySchema
+  }).strict()).optional()
+}).strict();
+var surveyStructureNumberMatrixSchema = surveyStructureBasicMatrixSchema.extend({ mode: external_exports.literal("number") });
+var surveyStructureDualMatrixSchema = surveyStructureBasicMatrixSchema.extend({
+  mode: external_exports.literal("dual-single"),
+  columns: external_exports.array(matrixItemSchema.extend({ options: external_exports.array(matrixItemSchema).min(1) })).length(2)
+});
+var surveyStructureMatrixSchema = external_exports.union([
+  surveyStructureBasicMatrixSchema,
+  surveyStructureNumberMatrixSchema,
+  surveyStructureDualMatrixSchema
+]);
+
 // dist/schemas/rendering.js
 var surveyStructureWidgetSchema = external_exports.enum([
   "text-input",
@@ -4172,14 +4208,18 @@ var surveyStructureWidgetSchema = external_exports.enum([
   "checkbox",
   "slider",
   "radio-group",
+  "button-group",
+  "emoticon-slider",
   "dropdown",
   "toggle",
   "checkbox-group-with-comments",
   "gender-selector",
   "matrix-grid",
   "multiple-input-list",
+  "rating",
   "numbered-radio-group",
   "ranking-list",
+  "checkbox-group",
   "custom"
 ]);
 var surveyRenderingInputTypeSchema = external_exports.enum([
@@ -4206,9 +4246,23 @@ var surveyStructureRenderingSchema = external_exports.object({
   placeholder: external_exports.string().optional(),
   showLabel: external_exports.boolean().optional(),
   disabled: external_exports.boolean().optional(),
+  /** Keep the field's value available to conditions without displaying an input. */
+  hidden: external_exports.boolean().optional(),
   inputType: surveyRenderingInputTypeSchema.optional(),
   inputMode: surveyRenderingInputModeSchema.optional(),
-  dateOrder: surveyRenderingDateOrderSchema.optional()
+  dateOrder: surveyRenderingDateOrderSchema.optional(),
+  dateFormat: external_exports.enum(["dmy", "mdy", "ymd"]).optional(),
+  dateDropdowns: external_exports.boolean().optional(),
+  monthLabelStyle: external_exports.enum(["short", "long", "numeric"]).optional(),
+  reverseYearOrder: external_exports.boolean().optional(),
+  yearMin: external_exports.number().int().optional(),
+  yearMax: external_exports.number().int().optional(),
+  randomizationGroup: external_exports.string().min(1).optional(),
+  searchable: external_exports.boolean().optional(),
+  optionsLayout: external_exports.enum(["horizontal", "vertical"]).optional(),
+  ratingIcon: external_exports.enum(["star", "heart", "thumb-up"]).optional(),
+  scaleMinLabel: external_exports.string().optional(),
+  scaleMaxLabel: external_exports.string().optional()
 }).strict();
 
 // dist/schemas/responses.js
@@ -4222,38 +4276,85 @@ var surveyStructureOtherResponseSchema = external_exports.object({
   code: surveyCodeSchema,
   label: external_exports.string().min(1),
   textResponseKey: surveyCodeSchema,
-  commentResponseKey: surveyCodeSchema.optional()
+  commentResponseKey: surveyCodeSchema.optional(),
+  /** Required only while the Other answer is active. */
+  textRequired: external_exports.boolean().optional(),
+  commentRequired: external_exports.boolean().optional()
 }).strict();
 
 // dist/schemas/validation.js
-var surveyStructureValidationSchema = external_exports.object({
+var dateBoundSchema = external_exports.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine((value) => {
+  const date = /* @__PURE__ */ new Date(`${value}T00:00:00Z`);
+  return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value;
+}, "Use a valid ISO calendar date (YYYY-MM-DD).");
+var surveyStructureResponseValidationSchema = external_exports.object({
   min: external_exports.number().finite().optional(),
   max: external_exports.number().finite().optional(),
+  dateMin: dateBoundSchema.optional(),
+  dateMax: dateBoundSchema.optional(),
+  /** Omission keeps existing blocking behavior; warnings never invalidate an answer. */
+  rangeBehavior: external_exports.enum(["warning", "error"]).optional(),
   minLength: external_exports.number().int().nonnegative().optional(),
   maxLength: external_exports.number().int().nonnegative().optional(),
   minSelections: external_exports.number().int().nonnegative().optional(),
   maxSelections: external_exports.number().int().nonnegative().optional(),
+  // Single matrices count answered rows; text matrices count nonempty cells.
+  minAnswers: external_exports.number().int().nonnegative().optional(),
+  maxAnswers: external_exports.number().int().nonnegative().optional(),
   integer: external_exports.boolean().optional(),
-  // ECMAScript RegExp source without delimiters or flags; Formly anchors string patterns.
-  pattern: external_exports.string().optional(),
+  /** Check numeric syntax while keeping the answer's exact text. */
+  numericText: external_exports.boolean().optional(),
+  /** Fixed limits for each numeric box and for the total of a multiple-input field. */
+  itemMin: external_exports.number().finite().optional(),
+  itemMax: external_exports.number().finite().optional(),
+  sumMin: external_exports.number().finite().optional(),
+  sumMax: external_exports.number().finite().optional(),
+  sumEquals: external_exports.number().finite().optional(),
+  itemMinReference: external_exports.string().min(1).optional(),
+  itemMaxReference: external_exports.string().min(1).optional(),
+  sumMinReference: external_exports.string().min(1).optional(),
+  sumMaxReference: external_exports.string().min(1).optional(),
+  sumEqualsReference: external_exports.string().min(1).optional(),
+  sumAllowsMissing: external_exports.boolean().optional(),
+  /** Regular expression source, evaluated exactly as written. */
+  responseFormatPattern: external_exports.string().optional(),
+  patternFlags: external_exports.string().regex(/^(?!.*(.).*\1)[ims]*$/).optional(),
   messages: external_exports.record(external_exports.string()).optional()
 }).strict().superRefine((validation, context) => {
-  if (validation.pattern !== void 0) {
+  if (validation.dateMin !== void 0 && validation.dateMax !== void 0 && validation.dateMin > validation.dateMax) {
+    context.addIssue({ code: external_exports.ZodIssueCode.custom, path: ["dateMax"], message: "dateMax must be on or after dateMin." });
+  }
+  if (validation.responseFormatPattern !== void 0) {
     try {
-      new RegExp(validation.pattern);
+      new RegExp(validation.responseFormatPattern, validation.patternFlags);
     } catch {
       context.addIssue({
         code: external_exports.ZodIssueCode.custom,
-        path: ["pattern"],
-        message: "pattern must be valid ECMAScript regular expression source without flags.",
+        path: ["responseFormatPattern"],
+        message: "responseFormatPattern must be valid ECMAScript regular expression source without flags.",
         params: { reason: "invalid-validation-pattern" }
+      });
+    }
+  }
+  if (validation.responseFormatPattern === void 0 && validation.patternFlags !== void 0) {
+    context.addIssue({ code: external_exports.ZodIssueCode.custom, path: ["responseFormatPattern"], message: "Pattern options require a pattern." });
+  }
+  for (const rule of ["itemMin", "itemMax", "sumMin", "sumMax", "sumEquals"]) {
+    if (validation[rule] !== void 0 && validation[`${rule}Reference`] !== void 0) {
+      context.addIssue({
+        code: external_exports.ZodIssueCode.custom,
+        path: [`${rule}Reference`],
+        message: `Use a fixed ${rule} or a reference, not both.`
       });
     }
   }
   const orderedPairs = [
     [validation.min, validation.max, "min", "max"],
     [validation.minLength, validation.maxLength, "minLength", "maxLength"],
-    [validation.minSelections, validation.maxSelections, "minSelections", "maxSelections"]
+    [validation.minSelections, validation.maxSelections, "minSelections", "maxSelections"],
+    [validation.minAnswers, validation.maxAnswers, "minAnswers", "maxAnswers"],
+    [validation.itemMin, validation.itemMax, "itemMin", "itemMax"],
+    [validation.sumMin, validation.sumMax, "sumMin", "sumMax"]
   ];
   orderedPairs.forEach(([minimum, maximum, minimumName, maximumName]) => {
     if (minimum !== void 0 && maximum !== void 0 && minimum > maximum) {
@@ -4264,6 +4365,9 @@ var surveyStructureValidationSchema = external_exports.object({
       });
     }
   });
+  if (validation.sumEquals !== void 0 && (validation.sumMin !== void 0 && validation.sumEquals < validation.sumMin || validation.sumMax !== void 0 && validation.sumEquals > validation.sumMax)) {
+    context.addIssue({ code: external_exports.ZodIssueCode.custom, path: ["sumEquals"], message: "sumEquals must satisfy the sum bounds." });
+  }
 });
 
 // dist/schemas/source/common.js
@@ -4281,30 +4385,62 @@ var limeSurveyNativeValidationSchema = external_exports.object({
   subquestionValidationExpression: external_exports.string().optional(),
   minimumCellValueExpression: external_exports.string().optional(),
   maximumCellValueExpression: external_exports.string().optional(),
-  cellStepExpression: external_exports.string().optional()
+  cellStepExpression: external_exports.string().optional(),
+  minimumDateExpression: external_exports.string().optional(),
+  maximumDateExpression: external_exports.string().optional(),
+  maximumCharactersExpression: external_exports.string().optional(),
+  maximumRankingItemsExpression: external_exports.string().optional(),
+  regularExpression: external_exports.string().optional(),
+  minimumNumericAnswerValueExpression: external_exports.string().optional(),
+  maximumNumericAnswerValueExpression: external_exports.string().optional()
 }).strict();
-var limeSurveyQuestionSourceExtensionSchema = external_exports.object({
+var limeSurveyQuestionOriginDetailsSchema = external_exports.object({
   type: external_exports.literal("limesurvey-question"),
   version: external_exports.literal("1.0.0"),
   questionRelevanceExpression: external_exports.string().optional(),
   questionAndGroupRelevanceExpression: external_exports.string().optional(),
   dateTimeFormat: external_exports.string().optional(),
-  nativeValidation: limeSurveyNativeValidationSchema.optional()
+  nativeValidation: limeSurveyNativeValidationSchema.optional(),
+  unconvertedAttributes: external_exports.record(jsonPrimitiveSchema).optional()
 }).strict();
-var limeSurveyGroupSourceExtensionSchema = external_exports.object({
+var limeSurveyGroupOriginDetailsSchema = external_exports.object({
   type: external_exports.literal("limesurvey-group"),
   version: external_exports.literal("1.0.0"),
   groupRelevanceExpression: external_exports.string().optional()
 }).strict();
-var limeSurveySourceExtensionSchema = external_exports.object({
+var limeSurveyOriginDetailsSchema = external_exports.object({
   type: external_exports.literal("limesurvey-survey"),
   version: external_exports.literal("1.0.0"),
   databaseSchemaVersion: external_exports.string().optional()
 }).strict();
 
+// dist/schemas/source/redcap.js
+var redCapQuestionOriginDetailsSchema = external_exports.object({
+  type: external_exports.literal("redcap-question"),
+  version: external_exports.literal("1.0.0"),
+  identifier: external_exports.boolean().optional(),
+  customAlignment: external_exports.string().optional(),
+  sectionHeader: external_exports.string().optional(),
+  requiredField: external_exports.string().optional(),
+  validationType: external_exports.string().optional(),
+  validationMin: external_exports.string().optional(),
+  validationMax: external_exports.string().optional(),
+  branchingLogic: external_exports.string().optional(),
+  questionNumber: external_exports.string().optional(),
+  fieldAnnotation: external_exports.string().optional(),
+  nativeMetadata: external_exports.record(external_exports.string()).optional()
+}).strict();
+var redCapOriginDetailsSchema = external_exports.object({
+  type: external_exports.literal("redcap-survey"),
+  version: external_exports.literal("1.0.0"),
+  /** Import target, not the missing original survey-enabled setting. */
+  targetCollectionMode: external_exports.enum(["survey", "data-entry", "unknown"]).optional()
+}).strict();
+
 // dist/schemas/source/source.js
-var surveyStructureFieldSourceExtensionSchema = external_exports.discriminatedUnion("type", [
-  limeSurveyQuestionSourceExtensionSchema
+var surveyStructureFieldOriginDetailsSchema = external_exports.discriminatedUnion("type", [
+  limeSurveyQuestionOriginDetailsSchema,
+  redCapQuestionOriginDetailsSchema
 ]);
 var surveyStructureFieldSourceSchema = external_exports.object({
   platform: surveyPlatformIdentifierSchema,
@@ -4312,27 +4448,28 @@ var surveyStructureFieldSourceSchema = external_exports.object({
   groupId: external_exports.string().optional(),
   questionId: external_exports.string().optional(),
   nativeType: external_exports.string().optional(),
-  /** Source column names for an explicitly identified response item. */
-  responseAliases: external_exports.array(external_exports.object({ responseItemCode: external_exports.string().min(1), aliases: external_exports.array(external_exports.string().min(1)).min(1) }).strict()).optional(),
-  extensions: external_exports.array(surveyStructureFieldSourceExtensionSchema).optional()
+  /** Source column names; omit responseItemCode for the field's own scalar response. */
+  responseAliases: external_exports.array(external_exports.object({ responseItemCode: external_exports.string().min(1).optional(), aliases: external_exports.array(external_exports.string().min(1)).min(1) }).strict()).optional(),
+  originDetails: external_exports.array(surveyStructureFieldOriginDetailsSchema).optional()
 }).strict();
-var surveyStructureGroupSourceExtensionSchema = external_exports.discriminatedUnion("type", [
-  limeSurveyGroupSourceExtensionSchema
+var surveyStructureGroupOriginDetailsSchema = external_exports.discriminatedUnion("type", [
+  limeSurveyGroupOriginDetailsSchema
 ]);
 var surveyStructureGroupSourceSchema = external_exports.object({
   platform: surveyPlatformIdentifierSchema,
   groupId: external_exports.string().optional(),
-  extensions: external_exports.array(surveyStructureGroupSourceExtensionSchema).optional()
+  originDetails: external_exports.array(surveyStructureGroupOriginDetailsSchema).optional()
 }).strict();
-var surveyStructureSourceExtensionSchema = external_exports.discriminatedUnion("type", [
-  limeSurveySourceExtensionSchema
+var surveyStructureOriginDetailsSchema = external_exports.discriminatedUnion("type", [
+  limeSurveyOriginDetailsSchema,
+  redCapOriginDetailsSchema
 ]);
 var surveyStructureSourceSchema = external_exports.object({
   platform: surveyPlatformIdentifierSchema,
   format: external_exports.string().optional(),
   version: external_exports.string().optional(),
   importedAt: external_exports.string().datetime({ offset: true }).optional(),
-  extensions: external_exports.array(surveyStructureSourceExtensionSchema).optional()
+  originDetails: external_exports.array(surveyStructureOriginDetailsSchema).optional()
 }).strict();
 
 // dist/schemas/groups.js
@@ -4341,8 +4478,17 @@ var surveyStructureGroupSchema = external_exports.object({
   title: external_exports.string().optional(),
   description: external_exports.string().optional(),
   order: external_exports.number().int().nonnegative(),
+  randomizationGroup: external_exports.string().min(1).optional(),
   visibility: surveyStructureVisibilitySchema.optional(),
-  source: surveyStructureGroupSourceSchema.optional()
+  source: surveyStructureGroupSourceSchema.optional(),
+  /** First matching rule controls where Next/Submit goes after this group. */
+  navigation: external_exports.array(external_exports.object({
+    condition: surveyConditionSchema,
+    destination: external_exports.union([
+      external_exports.object({ action: external_exports.enum(["next", "end", "start"]) }).strict(),
+      external_exports.object({ groupId: external_exports.string().min(1) }).strict()
+    ])
+  }).strict()).optional()
 }).strict();
 
 // dist/schemas/settings.js
@@ -4360,132 +4506,69 @@ var surveyStructureSettingsSchema = external_exports.object({
   policyNotice: external_exports.string().optional()
 }).strict();
 
-// dist/schemas/field.js
-var surveyStructureFieldTypeSchema = external_exports.enum([
-  "short-text",
-  "long-text",
-  "number",
-  "date",
-  "yes-no",
-  "gender",
-  "single-choice",
-  "list-with-comment",
-  "multiple-choice",
-  "multiple-choice-with-comments",
-  "matrix",
-  "multiple-input",
-  "ranking",
-  "display",
-  "boolean",
-  "range",
-  "custom"
-]);
-var surveyDateValueTypeSchema = external_exports.enum([
-  "date",
-  "month-year",
-  "date-time",
-  "time",
-  "year"
-]);
-var surveyStructureFieldBaseSchema = external_exports.object({
-  id: external_exports.string().min(1),
-  code: surveyCodeSchema,
-  type: surveyStructureFieldTypeSchema,
-  label: external_exports.string(),
-  groupId: external_exports.string().optional(),
-  parentId: external_exports.string().optional(),
-  help: external_exports.string().optional(),
-  required: external_exports.boolean().optional(),
-  order: external_exports.number().int().nonnegative().optional(),
-  validation: surveyStructureValidationSchema.optional(),
-  visibility: surveyStructureVisibilitySchema.optional(),
-  rendering: surveyStructureRenderingSchema.optional(),
-  responseEncoding: surveyStructureResponseEncodingSchema.optional(),
-  source: surveyStructureFieldSourceSchema.optional()
-}).strict();
-var surveyStructureSingleChoiceFieldSchema = surveyStructureFieldBaseSchema.extend({
-  type: external_exports.enum(["yes-no", "gender", "single-choice", "list-with-comment"]),
-  options: external_exports.array(surveyStructureOptionSchema),
-  defaultValue: external_exports.string().optional(),
-  other: surveyStructureOtherResponseSchema.optional()
-});
-var surveyStructureMultipleChoiceFieldSchema = surveyStructureFieldBaseSchema.extend({
-  type: external_exports.enum(["multiple-choice", "multiple-choice-with-comments", "ranking"]),
-  options: external_exports.array(surveyStructureOptionSchema),
-  defaultValue: external_exports.array(external_exports.string()).optional(),
-  other: surveyStructureOtherResponseSchema.optional()
-});
-var surveyStructureSingleMatrixFieldSchema = surveyStructureFieldBaseSchema.extend({
-  type: external_exports.literal("matrix"),
-  matrix: surveyStructureBasicMatrixSchema.extend({ mode: external_exports.literal("single") }),
-  defaultValue: external_exports.record(external_exports.string()).optional()
-});
-var surveyStructureMultipleMatrixFieldSchema = surveyStructureFieldBaseSchema.extend({
-  type: external_exports.literal("matrix"),
-  matrix: surveyStructureBasicMatrixSchema.extend({ mode: external_exports.literal("multiple") }),
-  defaultValue: external_exports.record(external_exports.record(external_exports.boolean())).optional()
-});
-var surveyStructureTextMatrixFieldSchema = surveyStructureFieldBaseSchema.extend({
-  type: external_exports.literal("matrix"),
-  matrix: surveyStructureBasicMatrixSchema.extend({ mode: external_exports.literal("text") }),
-  defaultValue: external_exports.record(external_exports.record(external_exports.string())).optional()
-});
-var surveyStructureNumberMatrixFieldSchema = surveyStructureFieldBaseSchema.extend({
-  type: external_exports.literal("matrix"),
-  matrix: surveyStructureNumberMatrixSchema,
-  defaultValue: external_exports.record(external_exports.record(external_exports.number().finite())).optional()
-});
-var surveyStructureDualMatrixFieldSchema = surveyStructureFieldBaseSchema.extend({
-  type: external_exports.literal("matrix"),
-  matrix: surveyStructureDualMatrixSchema,
-  defaultValue: external_exports.record(external_exports.record(external_exports.string())).optional()
-});
-var surveyStructureMultipleInputFieldSchema = surveyStructureFieldBaseSchema.extend({
-  type: external_exports.literal("multiple-input"),
-  subquestions: external_exports.array(surveyStructureSubquestionSchema),
-  defaultValue: external_exports.record(jsonScalarSchema).optional()
-});
-var surveyStructureTextFieldSchema = surveyStructureFieldBaseSchema.extend({
-  type: external_exports.enum(["short-text", "long-text"]),
-  defaultValue: external_exports.string().optional()
-});
-var surveyStructureNumericFieldSchema = surveyStructureFieldBaseSchema.extend({
-  type: external_exports.enum(["number", "range"]),
-  defaultValue: external_exports.number().finite().optional()
-});
-var surveyStructureDateFieldSchema = surveyStructureFieldBaseSchema.extend({
-  type: external_exports.literal("date"),
-  dateValueType: surveyDateValueTypeSchema,
-  defaultValue: external_exports.string().optional()
-});
-var surveyStructureBooleanFieldSchema = surveyStructureFieldBaseSchema.extend({
-  type: external_exports.literal("boolean"),
-  defaultValue: external_exports.boolean().optional()
-});
-var surveyStructureDisplayFieldSchema = surveyStructureFieldBaseSchema.extend({
-  type: external_exports.literal("display")
-});
-var surveyStructureCustomFieldSchema = external_exports.lazy(() => surveyStructureFieldBaseSchema.extend({
-  type: external_exports.literal("custom"),
-  childrenFields: external_exports.array(surveyStructureFieldSchema).min(1)
-}));
-var surveyStructureFieldSchema = external_exports.lazy(() => external_exports.union([
-  surveyStructureSingleChoiceFieldSchema,
-  surveyStructureMultipleChoiceFieldSchema,
-  surveyStructureSingleMatrixFieldSchema,
-  surveyStructureMultipleMatrixFieldSchema,
-  surveyStructureTextMatrixFieldSchema,
-  surveyStructureNumberMatrixFieldSchema,
-  surveyStructureDualMatrixFieldSchema,
-  surveyStructureMultipleInputFieldSchema,
-  surveyStructureTextFieldSchema,
-  surveyStructureNumericFieldSchema,
-  surveyStructureDateFieldSchema,
-  surveyStructureBooleanFieldSchema,
-  surveyStructureDisplayFieldSchema,
-  surveyStructureCustomFieldSchema
-])).superRefine(validateFieldRules);
+// dist/month-day.js
+function monthDayCount(month) {
+  return [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][month - 1] ?? 0;
+}
+function isMonthDay(value) {
+  if (typeof value !== "string" || !/^\d{2}-\d{2}$/.test(value))
+    return false;
+  const [month, day] = value.split("-").map(Number);
+  return month >= 1 && month <= 12 && day >= 1 && day <= monthDayCount(month);
+}
+
+// dist/number-character-length.js
+function numberCharacterLength(value) {
+  const text = String(value);
+  if (!text.includes("e"))
+    return text.length;
+  const [coefficient, exponent] = text.split("e");
+  const sign = coefficient.startsWith("-") ? 1 : 0;
+  const [whole, fraction = ""] = coefficient.slice(sign).split(".");
+  const digits = whole.length + fraction.length;
+  const point = whole.length + Number(exponent);
+  return sign + (point <= 0 ? 2 - point + digits : point >= digits ? point : digits + 1);
+}
+
+// dist/numeric-text.js
+function isNumericText(value) {
+  const trimmed = value.replace(/^[ \t\n\r\f\v]+|[ \t\n\r\f\v]+$/g, "");
+  return /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/.test(trimmed) && Number.isFinite(Number(trimmed));
+}
+
+// dist/validation-pattern.js
+function validationPatternSource(rules) {
+  return rules.responseFormatPattern ?? "";
+}
+
+// dist/schemas/field-invariants.js
+var FIELD_WIDGET_COMPATIBILITY = {
+  "short-text": ["text-input"],
+  "long-text": ["text-area"],
+  number: ["text-input"],
+  date: ["date-picker"],
+  "yes-no": ["radio-group", "button-group", "dropdown"],
+  gender: ["gender-selector", "radio-group", "button-group", "dropdown"],
+  "single-choice": ["radio-group", "button-group", "rating", "emoticon-slider", "dropdown", "numbered-radio-group"],
+  "list-with-comment": ["dropdown"],
+  "multiple-choice": ["dropdown", "checkbox-group", "checkbox-group-with-comments"],
+  "multiple-choice-with-comments": ["checkbox-group-with-comments"],
+  matrix: ["matrix-grid"],
+  "multiple-input": ["multiple-input-list"],
+  ranking: ["ranking-list"],
+  display: ["text-input"],
+  boolean: ["checkbox", "toggle"],
+  range: ["slider", "rating"],
+  custom: ["custom"]
+};
 function validateFieldRules(field, context) {
+  if (field.type === "range" && field.responseValueType === "text") {
+    context.addIssue({
+      code: external_exports.ZodIssueCode.custom,
+      path: ["responseValueType"],
+      message: "A range control cannot preserve numeric input as text."
+    });
+  }
   const widget = field.rendering?.widget;
   if (widget && !FIELD_WIDGET_COMPATIBILITY[field.type].includes(widget)) {
     context.addIssue({
@@ -4501,16 +4584,75 @@ function validateFieldRules(field, context) {
       }
     });
   }
-  const validation = field.validation;
+  if ("commentResponseKey" in field && field.commentResponseKey && field.type !== "list-with-comment") {
+    context.addIssue({
+      code: external_exports.ZodIssueCode.custom,
+      path: ["commentResponseKey"],
+      message: "commentResponseKey requires a list-with-comment field."
+    });
+  }
+  if ("options" in field && field.type !== "multiple-choice-with-comments" && field.options.some((option) => option.commentResponseKey)) {
+    context.addIssue({
+      code: external_exports.ZodIssueCode.custom,
+      path: ["options"],
+      message: "Option commentResponseKey requires multiple-choice-with-comments."
+    });
+  }
+  if ("options" in field && field.options.some((option) => option.exclusive) && !["multiple-choice", "multiple-choice-with-comments"].includes(field.type)) {
+    context.addIssue({ code: external_exports.ZodIssueCode.custom, path: ["options"], message: "Exclusive options require a checkbox question." });
+  }
+  if ("options" in field && field.options.some((option) => option.visibility) && !["multiple-choice", "multiple-choice-with-comments"].includes(field.type)) {
+    context.addIssue({ code: external_exports.ZodIssueCode.custom, path: ["options"], message: "Option visibility is supported for checkbox questions." });
+  }
+  if (field.rendering?.widget === "rating" && field.type === "range" && (field.responseValidation?.min !== 1 || !Number.isInteger(field.responseValidation?.max) || field.responseValidation.max > 10 || field.responseValidation.max < 1 || field.responseValidation?.integer !== true)) {
+    context.addIssue({ code: external_exports.ZodIssueCode.custom, path: ["rendering"], message: "Rating requires integer values from 1 to a maximum of 10." });
+  }
+  if (field.grading && !["short-text", "long-text", "number", "range", "yes-no", "gender", "single-choice", "list-with-comment", "multiple-choice", "multiple-choice-with-comments", "boolean", "date"].includes(field.type)) {
+    context.addIssue({ code: external_exports.ZodIssueCode.custom, path: ["grading"], message: "Automatic grading requires a scalar or checkbox question; matrices use grading per row." });
+  }
+  const validation = field.responseValidation;
   if (validation) {
-    const numericRules = validation.min !== void 0 || validation.max !== void 0 || validation.integer !== void 0;
-    const textRules = validation.minLength !== void 0 || validation.maxLength !== void 0 || validation.pattern !== void 0;
+    if ((validation.dateMin !== void 0 || validation.dateMax !== void 0) && !(field.type === "date" && ["date", "date-time"].includes(field.dateValueType))) {
+      context.addIssue({
+        code: external_exports.ZodIssueCode.custom,
+        path: ["responseValidation"],
+        message: `Field "${field.code}" can only declare dateMin/dateMax for a calendar date or date-time.`
+      });
+    }
+    if (validation.rangeBehavior !== void 0 && validation.min === void 0 && validation.max === void 0 && validation.dateMin === void 0 && validation.dateMax === void 0) {
+      context.addIssue({
+        code: external_exports.ZodIssueCode.custom,
+        path: ["responseValidation", "rangeBehavior"],
+        message: "rangeBehavior requires a numeric or date bound."
+      });
+    }
+    const numericRules = validation.min !== void 0 || validation.max !== void 0 || validation.integer !== void 0 && field.type !== "multiple-input";
+    if (validation.integer !== void 0 && field.type === "multiple-input" && validation.numericText !== true) {
+      addRuleIssue(context, `Field "${field.code}" requires numericText for integer multiple inputs.`, field, ["integer"]);
+    }
+    const multiNumericRules = validation.itemMin !== void 0 || validation.itemMax !== void 0 || validation.sumMin !== void 0 || validation.sumMax !== void 0 || validation.sumEquals !== void 0 || validation.itemMinReference !== void 0 || validation.itemMaxReference !== void 0 || validation.sumMinReference !== void 0 || validation.sumMaxReference !== void 0 || validation.sumEqualsReference !== void 0 || validation.sumAllowsMissing !== void 0;
+    if (multiNumericRules && (field.type !== "multiple-input" || validation.numericText !== true)) {
+      addRuleIssue(context, `Field "${field.code}" can only declare multiple numeric rules for numeric multiple inputs.`, field, ["itemMin", "itemMax", "sumMin", "sumMax", "sumEquals", "sumAllowsMissing"]);
+    }
+    const textRules = validation.minLength !== void 0 || validation.responseFormatPattern !== void 0;
+    const textField = field.type === "short-text" || field.type === "long-text";
+    const numericTextField = field.type === "number" && field.responseValueType === "text";
+    if (validation.numericText !== void 0 && !textField && field.type !== "multiple-input" && !(field.type === "matrix" && field.matrix.mode === "text")) {
+      addRuleIssue(context, `Field "${field.code}" cannot require numeric text for this response type.`, field, ["numericText"]);
+    }
+    if (validation.maxLength !== void 0 && !textField && field.type !== "number" && field.type !== "multiple-input" && !(field.type === "matrix" && field.matrix.mode === "text")) {
+      addRuleIssue(context, `Field "${field.code}" cannot declare maxLength for this response type.`, field, ["maxLength"]);
+    }
     const selectionRules = validation.minSelections !== void 0 || validation.maxSelections !== void 0;
+    const answerRules = validation.minAnswers !== void 0 || validation.maxAnswers !== void 0;
+    if (answerRules && !(field.type === "matrix" && ["single", "text"].includes(field.matrix.mode))) {
+      addRuleIssue(context, `Field "${field.code}" cannot declare minAnswers or maxAnswers. These rules count answered rows in single matrices or cells in text matrices.`, field, ["minAnswers", "maxAnswers"]);
+    }
     if (numericRules && field.type !== "number" && field.type !== "range" && !(field.type === "matrix" && field.matrix.mode === "number")) {
       addRuleIssue(context, `Field "${field.code}" has type "${field.type}", so it cannot declare numeric min, max or integer rules.`, field, ["min", "max", "integer"]);
     }
-    if (textRules && field.type !== "short-text" && field.type !== "long-text") {
-      addRuleIssue(context, `Field "${field.code}" has type "${field.type}", so it cannot declare minLength, maxLength or pattern rules.`, field, ["minLength", "maxLength", "pattern"]);
+    if (textRules && !textField && !(numericTextField && validation.minLength === void 0)) {
+      addRuleIssue(context, `Field "${field.code}" has type "${field.type}", so it cannot declare minLength or pattern rules.`, field, ["minLength", "responseFormatPattern"]);
     }
     if (selectionRules && ![
       "multiple-choice",
@@ -4538,6 +4680,13 @@ function validateFieldRules(field, context) {
         fieldCode: field.code,
         semanticFieldType: field.type
       }
+    });
+  }
+  if ("other" in field && field.other?.commentRequired !== void 0 && (field.type !== "multiple-choice-with-comments" || !field.other.commentResponseKey)) {
+    context.addIssue({
+      code: external_exports.ZodIssueCode.custom,
+      path: ["other", "commentRequired"],
+      message: "commentRequired requires a multiple-choice-with-comments field and commentResponseKey."
     });
   }
   if ("other" in field && field.other && ["yes-no", "gender", "ranking"].includes(field.type)) {
@@ -4610,23 +4759,39 @@ function validateResponseEncoding(field, context) {
 function validateDefaultValue(field, context) {
   if (!("defaultValue" in field) || field.defaultValue === void 0)
     return;
-  const rules = field.validation;
+  const rules = field.responseValidation;
   const invalidDefault = (path = []) => context.addIssue({
     code: external_exports.ZodIssueCode.custom,
     path: ["defaultValue", ...path],
     message: "defaultValue violates its field validation.",
     params: { reason: "default-value-validation-mismatch", fieldCode: field.code }
   });
-  const invalidNumber = (value) => rules?.min !== void 0 && value < rules.min || rules?.max !== void 0 && value > rules.max || rules?.integer === true && !Number.isInteger(value);
-  if ((field.type === "number" || field.type === "range") && invalidNumber(field.defaultValue))
+  const invalidNumber = (value, checkCharacterLength = true) => rules?.rangeBehavior !== "warning" && (rules?.min !== void 0 && value < rules.min || rules?.max !== void 0 && value > rules.max) || rules?.integer === true && !Number.isInteger(value) || checkCharacterLength && rules?.maxLength !== void 0 && numberCharacterLength(value) > rules.maxLength;
+  if (field.type === "number" || field.type === "range") {
+    const textMode = field.type === "number" && field.responseValueType === "text";
+    if (textMode) {
+      const value = field.defaultValue;
+      let matchesPattern = true;
+      if (typeof value === "string" && rules?.responseFormatPattern !== void 0) {
+        try {
+          matchesPattern = new RegExp(validationPatternSource(rules), rules.patternFlags).test(value);
+        } catch {
+        }
+      }
+      if (typeof value !== "string" || !isNumericText(value) || !Number.isFinite(Number(value.trim())) || invalidNumber(Number(value.trim()), false) || rules?.maxLength !== void 0 && value.length > rules.maxLength || !matchesPattern)
+        invalidDefault();
+    } else if (typeof field.defaultValue !== "number" || invalidNumber(field.defaultValue))
+      invalidDefault();
+  }
+  if (field.type === "date" && rules?.rangeBehavior !== "warning" && (rules?.dateMin !== void 0 && field.defaultValue.slice(0, 10) < rules.dateMin || rules?.dateMax !== void 0 && field.defaultValue.slice(0, 10) > rules.dateMax))
     invalidDefault();
   if (field.type === "short-text" || field.type === "long-text") {
     if (rules?.minLength !== void 0 && field.defaultValue.length < rules.minLength || rules?.maxLength !== void 0 && field.defaultValue.length > rules.maxLength)
       invalidDefault();
-    if (rules?.pattern !== void 0) {
+    if (rules?.responseFormatPattern !== void 0) {
       let pattern;
       try {
-        pattern = new RegExp(`${rules.pattern.startsWith("^") ? "" : "^"}${rules.pattern}${rules.pattern.endsWith("$") ? "" : "$"}`);
+        pattern = new RegExp(validationPatternSource(rules), rules.patternFlags);
       } catch {
       }
       if (pattern && !pattern.test(field.defaultValue))
@@ -4667,6 +4832,10 @@ function validateDefaultValue(field, context) {
   }
   if (field.type === "multiple-input") {
     validateObjectKeys(field.defaultValue, new Set(field.subquestions.map((item) => item.code)), field, context);
+    Object.entries(field.defaultValue).forEach(([code, value]) => {
+      if (rules?.maxLength !== void 0 && typeof value === "string" && value.length > rules.maxLength)
+        invalidDefault([code]);
+    });
     return;
   }
   if (field.type !== "matrix")
@@ -4685,6 +4854,8 @@ function validateDefaultValue(field, context) {
       if (!columns.has(columnCode))
         addUnknownDefault(context, field, [rowCode, columnCode], columnCode, "matrix column");
       const value = rowValue[columnCode];
+      if (field.matrix.mode === "text" && typeof value === "string" && rules?.maxLength !== void 0 && value.length > rules.maxLength)
+        invalidDefault([rowCode, columnCode]);
       if (field.matrix.mode === "dual-single") {
         const scale = field.matrix.columns.find((column) => column.code === columnCode);
         if (scale && !scale.options.some((option) => option.code === value)) {
@@ -4719,12 +4890,17 @@ function addUnknownDefault(context, field, suffix, value, item = "option") {
 }
 function firstDuplicate(values) {
   const seen = /* @__PURE__ */ new Set();
-  return values.find((value) => seen.has(value) || !seen.add(value));
+  for (const value of values) {
+    if (seen.has(value))
+      return value;
+    seen.add(value);
+  }
+  return void 0;
 }
 function addRuleIssue(context, message, field, rules) {
   context.addIssue({
     code: external_exports.ZodIssueCode.custom,
-    path: ["validation"],
+    path: ["responseValidation"],
     message,
     params: field && rules ? {
       reason: "validation-rule-not-applicable",
@@ -4735,6 +4911,8 @@ function addRuleIssue(context, message, field, rules) {
   });
 }
 function isDateDefault(type, value) {
+  if (type === "month-day")
+    return isMonthDay(value);
   const patterns = {
     date: /^\d{4}-\d{2}-\d{2}$/,
     "month-year": /^\d{4}-\d{2}$/,
@@ -4766,25 +4944,138 @@ function isDateDefault(type, value) {
   }
   return true;
 }
-var FIELD_WIDGET_COMPATIBILITY = {
-  "short-text": ["text-input"],
-  "long-text": ["text-area"],
-  number: ["text-input"],
-  date: ["date-picker"],
-  "yes-no": ["radio-group", "dropdown"],
-  gender: ["gender-selector", "radio-group", "dropdown"],
-  "single-choice": ["radio-group", "dropdown", "numbered-radio-group"],
-  "list-with-comment": ["dropdown"],
-  "multiple-choice": ["dropdown", "checkbox-group-with-comments"],
-  "multiple-choice-with-comments": ["checkbox-group-with-comments"],
-  matrix: ["matrix-grid"],
-  "multiple-input": ["multiple-input-list"],
-  ranking: ["ranking-list"],
-  display: ["text-input"],
-  boolean: ["checkbox", "toggle"],
-  range: ["slider"],
-  custom: ["custom"]
-};
+
+// dist/schemas/field.js
+var surveyStructureFieldTypeSchema = external_exports.enum([
+  "short-text",
+  "long-text",
+  "number",
+  "date",
+  "yes-no",
+  "gender",
+  "single-choice",
+  "list-with-comment",
+  "multiple-choice",
+  "multiple-choice-with-comments",
+  "matrix",
+  "multiple-input",
+  "ranking",
+  "display",
+  "boolean",
+  "range",
+  "custom"
+]);
+var surveyDateValueTypeSchema = external_exports.enum([
+  "date",
+  "month-year",
+  "month-day",
+  "date-time",
+  "time",
+  "year"
+]);
+var surveyStructureFieldBaseSchema = external_exports.object({
+  id: external_exports.string().min(1),
+  code: surveyCodeSchema,
+  type: surveyStructureFieldTypeSchema,
+  label: external_exports.string(),
+  groupId: external_exports.string().optional(),
+  parentId: external_exports.string().optional(),
+  help: external_exports.string().optional(),
+  images: external_exports.array(external_exports.object({ url: external_exports.string().url(), alt: external_exports.string() }).strict()).optional(),
+  required: external_exports.boolean().optional(),
+  grading: surveyGradingSchema.optional(),
+  order: external_exports.number().int().nonnegative().optional(),
+  responseValidation: surveyStructureResponseValidationSchema.optional(),
+  visibility: surveyStructureVisibilitySchema.optional(),
+  rendering: surveyStructureRenderingSchema.optional(),
+  responseEncoding: surveyStructureResponseEncodingSchema.optional(),
+  source: surveyStructureFieldSourceSchema.optional()
+}).strict();
+var surveyStructureSingleChoiceFieldSchema = surveyStructureFieldBaseSchema.extend({
+  type: external_exports.enum(["yes-no", "gender", "single-choice", "list-with-comment"]),
+  options: external_exports.array(surveyStructureOptionSchema),
+  commentResponseKey: surveyCodeSchema.optional(),
+  defaultValue: external_exports.string().optional(),
+  other: surveyStructureOtherResponseSchema.optional()
+});
+var surveyStructureMultipleChoiceFieldSchema = surveyStructureFieldBaseSchema.extend({
+  type: external_exports.enum(["multiple-choice", "multiple-choice-with-comments", "ranking"]),
+  options: external_exports.array(surveyStructureOptionSchema),
+  defaultValue: external_exports.array(external_exports.string()).optional(),
+  other: surveyStructureOtherResponseSchema.optional()
+});
+var surveyStructureSingleMatrixFieldSchema = surveyStructureFieldBaseSchema.extend({
+  type: external_exports.literal("matrix"),
+  matrix: surveyStructureBasicMatrixSchema.extend({ mode: external_exports.literal("single") }),
+  defaultValue: external_exports.record(external_exports.string()).optional()
+});
+var surveyStructureMultipleMatrixFieldSchema = surveyStructureFieldBaseSchema.extend({
+  type: external_exports.literal("matrix"),
+  matrix: surveyStructureBasicMatrixSchema.extend({ mode: external_exports.literal("multiple") }),
+  defaultValue: external_exports.record(external_exports.record(external_exports.boolean())).optional()
+});
+var surveyStructureTextMatrixFieldSchema = surveyStructureFieldBaseSchema.extend({
+  type: external_exports.literal("matrix"),
+  matrix: surveyStructureBasicMatrixSchema.extend({ mode: external_exports.literal("text") }),
+  defaultValue: external_exports.record(external_exports.record(external_exports.string())).optional()
+});
+var surveyStructureNumberMatrixFieldSchema = surveyStructureFieldBaseSchema.extend({
+  type: external_exports.literal("matrix"),
+  matrix: surveyStructureNumberMatrixSchema,
+  defaultValue: external_exports.record(external_exports.record(external_exports.number().finite())).optional()
+});
+var surveyStructureDualMatrixFieldSchema = surveyStructureFieldBaseSchema.extend({
+  type: external_exports.literal("matrix"),
+  matrix: surveyStructureDualMatrixSchema,
+  defaultValue: external_exports.record(external_exports.record(external_exports.string())).optional()
+});
+var surveyStructureMultipleInputFieldSchema = surveyStructureFieldBaseSchema.extend({
+  type: external_exports.literal("multiple-input"),
+  subquestions: external_exports.array(surveyStructureSubquestionSchema),
+  defaultValue: external_exports.record(jsonScalarSchema).optional()
+});
+var surveyStructureTextFieldSchema = surveyStructureFieldBaseSchema.extend({
+  type: external_exports.enum(["short-text", "long-text"]),
+  defaultValue: external_exports.string().optional()
+});
+var surveyStructureNumericFieldSchema = surveyStructureFieldBaseSchema.extend({
+  type: external_exports.enum(["number", "range"]),
+  /** Preserve the spelling of numeric input when a source rule examines its characters. */
+  responseValueType: external_exports.enum(["number", "text"]).optional(),
+  defaultValue: external_exports.union([external_exports.number().finite(), external_exports.string()]).optional()
+});
+var surveyStructureDateFieldSchema = surveyStructureFieldBaseSchema.extend({
+  type: external_exports.literal("date"),
+  dateValueType: surveyDateValueTypeSchema,
+  defaultValue: external_exports.string().optional()
+});
+var surveyStructureBooleanFieldSchema = surveyStructureFieldBaseSchema.extend({
+  type: external_exports.literal("boolean"),
+  defaultValue: external_exports.boolean().optional()
+});
+var surveyStructureDisplayFieldSchema = surveyStructureFieldBaseSchema.extend({
+  type: external_exports.literal("display")
+});
+var surveyStructureCustomFieldSchema = external_exports.lazy(() => surveyStructureFieldBaseSchema.extend({
+  type: external_exports.literal("custom"),
+  childrenFields: external_exports.array(surveyStructureFieldSchema).min(1)
+}));
+var surveyStructureFieldSchema = external_exports.lazy(() => external_exports.union([
+  surveyStructureSingleChoiceFieldSchema,
+  surveyStructureMultipleChoiceFieldSchema,
+  surveyStructureSingleMatrixFieldSchema,
+  surveyStructureMultipleMatrixFieldSchema,
+  surveyStructureTextMatrixFieldSchema,
+  surveyStructureNumberMatrixFieldSchema,
+  surveyStructureDualMatrixFieldSchema,
+  surveyStructureMultipleInputFieldSchema,
+  surveyStructureTextFieldSchema,
+  surveyStructureNumericFieldSchema,
+  surveyStructureDateFieldSchema,
+  surveyStructureBooleanFieldSchema,
+  surveyStructureDisplayFieldSchema,
+  surveyStructureCustomFieldSchema
+])).superRefine(validateFieldRules);
 
 // dist/schemas/language.js
 var surveyLanguageSchema = external_exports.string().min(1).refine((value) => {
@@ -4811,7 +5102,7 @@ function fieldResponseKeys(field, prefix = "") {
   if (field.type === "ranking")
     return field.options.map((_, index) => `${key}_${index + 1}`);
   const multiple = field.type === "multiple-choice" || field.type === "multiple-choice-with-comments";
-  const keys = multiple ? field.options.flatMap((option) => field.type === "multiple-choice-with-comments" ? [`${key}_${option.code}`, `${key}_${option.code}_comment`] : [`${key}_${option.code}`]) : field.type === "list-with-comment" ? [key, `${key}_comment`] : [key];
+  const keys = multiple ? field.options.flatMap((option) => field.type === "multiple-choice-with-comments" ? [`${key}_${option.code}`, option.commentResponseKey ?? `${key}_${option.code}_comment`] : [`${key}_${option.code}`]) : field.type === "list-with-comment" ? [key, field.commentResponseKey ?? `${key}_comment`] : [key];
   if ("other" in field && field.other) {
     keys.push(field.other.textResponseKey);
     if (field.other.commentResponseKey)
@@ -4912,11 +5203,71 @@ function validateSurveyInvariants(survey, context) {
     validateResponseItemIdentities(field, path, context, itemCodes);
   });
   visitFields(survey.fields, (field, path) => {
+    if (field.type === "multiple-input") {
+      for (const rule of ["itemMin", "itemMax", "sumMin", "sumMax", "sumEquals"]) {
+        const reference = field.responseValidation?.[`${rule}Reference`];
+        if (!reference)
+          continue;
+        const target = fieldsByCode.get(reference);
+        if (target?.type !== "number" || !survey.fields.some((candidate) => candidate.code === reference))
+          context.addIssue({
+            code: external_exports.ZodIssueCode.custom,
+            path: [...path, "responseValidation", `${rule}Reference`],
+            message: `The ${rule} reference must identify an existing numeric question.`,
+            params: { reason: "numeric-bound-reference-incompatible", fieldCode: reference }
+          });
+      }
+    }
+    if ("options" in field)
+      field.options.forEach((option, index) => {
+        if (option.visibility)
+          validateConditionReferences(option.visibility.condition, fieldsByCode, context, [...path, "options", index, "visibility", "condition"], `option "${option.code}" of field "${field.code}"`, itemCodes);
+      });
+    if (field.type === "matrix")
+      field.matrix.rows.forEach((row, index) => {
+        if (row.visibility)
+          validateConditionReferences(row.visibility.condition, fieldsByCode, context, [...path, "matrix", "rows", index, "visibility", "condition"], `row "${row.code}" of field "${field.code}"`, itemCodes);
+      });
+    if (field.type === "matrix") {
+      field.matrix.columns.forEach((column, index) => {
+        if (column.visibility)
+          validateConditionReferences(column.visibility.condition, fieldsByCode, context, [...path, "matrix", "columns", index, "visibility", "condition"], `column "${column.code}" of field "${field.code}"`, itemCodes);
+      });
+      if (field.matrix.mode === "dual-single")
+        field.matrix.columns.forEach((column, columnIndex) => {
+          column.options.forEach((option, optionIndex) => {
+            if (option.visibility)
+              validateConditionReferences(option.visibility.condition, fieldsByCode, context, [...path, "matrix", "columns", columnIndex, "options", optionIndex, "visibility", "condition"], `option "${option.code}" of scale "${column.code}" of field "${field.code}"`, itemCodes);
+          });
+        });
+      const cells = /* @__PURE__ */ new Set();
+      field.matrix.cells?.forEach((cell, index) => {
+        const cellPath = [...path, "matrix", "cells", index];
+        const identity = JSON.stringify([cell.rowCode, cell.columnCode]);
+        if (cells.has(identity) || !field.matrix.rows.some((row) => row.code === cell.rowCode) || !field.matrix.columns.some((column) => column.code === cell.columnCode))
+          context.addIssue({
+            code: external_exports.ZodIssueCode.custom,
+            path: cellPath,
+            message: "Matrix cell rules require unique, declared row and column codes."
+          });
+        cells.add(identity);
+        validateConditionReferences(cell.visibility.condition, fieldsByCode, context, [...cellPath, "visibility", "condition"], `cell "${cell.rowCode}/${cell.columnCode}" of field "${field.code}"`, itemCodes);
+      });
+    }
     if (field.visibility?.condition) {
       validateConditionReferences(field.visibility.condition, fieldsByCode, context, [...path, "visibility", "condition"], `field "${field.code}"`, itemCodes);
     }
   });
   (survey.groups ?? []).forEach((group, index) => {
+    group.navigation?.forEach((rule, ruleIndex) => {
+      validateConditionReferences(rule.condition, fieldsByCode, context, ["groups", index, "navigation", ruleIndex, "condition"], `navigation of group "${group.id}"`, itemCodes);
+      if ("groupId" in rule.destination && !groups.has(rule.destination.groupId))
+        context.addIssue({
+          code: external_exports.ZodIssueCode.custom,
+          path: ["groups", index, "navigation", ruleIndex, "destination"],
+          message: "Navigation destination must reference a declared group."
+        });
+    });
     if (group.visibility?.condition) {
       validateConditionReferences(group.visibility.condition, fieldsByCode, context, ["groups", index, "visibility", "condition"], `group "${group.title ?? group.id}"`, itemCodes);
     }
@@ -4956,7 +5307,8 @@ function validateResponseItemIdentities(field, path, context, itemCodes) {
       });
   }
   field.source?.responseAliases?.forEach((item, index) => {
-    if (!itemCodes(field).has(item.responseItemCode))
+    const validAlias = item.responseItemCode === void 0 ? !["display", "multiple-choice", "multiple-choice-with-comments", "matrix", "multiple-input", "ranking", "custom"].includes(field.type) : itemCodes(field).has(item.responseItemCode);
+    if (!validAlias)
       context.addIssue({
         code: external_exports.ZodIssueCode.custom,
         path: [...path, "source", "responseAliases", index, "responseItemCode"],
@@ -5070,6 +5422,16 @@ function validateConditionReferences(condition, fieldsByCode, context, path, own
         params: { reason: "comparison-value-type-mismatch", fieldCode: referencedField.code, responseItemCode, owner }
       });
   }
+  if (condition.type === "pattern-match") {
+    const scalarText = referencedField.type === "short-text" || referencedField.type === "long-text" || referencedField.type === "number" && referencedField.responseValueType === "text" || referencedField.type === "multiple-input" && !!responseItemCode || referencedField.type === "matrix" && referencedField.matrix.mode === "text" && !!responseItemCode;
+    if (!scalarText)
+      context.addIssue({
+        code: external_exports.ZodIssueCode.custom,
+        path: [...path, "responseReference"],
+        message: "A pattern condition requires one text response.",
+        params: { reason: "pattern-requires-text-response", fieldCode: referencedField.code, owner }
+      });
+  }
   if (condition.type === "selection-count" && !(referencedField.type === "multiple-choice" || referencedField.type === "multiple-choice-with-comments" || referencedField.type === "ranking" || referencedField.type === "matrix" && referencedField.matrix.mode === "multiple")) {
     context.addIssue({
       code: external_exports.ZodIssueCode.custom,
@@ -5083,7 +5445,7 @@ function validateConditionReferences(condition, fieldsByCode, context, path, own
       }
     });
   }
-  if (condition.type === "answered-count" && !(referencedField.type === "multiple-input" || referencedField.type === "matrix" && referencedField.matrix.mode !== "multiple")) {
+  if (condition.type === "answered-count" && !(referencedField.type === "multiple-input" || referencedField.type === "multiple-choice" || referencedField.type === "matrix" && referencedField.matrix.mode !== "multiple")) {
     context.addIssue({
       code: external_exports.ZodIssueCode.custom,
       path: [...path, "responseReference", "fieldCode"],
@@ -5188,9 +5550,9 @@ function comparisonValueMatches(field, item, value) {
 }
 
 // dist/schemas/survey.js
-var SURVEY_STRUCTURE_CONTRACT_VERSION = "2.0.0";
+var SURVEY_STRUCTURE_VERSION = "2.1.0";
 var surveyStructureSchema = external_exports.object({
-  contractVersion: external_exports.literal(SURVEY_STRUCTURE_CONTRACT_VERSION),
+  surveyStructureVersion: external_exports.literal(SURVEY_STRUCTURE_VERSION),
   id: external_exports.string().min(1),
   title: external_exports.string().optional(),
   description: external_exports.string().optional(),
@@ -5212,7 +5574,14 @@ var surveyStructureIssueCodeSchema = external_exports.enum([
   "MISSING_PARENT",
   "EMPTY_OPTIONS",
   "INVALID_EXPRESSION",
-  "INVALID_VALIDATION"
+  "INVALID_VALIDATION",
+  "UNCONVERTED_SOURCE_PROPERTY",
+  "MISSING_CONDITION_REFERENCE",
+  "UNSUPPORTED_SOURCE_EXPRESSION",
+  "SOURCE_SCRIPT_NOT_EXECUTED",
+  "UNSUPPORTED_TIMER",
+  "UNSUPPORTED_TIMER_SETTING",
+  "UNSUPPORTED_LOCATION_SETTING"
 ]);
 var surveyStructureIssueBaseSchema = external_exports.object({
   level: external_exports.enum(["warning", "error"]),
@@ -5222,14 +5591,21 @@ var surveyStructureIssueBaseSchema = external_exports.object({
 });
 var surveyStructureIssueSchema = external_exports.discriminatedUnion("code", [
   surveyStructureIssueBaseSchema.extend({
+    code: external_exports.enum(["UNCONVERTED_SOURCE_PROPERTY", "UNSUPPORTED_TIMER_SETTING", "UNSUPPORTED_LOCATION_SETTING"]),
+    details: external_exports.object({ propertyName: external_exports.string(), sourceValue: external_exports.string() }).strict()
+  }).strict(),
+  surveyStructureIssueBaseSchema.extend({
     code: external_exports.literal("UNSUPPORTED_TYPE"),
     details: external_exports.object({ sourceType: external_exports.string() }).strict()
   }).strict(),
   surveyStructureIssueBaseSchema.extend({
-    code: external_exports.literal("INVALID_EXPRESSION"),
+    code: external_exports.enum(["INVALID_EXPRESSION", "MISSING_CONDITION_REFERENCE", "UNSUPPORTED_SOURCE_EXPRESSION", "SOURCE_SCRIPT_NOT_EXECUTED"]),
     details: external_exports.object({
       sourceExpression: external_exports.string(),
-      scope: external_exports.enum(["survey", "group", "field"]).optional()
+      rule: external_exports.string().optional(),
+      scope: external_exports.enum(["survey", "group", "field"]).optional(),
+      rowCode: external_exports.string().optional(),
+      childQuestionId: external_exports.string().optional()
     }).strict()
   }).strict(),
   surveyStructureIssueBaseSchema.extend({
@@ -5237,7 +5613,7 @@ var surveyStructureIssueSchema = external_exports.discriminatedUnion("code", [
     details: external_exports.object({ sourceVersion: external_exports.string() }).strict()
   }).strict(),
   surveyStructureIssueBaseSchema.extend({
-    code: external_exports.literal("INVALID_VALIDATION"),
+    code: external_exports.enum(["INVALID_VALIDATION", "UNSUPPORTED_TIMER"]),
     details: external_exports.object({
       // Source attribute name, not a SurveyValidationReason; adapters may add native rules.
       rule: external_exports.string(),
@@ -5245,12 +5621,19 @@ var surveyStructureIssueSchema = external_exports.discriminatedUnion("code", [
     }).strict()
   }).strict(),
   surveyStructureIssueBaseSchema.extend({
+    code: external_exports.literal("EMPTY_OPTIONS"),
+    details: external_exports.object({
+      omitted: external_exports.boolean(),
+      rows: external_exports.number().int().nonnegative().optional(),
+      columns: external_exports.number().int().nonnegative().optional()
+    }).strict().optional()
+  }).strict(),
+  surveyStructureIssueBaseSchema.extend({
     code: external_exports.enum([
       "INVALID_SOURCE",
       "MISSING_QUESTION_CODE",
       "DUPLICATE_QUESTION_CODE",
-      "MISSING_PARENT",
-      "EMPTY_OPTIONS"
+      "MISSING_PARENT"
     ])
   }).strict()
 ]);
@@ -5298,6 +5681,8 @@ var messages = {
   "condition-reference-missing-response-item": ["The condition references a response item that the field does not produce.", "La condici\xF3n hace referencia a un elemento de respuesta que la pregunta no genera."],
   "duplicate-aggregate-response-item-code": ["An aggregate cannot include the same response item more than once.", "Una agregaci\xF3n no puede incluir el mismo elemento de respuesta m\xE1s de una vez."],
   "comparison-requires-scalar-response": ["A comparison requires one scalar response, not a collection or display field.", "Una comparaci\xF3n requiere una respuesta escalar, no una colecci\xF3n ni un elemento informativo."],
+  "pattern-requires-text-response": ["A pattern condition requires one text response.", "La condici\xF3n con patr\xF3n requiere una respuesta de texto."],
+  "numeric-bound-reference-incompatible": ["A numeric limit must reference an existing numeric question.", "El l\xEDmite num\xE9rico debe consultar una pregunta num\xE9rica existente."],
   "comparison-value-type-mismatch": ["The comparison value does not match the response type or its declared options.", "El valor de comparaci\xF3n no coincide con el tipo de respuesta ni con sus opciones declaradas."],
   "selection-count-incompatible-field-type": ["Selection-count requires a field with multiple selected responses.", "El conteo de selecciones requiere una pregunta que permita varias respuestas seleccionadas."],
   "answered-count-incompatible-field-type": ["Answered-count requires multiple inputs or matrix response cells.", "El conteo de respuestas requiere varias entradas o celdas de respuesta de una matriz."],

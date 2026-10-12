@@ -9,6 +9,12 @@ ConditionReference = tuple[str, Optional[str]]
 
 class UnsupportedConditionError(ValueError):
     """The source expression cannot be represented faithfully by the contract."""
+    issue_code = "UNSUPPORTED_SOURCE_EXPRESSION"
+
+
+class MissingConditionReferenceError(UnsupportedConditionError):
+    """The expression names a question or response absent from this survey."""
+    issue_code = "MISSING_CONDITION_REFERENCE"
 
 
 class ConditionReferenceIndex(dict[str, ConditionReference]):
@@ -21,6 +27,9 @@ class ConditionReferenceIndex(dict[str, ConditionReference]):
         self.response_items: dict[str, list[str]] = {}
 
     def add(self, alias: str, target: ConditionReference) -> None:
+        # A derived response alias must not shadow an explicit question code.
+        if target[1] is not None and alias in self.questions:
+            return
         if not alias or alias in self.ambiguous_aliases:
             return
         if alias in self and self[alias] != target:
@@ -39,6 +48,9 @@ def build_condition_references(questions: list[dict[str, Any]], survey_id: str) 
         parent_id = str(question.get("parent_qid") or "0").strip()
         if parent_id in {"", "0"}:
             parents.append(question)
+            code = str(question.get("title") or "").strip()
+            if code:
+                result.questions[code] = question
         else:
             children[parent_id].append(question)
     for question in parents:
@@ -47,7 +59,6 @@ def build_condition_references(questions: list[dict[str, Any]], survey_id: str) 
         gid = str(question.get("gid") or "").strip()
         if not code:
             continue
-        result.questions[code] = question
         tokens = {code}
         if qid:
             tokens.update((qid, f"Q{qid}"))
@@ -100,7 +111,7 @@ def resolve_reference(raw: str, references: Mapping[str, ConditionReference]) ->
         )
     if token in references:
         return references[token]
-    raise UnsupportedConditionError(
+    raise MissingConditionReferenceError(
         f'LimeSurvey condition reference "{token}" could not be matched to any '
         "imported question or subquestion. The condition was omitted."
     )

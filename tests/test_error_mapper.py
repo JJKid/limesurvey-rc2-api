@@ -3,11 +3,13 @@ import asyncio
 from fastapi import HTTPException
 from citric.exceptions import LimeSurveyStatusError, RPCInterfaceNotEnabledError
 
-from services.error_mapper import is_limesurvey_remote_unreachable, raise_limesurvey_error
+from services.error_mapper import is_limesurvey_remote_unreachable, is_limesurvey_timeout, raise_limesurvey_error
 
 
-def test_is_limesurvey_remote_unreachable_by_timeout_type():
-    assert is_limesurvey_remote_unreachable(TimeoutError("timeout"))
+def test_timeout_is_distinguished_from_unreachable():
+    error = TimeoutError("timeout")
+    assert is_limesurvey_timeout(error)
+    assert not is_limesurvey_remote_unreachable(error)
 
 
 def test_is_limesurvey_remote_unreachable_by_known_pattern():
@@ -91,3 +93,29 @@ def test_disabled_remote_control_has_a_specific_code():
         assert exc.detail["code"] == "LS_REMOTE_CONTROL_UNAVAILABLE"
     else:
         assert False, "Expected HTTPException"
+
+
+def test_known_survey_rejections_are_client_errors_and_keep_local_session(monkeypatch):
+    deleted = []
+    async def fake_delete(session_key):
+        deleted.append(session_key)
+    monkeypatch.setattr("services.error_mapper.delete_limesurvey_session", fake_delete)
+    for error, status, code in [
+        (LimeSurveyStatusError("Invalid survey ID", error_code="ERR_INVALID_SURVEY"), 404, "LS_SURVEY_NOT_FOUND"),
+        (LimeSurveyStatusError("No permission", error_code="ERR_NO_PERMISSION"), 403, "LS_SURVEY_ACCESS_DENIED"),
+        (LimeSurveyStatusError("Language code not found", error_code="ERR_INVALID_LANGUAGE"), 400, "LS_LANGUAGE_NOT_AVAILABLE"),
+    ]:
+        try:
+            asyncio.run(raise_limesurvey_error("session", error, "reading survey"))
+        except HTTPException as exc:
+            assert exc.status_code == status
+            assert exc.detail["code"] == code
+        else:
+            assert False, "Expected HTTPException"
+    assert deleted == []
+
+
+def test_api_declares_nosniff_on_success_and_authentication_rejection(client):
+    for path in ["/smoke", "/surveys"]:
+        response = client.get(path)
+        assert response.headers["x-content-type-options"] == "nosniff"
