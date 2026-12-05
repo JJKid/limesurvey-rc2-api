@@ -1,10 +1,12 @@
 """Report verified native behavior that the portable form does not execute."""
 
+import json
 import os
 from typing import Any, Dict, List
 
 from .source_values import _issue, _optional_number, _record, _text, _yes
 from .text_sanitizer import contains_embedded_javascript
+from .question_timer import TIMER_SETTINGS
 
 # Printing, SPSS and statistics settings do not restrict an individual answer.
 # Preserve them in the source details without classifying the question as partial.
@@ -24,6 +26,8 @@ def report_unconverted_field_rules(
     spanish = os.environ.get('APP_LOCALE', 'es').lower().startswith('es')
 
     def report(rule: str, value: Any, es: str, en: str, *, visibility: bool = False, source_key: str = '') -> None:
+        if isinstance(value, (dict, list)):
+            value = json.dumps(value, ensure_ascii=False, sort_keys=True)
         originals[source_key or rule] = value
         details = ({'rule': rule, 'sourceExpression': _text(value), 'scope': 'field'} if visibility
                    else {'rule': rule, 'sourceValue': value})
@@ -58,12 +62,16 @@ def report_unconverted_field_rules(
                 if native_type == 'N' else 'esta expresión regular no se pudo convertir para este tipo de respuesta.'),
                ('the numeric response does not preserve the exact input text required by this regular expression.'
                 if native_type == 'N' else 'this regular expression could not be converted for this response type.'))
-    if native_type in {'S', 'T', 'U', 'X', 'L', '!'} and (_optional_number(attributes.get('time_limit')) or 0) > 0:
+    duration = _text(attributes.get('time_limit')).strip()
+    timer_requested = bool(duration) and _optional_number(duration) != 0
+    if timer_requested and 'timer' not in field:
         report('time_limit', attributes['time_limit'],
-               'no hay temporizador ni se ejecutan sus acciones o bloqueos de navegación.',
-               'there is no timer and its actions or navigation locks are not executed.')
-        originals.update({key: value for key, value in attributes.items()
-                          if key.startswith('time_limit_') and _text(value).strip()})
+               'la duración, la acción o el tipo de pregunta no admiten la conversión.',
+               'the duration, action or question type does not support conversion.')
+        originals.update({
+            key: json.dumps(value, ensure_ascii=False, sort_keys=True) if isinstance(value, (dict, list)) else value
+            for key, value in attributes.items() if key.startswith('time_limit_') and _text(value).strip()
+        })
     if native_type == 'K':
         for rule, portable in (('min_num_value_n', 'itemMin'), ('max_num_value_n', 'itemMax'),
                                ('min_num_value', 'sumMin'), ('max_num_value', 'sumMax'),
@@ -135,20 +143,22 @@ def report_unconverted_field_rules(
         ))
     # Known source settings remain handled or diagnosed above. Preserve any
     # additional property explicitly so a future setting cannot disappear silently.
-    known = set("array_filter_style autocheck_exclusive_option exclude_all_others_auto hidden date_time_format date_min date_max minimum_answer maximum_answer min_num_value max_num_value min_answers max_answers min_num_value_n max_num_value_n equals_num_value value_range_allows_missing num_value_int_only maximum_chars max_subquestions numbers_only preg em_validation_q em_validation_sq multiflexible_min multiflexible_max multiflexible_step multiflexible_checkbox dualscale_headerA dualscale_headerB other_comment_mandatory array_filter array_filter_exclude random_group random_order exclusive_option exclude_all_others assessment_value other_numbers_only answer_order subquestion_order time_limit time_limit_action time_limit_disable_next time_limit_disable_prev time_limit_message time_limit_message_style time_limit_warning time_limit_warning_message time_limit_warning_message_style hide_tip question_template answer_width subquestion_width display_columns prefix suffix css_class text_input_width label_input_columns input_boxes input_size dropdown dropdown_size dropdown_dates dropdown_dates_year_min dropdown_dates_year_max show_title show_totals show_grand_total show_row_totals show_column_totals slider_layout slider_min slider_max slider_step slider_default slider_accuracy slider_middlestart use_dropdown list_comment_size save_as_default_value hide_comment hide_answers location_mapservice location_mapwidth location_mapheight location_mapzoom".split())
+    known = set("array_filter_style autocheck_exclusive_option exclude_all_others_auto hidden date_time_format date_min date_max minimum_answer maximum_answer min_num_value max_num_value min_answers max_answers min_num_value_n max_num_value_n equals_num_value value_range_allows_missing num_value_int_only maximum_chars max_subquestions numbers_only preg em_validation_q em_validation_sq multiflexible_min multiflexible_max multiflexible_step multiflexible_checkbox dualscale_headerA dualscale_headerB other_comment_mandatory array_filter array_filter_exclude random_group random_order exclusive_option exclude_all_others assessment_value other_numbers_only answer_order subquestion_order hide_tip question_template answer_width subquestion_width display_columns prefix suffix css_class text_input_width label_input_columns input_boxes input_size dropdown dropdown_size dropdown_dates dropdown_dates_year_min dropdown_dates_year_max show_title show_totals show_grand_total show_row_totals show_column_totals slider_layout slider_min slider_max slider_step slider_default slider_accuracy slider_middlestart use_dropdown list_comment_size save_as_default_value hide_comment hide_answers location_mapservice location_mapwidth location_mapheight location_mapzoom".split())
     for name, value in attributes.items():
         if name in (converted_rules or set()):
             continue
         if name in SOURCE_ONLY_ATTRIBUTES and _text(value).strip():
             originals[name] = value
             continue
+        if name in TIMER_SETTINGS and (not timer_requested or 'timer' not in field):
+            continue
         if name not in known and _text(value).strip():
-            originals[name] = value
+            originals[name] = json.dumps(value, ensure_ascii=False, sort_keys=True) if isinstance(value, (dict, list)) else value
             diagnostic = ('UNSUPPORTED_TIMER_SETTING' if name.startswith('time_limit_') else
                           'UNSUPPORTED_LOCATION_SETTING' if name.startswith('location_') else 'UNCONVERTED_SOURCE_PROPERTY')
             issues.append(_issue('warning', diagnostic,
                 f'LimeSurvey envió la configuración {name}. Se conserva su valor para consulta.',
-                field_id=qid, question_code=code, details={'propertyName': name, 'sourceValue': value}))
+                field_id=qid, question_code=code, details={'propertyName': name, 'sourceValue': _text(originals[name])}))
     result = _record(question.get('result'))
     for property_name in ('question', 'help'):
         html = question.get(property_name) or result.get(property_name)

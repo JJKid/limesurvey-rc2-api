@@ -10,6 +10,7 @@ from .row_filters import apply_matrix_filters, apply_exclusive_options
 from .visibility_normalizer import normalize_field_visibility, report_child_relevance
 from .response_encoding import selection_encoding
 from .unconverted_field_rules import report_unconverted_field_rules
+from .question_timer import normalize_question_timer
 from .validation_pattern import portable_text_pattern
 from .text_sanitizer import question_images
 from .condition_references import ConditionReferenceIndex, UnsupportedConditionError, resolve_reference
@@ -359,6 +360,10 @@ def normalize_field(
         converted_rules.add("random_group")
     if field.get("rendering", {}).get("dateDropdowns"):
         converted_rules.update({"dropdown_dates_month_style", "reverse"})
+    timer, converted_timer_settings = normalize_question_timer(original_type, attributes, language)
+    if timer is not None:
+        field['timer'] = timer
+        converted_rules.update(converted_timer_settings)
     unconverted_attributes = report_unconverted_field_rules(field, question, attributes, issues, converted_rules)
     if unconverted_attributes:
         extensions = field['source'].setdefault('originDetails', [])

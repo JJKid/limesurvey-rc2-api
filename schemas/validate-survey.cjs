@@ -4265,6 +4265,24 @@ var surveyStructureRenderingSchema = external_exports.object({
   scaleMaxLabel: external_exports.string().optional()
 }).strict();
 
+// dist/schemas/timer.js
+var seconds = external_exports.number().int().min(0).max(2147483647);
+var timerWarningSchema = external_exports.object({
+  secondsBeforeExpiry: seconds.min(1),
+  displaySeconds: seconds.min(1).optional(),
+  message: external_exports.string().optional()
+}).strict();
+var surveyQuestionTimerSchema = external_exports.object({
+  seconds: seconds.min(1),
+  action: external_exports.enum(["warn-and-advance", "advance", "lock-answer"]),
+  disableNext: external_exports.boolean().optional(),
+  disablePrevious: external_exports.boolean().optional(),
+  countdownMessage: external_exports.string().optional(),
+  expiryMessage: external_exports.string().optional(),
+  expiryMessageSeconds: seconds.optional(),
+  warnings: external_exports.array(timerWarningSchema).optional()
+}).strict();
+
 // dist/schemas/responses.js
 var surveyStructureResponseEncodingSchema = external_exports.object({
   selectedValue: jsonScalarSchema,
@@ -4983,6 +5001,7 @@ var surveyStructureFieldBaseSchema = external_exports.object({
   help: external_exports.string().optional(),
   images: external_exports.array(external_exports.object({ url: external_exports.string().url(), alt: external_exports.string() }).strict()).optional(),
   required: external_exports.boolean().optional(),
+  timer: surveyQuestionTimerSchema.optional(),
   grading: surveyGradingSchema.optional(),
   order: external_exports.number().int().nonnegative().optional(),
   responseValidation: surveyStructureResponseValidationSchema.optional(),

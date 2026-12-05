@@ -37,7 +37,7 @@ def test_inactive_or_presentation_settings_do_not_claim_a_lost_validation(attrib
 
 
 @pytest.mark.parametrize(('native_type', 'attribute', 'value', 'code'), [
-    ('S', 'time_limit', '5', 'UNSUPPORTED_TIMER'),
+    ('S', 'time_limit', '5.5', 'UNSUPPORTED_TIMER'),
     ('S', 'preg', '/[/', 'INVALID_VALIDATION'),
     ('N', 'preg', r'/\A[0-9].*\z/', 'INVALID_VALIDATION'),
 ])
@@ -58,7 +58,7 @@ def test_unsupported_behavior_retains_originals_and_counts_the_affected_question
     originals = result['survey']['fields'][0]['source']['originDetails'][0]['unconvertedAttributes']
     assert originals[attribute] == value
     if attribute == 'time_limit':
-        assert originals == {'time_limit': '5', 'time_limit_action': '3', 'time_limit_disable_prev': '1'}
+        assert originals == {'time_limit': value, 'time_limit_action': '3', 'time_limit_disable_prev': '1'}
     assert result['sourceMetrics']['conditionsDetected'] == (1 if attribute == 'hidden' else 0)
     assert result['sourceMetrics']['validationQuestions'] == (0 if attribute == 'hidden' else 1)
 
@@ -87,7 +87,8 @@ def test_numbers_only_and_question_image_survive_without_a_lost_rule_warning():
     assert field['responseValidation']['numericText'] is True
     assert field['images'] == [{'url': 'https://example.org/upload/photo.jpg', 'alt': 'Ejemplo'}]
     assert result['sourceMetrics']['validationQuestions'] == 1
-    assert [issue['details']['rule'] for issue in result['issues']] == ['time_limit']
+    assert field['timer'] == {'seconds': 6, 'action': 'warn-and-advance'}
+    assert result['issues'] == []
 
 
 def test_question_images_do_not_preserve_executable_urls():

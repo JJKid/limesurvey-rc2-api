@@ -497,6 +497,71 @@
                   "required": {
                     "type": "boolean"
                   },
+                  "timer": {
+                    "type": "object",
+                    "properties": {
+                      "seconds": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 2147483647
+                      },
+                      "action": {
+                        "type": "string",
+                        "enum": [
+                          "warn-and-advance",
+                          "advance",
+                          "lock-answer"
+                        ]
+                      },
+                      "disableNext": {
+                        "type": "boolean"
+                      },
+                      "disablePrevious": {
+                        "type": "boolean"
+                      },
+                      "countdownMessage": {
+                        "type": "string"
+                      },
+                      "expiryMessage": {
+                        "type": "string"
+                      },
+                      "expiryMessageSeconds": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 2147483647
+                      },
+                      "warnings": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "secondsBeforeExpiry": {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 2147483647
+                            },
+                            "displaySeconds": {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 2147483647
+                            },
+                            "message": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "secondsBeforeExpiry"
+                          ],
+                          "additionalProperties": false
+                        }
+                      }
+                    },
+                    "required": [
+                      "seconds",
+                      "action"
+                    ],
+                    "additionalProperties": false
+                  },
                   "grading": {
                     "type": "object",
                     "properties": {
@@ -1109,6 +1174,9 @@
                   "required": {
                     "$ref": "#/definitions/SurveyStructure/properties/fields/items/anyOf/0/properties/required"
                   },
+                  "timer": {
+                    "$ref": "#/definitions/SurveyStructure/properties/fields/items/anyOf/0/properties/timer"
+                  },
                   "grading": {
                     "$ref": "#/definitions/SurveyStructure/properties/fields/items/anyOf/0/properties/grading"
                   },
@@ -1185,6 +1253,9 @@
                   },
                   "required": {
                     "$ref": "#/definitions/SurveyStructure/properties/fields/items/anyOf/0/properties/required"
+                  },
+                  "timer": {
+                    "$ref": "#/definitions/SurveyStructure/properties/fields/items/anyOf/0/properties/timer"
                   },
                   "grading": {
                     "$ref": "#/definitions/SurveyStructure/properties/fields/items/anyOf/0/properties/grading"
@@ -1348,6 +1419,9 @@
                   "required": {
                     "$ref": "#/definitions/SurveyStructure/properties/fields/items/anyOf/0/properties/required"
                   },
+                  "timer": {
+                    "$ref": "#/definitions/SurveyStructure/properties/fields/items/anyOf/0/properties/timer"
+                  },
                   "grading": {
                     "$ref": "#/definitions/SurveyStructure/properties/fields/items/anyOf/0/properties/grading"
                   },
@@ -1442,6 +1516,9 @@
                   },
                   "required": {
                     "$ref": "#/definitions/SurveyStructure/properties/fields/items/anyOf/0/properties/required"
+                  },
+                  "timer": {
+                    "$ref": "#/definitions/SurveyStructure/properties/fields/items/anyOf/0/properties/timer"
                   },
                   "grading": {
                     "$ref": "#/definitions/SurveyStructure/properties/fields/items/anyOf/0/properties/grading"
@@ -1538,6 +1615,9 @@
                   "required": {
                     "$ref": "#/definitions/SurveyStructure/properties/fields/items/anyOf/0/properties/required"
                   },
+                  "timer": {
+                    "$ref": "#/definitions/SurveyStructure/properties/fields/items/anyOf/0/properties/timer"
+                  },
                   "grading": {
                     "$ref": "#/definitions/SurveyStructure/properties/fields/items/anyOf/0/properties/grading"
                   },
@@ -1632,6 +1712,9 @@
                   },
                   "required": {
                     "$ref": "#/definitions/SurveyStructure/properties/fields/items/anyOf/0/properties/required"
+                  },
+                  "timer": {
+                    "$ref": "#/definitions/SurveyStructure/properties/fields/items/anyOf/0/properties/timer"
                   },
                   "grading": {
                     "$ref": "#/definitions/SurveyStructure/properties/fields/items/anyOf/0/properties/grading"
@@ -1760,6 +1843,9 @@
                   "required": {
                     "$ref": "#/definitions/SurveyStructure/properties/fields/items/anyOf/0/properties/required"
                   },
+                  "timer": {
+                    "$ref": "#/definitions/SurveyStructure/properties/fields/items/anyOf/0/properties/timer"
+                  },
                   "grading": {
                     "$ref": "#/definitions/SurveyStructure/properties/fields/items/anyOf/0/properties/grading"
                   },
@@ -1857,6 +1943,9 @@
                   "required": {
                     "$ref": "#/definitions/SurveyStructure/properties/fields/items/anyOf/0/properties/required"
                   },
+                  "timer": {
+                    "$ref": "#/definitions/SurveyStructure/properties/fields/items/anyOf/0/properties/timer"
+                  },
                   "grading": {
                     "$ref": "#/definitions/SurveyStructure/properties/fields/items/anyOf/0/properties/grading"
                   },
@@ -1923,6 +2012,9 @@
                   },
                   "required": {
                     "$ref": "#/definitions/SurveyStructure/properties/fields/items/anyOf/0/properties/required"
+                  },
+                  "timer": {
+                    "$ref": "#/definitions/SurveyStructure/properties/fields/items/anyOf/0/properties/timer"
                   },
                   "grading": {
                     "$ref": "#/definitions/SurveyStructure/properties/fields/items/anyOf/0/properties/grading"
@@ -2002,6 +2094,9 @@
                   "required": {
                     "$ref": "#/definitions/SurveyStructure/properties/fields/items/anyOf/0/properties/required"
                   },
+                  "timer": {
+                    "$ref": "#/definitions/SurveyStructure/properties/fields/items/anyOf/0/properties/timer"
+                  },
                   "grading": {
                     "$ref": "#/definitions/SurveyStructure/properties/fields/items/anyOf/0/properties/grading"
                   },
@@ -2078,6 +2173,9 @@
                   "required": {
                     "$ref": "#/definitions/SurveyStructure/properties/fields/items/anyOf/0/properties/required"
                   },
+                  "timer": {
+                    "$ref": "#/definitions/SurveyStructure/properties/fields/items/anyOf/0/properties/timer"
+                  },
                   "grading": {
                     "$ref": "#/definitions/SurveyStructure/properties/fields/items/anyOf/0/properties/grading"
                   },
@@ -2142,6 +2240,9 @@
                   "required": {
                     "$ref": "#/definitions/SurveyStructure/properties/fields/items/anyOf/0/properties/required"
                   },
+                  "timer": {
+                    "$ref": "#/definitions/SurveyStructure/properties/fields/items/anyOf/0/properties/timer"
+                  },
                   "grading": {
                     "$ref": "#/definitions/SurveyStructure/properties/fields/items/anyOf/0/properties/grading"
                   },
@@ -2202,6 +2303,9 @@
                   },
                   "required": {
                     "$ref": "#/definitions/SurveyStructure/properties/fields/items/anyOf/0/properties/required"
+                  },
+                  "timer": {
+                    "$ref": "#/definitions/SurveyStructure/properties/fields/items/anyOf/0/properties/timer"
                   },
                   "grading": {
                     "$ref": "#/definitions/SurveyStructure/properties/fields/items/anyOf/0/properties/grading"
