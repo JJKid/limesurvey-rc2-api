@@ -70,6 +70,14 @@ def normalize_field(
 
     result = _record(question.get("result"))
     attributes = _record(result.get("attributes") or question.get("attributes"))
+    localized_attributes = _record(result.get("attributes_lang") or question.get("attributes_lang"))
+    attributes = {
+        **attributes,
+        **{
+            name: value for name, value in localized_attributes.items()
+            if name.startswith("time_limit_") and name.endswith("_message") and _text(value).strip()
+        },
+    }
     native_validation = _native_validation(attributes)
     original_pattern = _text(result.get('preg', question.get('preg')))
     if original_pattern.strip():

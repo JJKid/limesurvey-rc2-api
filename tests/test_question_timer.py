@@ -79,3 +79,30 @@ def test_legacy_lss_discloses_unreachable_warning_and_preserves_timer_and_image(
         ('UNSUPPORTED_TIMER_SETTING', 'time_limit_warning_2'),
         ('UNSUPPORTED_TIMER_SETTING', 'time_limit_warning_2_message'),
     }
+
+
+def test_remotecontrol_reads_timer_messages_from_localized_attributes():
+    result = build_survey_structure({
+        'survey': {'sid': '123', 'language': 'es-MX'},
+        'questions': [{
+            'qid': '1', 'title': 'Q00', 'type': 'S', 'language': 'es-MX',
+            'result': {
+                'attributes': {'time_limit': '6', 'time_limit_warning': '2',
+                               'time_limit_warning_2': '7', 'time_limit_action': '3'},
+                'attributes_lang': {
+                    'time_limit_warning_message': 'Quedan pocos segundos',
+                    'time_limit_warning_2_message': 'Aviso fuera del plazo',
+                    'time_limit_message': 'Fin',
+                },
+            },
+        }],
+    })
+
+    assert result['survey']['fields'][0]['timer'] == {
+        'seconds': 6, 'action': 'lock-answer', 'expiryMessage': 'Fin',
+        'warnings': [{'secondsBeforeExpiry': 2, 'message': 'Quedan pocos segundos'}],
+    }
+    assert {(i['code'], i['details']['propertyName']) for i in result['issues']} == {
+        ('UNSUPPORTED_TIMER_SETTING', 'time_limit_warning_2'),
+        ('UNSUPPORTED_TIMER_SETTING', 'time_limit_warning_2_message'),
+    }
