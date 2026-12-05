@@ -56,3 +56,26 @@ def test_keeps_unsupported_timer_settings_in_source_diagnostics():
     assert {issue['details']['propertyName'] for issue in result['issues']} == {
         'time_limit_warning', 'time_limit_timer_style',
     }
+
+
+def test_legacy_lss_discloses_unreachable_warning_and_preserves_timer_and_image():
+    image = ('data:image/png;base64,'
+             'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aB9kAAAAASUVORK5CYII=')
+    xml = as_lss({
+        'survey': {'sid': '123', 'language': 'es', 'format': 'G'},
+        'groups': [{'gid': '10', 'group_name': 'Tiempo'}],
+        'questions': [{'qid': '1', 'gid': '10', 'title': 'Q00', 'type': 'S', 'language': 'es',
+                       'question': f'<p>Elige una opción</p><img src="{image}" alt="Receta">',
+                       'attributes': {'time_limit': '6', 'time_limit_action': '3',
+                                      'time_limit_warning_2': '7', 'time_limit_warning_2_message': 'Aviso'}}],
+    }).replace(b'<DBVersion>348</DBVersion>', b'<DBVersion>355</DBVersion>', 1)
+    result = survey_structure_from_lss(xml)
+    survey = result['survey']
+    field = survey['fields'][0]
+    assert survey['source']['originDetails'][0]['databaseSchemaVersion'] == '355'
+    assert field['timer'] == {'seconds': 6, 'action': 'lock-answer'}
+    assert field['images'] == [{'url': image, 'alt': 'Receta'}]
+    assert {(issue['code'], issue['details']['propertyName']) for issue in result['issues']} == {
+        ('UNSUPPORTED_TIMER_SETTING', 'time_limit_warning_2'),
+        ('UNSUPPORTED_TIMER_SETTING', 'time_limit_warning_2_message'),
+    }

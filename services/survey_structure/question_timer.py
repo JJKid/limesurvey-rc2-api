@@ -53,8 +53,10 @@ def normalize_question_timer(native_type, attributes, language):
     warnings = []
     for prefix in ('time_limit_warning', 'time_limit_warning_2'):
         threshold = _seconds(attributes.get(prefix), minimum=0)
-        if threshold is None and _text(attributes.get(prefix)).strip():
-            converted.discard(prefix)
+        if threshold is None or threshold > duration:
+            if _text(attributes.get(prefix)).strip():
+                converted.difference_update((prefix, f'{prefix}_message', f'{prefix}_display_time'))
+            continue
         if not threshold:
             continue
         warning = {'secondsBeforeExpiry': threshold}

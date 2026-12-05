@@ -14,7 +14,7 @@ from services.survey_structure.normalizer import (
 )
 
 
-SUPPORTED_LSS_DB_VERSIONS = {"348", "623", "643", "708"}
+SUPPORTED_LSS_DB_VERSIONS = {"348", "355", "623", "643", "708"}
 MAX_LSS_BYTES = 20 * 1024 * 1024
 
 

@@ -25,7 +25,7 @@ def test_supported_lss_fixtures_produce_survey_structure(path):
     assert survey["id"]
     extension = survey["source"]["originDetails"][0]
     assert extension["type"] == "limesurvey-survey"
-    assert extension["databaseSchemaVersion"] in {"348", "623", "643", "708"}
+    assert extension["databaseSchemaVersion"] in {"348", "355", "623", "643", "708"}
     assert survey["fields"]
 
 

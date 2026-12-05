@@ -1,5 +1,7 @@
 """Convert LimeSurvey rich text to the plain text stored by SurveyStructure."""
 
+from base64 import b64decode
+from binascii import Error as Base64Error
 from html.parser import HTMLParser
 import re
 from typing import Any
@@ -78,8 +80,27 @@ def plain_text_from_html(value: Any) -> str:
     return "\n".join(line for line in lines if line)
 
 
+_RASTER_SIGNATURES = {
+    "data:image/jpeg;base64": (b"\xff\xd8\xff", b"\xff\xd9"),
+    "data:image/png;base64": (b"\x89PNG\r\n\x1a\n", b"IEND\xaeB\x60\x82"),
+}
+
+
+def _is_embedded_raster(url: str) -> bool:
+    header, _, encoded = url.partition(",")
+    signature = _RASTER_SIGNATURES.get(header.lower())
+    if signature is None:
+        return False
+    try:
+        content = b64decode(encoded, validate=True)
+    except (Base64Error, ValueError):
+        return False
+    start, end = signature
+    return content.startswith(start) and content.endswith(end)
+
+
 def question_images(value: Any, remote_url: str = "") -> list[dict[str, str]]:
-    """Keep HTTP(S) images as question content; do not retain executable markup."""
+    """Keep HTTP(S) and embedded JPEG/PNG images as question content."""
     class ImageParser(HTMLParser):
         def __init__(self) -> None:
             super().__init__(convert_charrefs=True)
@@ -92,10 +113,15 @@ def question_images(value: Any, remote_url: str = "") -> list[dict[str, str]]:
             src = (attributes.get("src") or "").strip()
             if not src:
                 return
-            url = urljoin(remote_url, src) if remote_url else src
-            parsed = urlsplit(url)
-            if parsed.scheme not in {"http", "https"} or not parsed.netloc:
-                return
+            if src.lower().startswith("data:"):
+                if not _is_embedded_raster(src):
+                    return
+                url = src
+            else:
+                url = urljoin(remote_url, src) if remote_url else src
+                parsed = urlsplit(url)
+                if parsed.scheme not in {"http", "https"} or not parsed.netloc:
+                    return
             self.images.append({"url": url, "alt": (attributes.get("alt") or "").strip()})
 
     parser = ImageParser()
