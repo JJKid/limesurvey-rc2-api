@@ -3,7 +3,7 @@
 from typing import Any, Dict, List, Optional
 import re
 from .source_values import _clean_html, _issue, _record, _text, _number, _optional_number, _yes, _compact
-from .field_values import (_native_validation, _validation, _validation_number, _options, dual_scale_options,
+from .field_values import (_native_validation, _validation, _validation_number, _options, date_dropdown_order, dual_scale_options,
                            _localized_fixed_labels, _date_value_type, _date_order, _default_value,
                            _normalize_answer_count_validation)
 from .row_filters import apply_matrix_filters, apply_exclusive_options
@@ -11,6 +11,7 @@ from .visibility_normalizer import normalize_field_visibility, report_child_rele
 from .response_encoding import selection_encoding
 from .unconverted_field_rules import report_unconverted_field_rules
 from .question_attributes import apply_other_label, question_attributes
+from .numeric_sliders import apply_numeric_sliders
 from .question_timer import normalize_question_timer
 from .validation_pattern import portable_text_pattern
 from .text_sanitizer import question_images
@@ -167,9 +168,12 @@ def normalize_field(
         date_order = _date_order(attributes.get("date_time_format"))
         if date_order:
             field.setdefault("rendering", {})["dateOrder"] = date_order
-        if field["dateValueType"] in {"date", "month-day", "year", "month-year"} and (_yes(attributes.get("dropdown_dates")) or "dropdown_dates_month_style" in attributes):
+        dropdowns = _yes(attributes.get("dropdown_dates")) if "dropdown_dates" in attributes else "dropdown_dates_month_style" in attributes
+        if field["dateValueType"] in {"date", "month-day", "year", "month-year"} and dropdowns:
             rendering = field.setdefault("rendering", {})
             rendering["dateDropdowns"] = True
+            if order := date_dropdown_order(attributes.get("date_time_format")):
+                rendering["dateFormat"] = order
             style = _text(attributes.get("dropdown_dates_month_style", "1"))
             if style in {"0", "1", "2"}:
                 rendering["monthLabelStyle"] = {"0": "short", "1": "long", "2": "numeric"}[style]
@@ -248,7 +252,7 @@ def normalize_field(
         field["other"] = {
             "code": "-oth-",
             "label": localized["other"],
-            "textResponseKey": f"{code}other",
+            "textResponseKey": f"{code}_other",
         }
         if original_type == "P":
             field["other"]["commentResponseKey"] = f"{code}_othercomment"
@@ -261,7 +265,7 @@ def normalize_field(
         field["responseEncoding"] = selection_encoding("Y", "N", localized)
 
     if original_type == "O":
-        field["commentResponseKey"] = f"{code}comment"
+        field["commentResponseKey"] = f"{code}_comment"
     if original_type == "P":
         for option in options:
             option["commentResponseKey"] = f"{code}_{option['code']}comment"
@@ -353,6 +357,7 @@ def normalize_field(
                                      field_id=qid, question_code=code, details={"rule": "multiflexible_step", "sourceValue": step}))
     _normalize_answer_count_validation(field, attributes, issues, qid, code)
     converted_rules = apply_matrix_filters(field, attributes, condition_references) | apply_exclusive_options(field, attributes)
+    converted_rules.update(apply_numeric_sliders(field, attributes))
     if apply_other_label(field, attributes):
         converted_rules.add("other_replace_text")
     if original_type in {"Y", "G"} and _text(attributes.get("display_type", "0")).strip() in {"0", "1"}:

@@ -10,8 +10,8 @@ def test_native_comment_keys_and_other_are_not_reformatted():
         {'qid': '3', 'title': 'A1', 'type': 'T', 'parent_qid': '2'},
     ]})
     first, second = result['survey']['fields']
-    assert first['commentResponseKey'] == 'Q001comment'
-    assert first['other']['textResponseKey'] == 'Q001other'
+    assert first['commentResponseKey'] == 'Q001_comment'
+    assert first['other']['textResponseKey'] == 'Q001_other'
     assert second['options'][0]['commentResponseKey'] == 'Q002_A1comment'
     assert second['other']['commentResponseKey'] == 'Q002_othercomment'
 
@@ -57,3 +57,25 @@ def test_dual_scale_imports_only_explicitly_assigned_rc2_options(complete):
     else:
         assert result['survey']['fields'] == []
         assert [issue['code'] for issue in result['issues']] == ['UNSUPPORTED_TYPE']
+
+
+@pytest.mark.parametrize('source_format', ['rc2', 'lss'])
+def test_expression_manager_other_and_comment_keys_are_the_same_in_both_imports(source_format):
+    from test_all_native_question_codes import import_lss
+
+    source = {'survey': {'sid': '1100', 'language': 'es'},
+              'groups': [{'gid': '10', 'language': 'es'}], 'questions': [
+                  {'qid': '1', 'gid': '10', 'language': 'es', 'title': 'Q1', 'type': 'O',
+                   'answeroptions': {'A': {'answer': 'Sí'}}},
+                  {'qid': '11', 'gid': '10', 'language': 'es', 'title': 'Q11', 'type': 'P', 'other': 'Y'},
+                  {'qid': '111', 'gid': '10', 'language': 'es', 'title': 'SQ001', 'type': 'P', 'parent_qid': '11'},
+                  {'qid': '12', 'gid': '10', 'language': 'es', 'title': 'Q12', 'type': 'L', 'other': 'Y',
+                   'answeroptions': {'A': {'answer': 'Sí'}}},
+              ]}
+    answers = [{'qid': qid, 'code': 'A', 'answer': 'Sí', 'language': 'es', 'scale_id': '0'} for qid in ('1', '12')]
+    result = build_survey_structure(source) if source_format == 'rc2' else import_lss(source, answers)
+    fields = {field['code']: field for field in result['survey']['fields']}
+    assert fields['Q1']['commentResponseKey'] == 'Q1_comment'
+    assert fields['Q12']['other']['textResponseKey'] == 'Q12_other'
+    assert fields['Q11']['options'][0]['commentResponseKey'] == 'Q11_SQ001comment'
+    assert fields['Q11']['other']['commentResponseKey'] == 'Q11_othercomment'

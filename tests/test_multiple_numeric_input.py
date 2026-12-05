@@ -34,7 +34,7 @@ def test_k_without_subquestions_is_omitted():
                for issue in result['issues'])
 
 
-def test_k_converts_fixed_item_limits_and_integer_rule_but_warns_about_slider():
+def test_k_converts_fixed_item_limits_integer_rule_and_slider():
     result = build_survey_structure({'survey': {'sid': '123'}, 'questions': [
         {'qid': '100', 'parent_qid': '0', 'title': 'WEIGHTS', 'type': 'K',
          'attributes': {'min_num_value_n': '1', 'max_num_value_n': '20',
@@ -43,8 +43,8 @@ def test_k_converts_fixed_item_limits_and_integer_rule_but_warns_about_slider():
     ]})
     field = result['survey']['fields'][0]
     assert field['responseValidation'] == {'numericText': True, 'itemMin': 1.0, 'itemMax': 20.0, 'integer': True}
-    assert {issue['details']['rule'] for issue in result['issues']} == {
-        'slider_layout'}
+    assert field['rendering']['numericSlider'] == {'min': 1, 'max': 20, 'step': 1}
+    assert result['issues'] == []
 
 
 def test_k_dynamic_and_conflicting_bounds_remain_visible_as_warnings():

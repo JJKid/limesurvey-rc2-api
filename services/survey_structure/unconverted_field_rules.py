@@ -84,7 +84,7 @@ def report_unconverted_field_rules(
             report('num_value_int_only', attributes['num_value_int_only'],
                    'se aceptan números decimales aunque LimeSurvey sólo acepta enteros.',
                    'decimal numbers are accepted although LimeSurvey requires integers.')
-        if _yes(attributes.get('slider_layout')):
+        if _yes(attributes.get('slider_layout')) and 'slider_layout' not in (converted_rules or set()):
             report('slider_layout', attributes['slider_layout'],
                    'se muestran casillas numéricas en lugar de los controles deslizantes originales.',
                    'numeric text boxes appear instead of the original sliders.')

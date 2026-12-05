@@ -282,6 +282,16 @@ def _date_format_tokens(source_format: Any) -> List[tuple[str, int]]:
     ) else kind, position) for index, (kind, position) in enumerate(tokens)]
 
 
+def date_dropdown_order(source_format: Any) -> Optional[str]:
+    parts = [kind for kind, _ in _date_format_tokens(source_format) if kind in {'d', 'm', 'y'}]
+    if parts == ['d', 'm']:
+        return 'dmy'
+    if parts == ['m', 'd']:
+        return 'mdy'
+    order = ''.join(parts)
+    return order if order in {'dmy', 'mdy', 'ymd'} else None
+
+
 def _date_value_type(source_format: Any) -> str:
     """Map a LimeSurvey date/time display format to its portable stored-value type."""
     kinds = {kind for kind, _ in _date_format_tokens(source_format)}

@@ -4257,6 +4257,12 @@ var surveyStructureRenderingSchema = external_exports.object({
   reverseYearOrder: external_exports.boolean().optional(),
   yearMin: external_exports.number().int().optional(),
   yearMax: external_exports.number().int().optional(),
+  numericSlider: external_exports.object({
+    min: external_exports.number().finite(),
+    max: external_exports.number().finite(),
+    step: external_exports.number().finite().positive(),
+    start: external_exports.number().finite().optional()
+  }).strict().optional(),
   randomizationGroup: external_exports.string().min(1).optional(),
   searchable: external_exports.boolean().optional(),
   optionsLayout: external_exports.enum(["horizontal", "vertical"]).optional(),
@@ -4580,6 +4586,14 @@ var FIELD_WIDGET_COMPATIBILITY = {
   custom: ["custom"]
 };
 function validateFieldRules(field, context) {
+  const slider = field.rendering?.numericSlider;
+  if (slider && (field.type !== "multiple-input" || field.responseValidation?.numericText !== true || slider.min >= slider.max || slider.step > slider.max - slider.min || slider.start !== void 0 && (slider.start < slider.min || slider.start > slider.max))) {
+    context.addIssue({
+      code: external_exports.ZodIssueCode.custom,
+      path: ["rendering", "numericSlider"],
+      message: "A numeric slider requires multiple numeric inputs and valid bounds, step and starting value."
+    });
+  }
   if (field.type === "range" && field.responseValueType === "text") {
     context.addIssue({
       code: external_exports.ZodIssueCode.custom,

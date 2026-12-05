@@ -318,7 +318,7 @@ def test_relevant_limesurvey_attributes_are_normalized_or_retained_explicitly():
     assert fields["SERVICES"]["other"] == {
         "code": "-oth-",
         "label": "Otro",
-        "textResponseKey": "SERVICESother",
+        "textResponseKey": "SERVICES_other",
         "commentResponseKey": "SERVICES_othercomment",
     }
     assert fields["SERVICES"]["source"]["originDetails"][0]["nativeValidation"] == {

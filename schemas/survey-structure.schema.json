@@ -804,6 +804,30 @@
                       "yearMax": {
                         "type": "integer"
                       },
+                      "numericSlider": {
+                        "type": "object",
+                        "properties": {
+                          "min": {
+                            "type": "number"
+                          },
+                          "max": {
+                            "type": "number"
+                          },
+                          "step": {
+                            "type": "number",
+                            "exclusiveMinimum": 0
+                          },
+                          "start": {
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "min",
+                          "max",
+                          "step"
+                        ],
+                        "additionalProperties": false
+                      },
                       "randomizationGroup": {
                         "type": "string",
                         "minLength": 1
