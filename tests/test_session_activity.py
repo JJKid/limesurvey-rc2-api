@@ -136,8 +136,15 @@ def test_cancellation_drains_dispatched_rpc_before_stopping_cleanup_protection(m
     async def run():
         await save()
         loop = asyncio.get_running_loop()
-        entered, release, renewed, fail = (asyncio.Event() for _ in range(4))
+        entered, release, renewed, fail, draining = (asyncio.Event() for _ in range(5))
         original = repository.session_repository.renew_activity
+        original_drain = service.drain_remote_calls
+
+        async def observe_drain(calls):
+            draining.set()
+            await original_drain(calls)
+
+        monkeypatch.setattr(service, "drain_remote_calls", observe_drain)
 
         async def renew(*args, **kwargs):
             if fail.is_set():
@@ -170,7 +177,7 @@ def test_cancellation_drains_dispatched_rpc_before_stopping_cleanup_protection(m
                 await asyncio.wait_for(renewed.wait(), 1)
                 clock.now = 170
                 assert await repository.session_repository.take_expired() == []
-            await asyncio.sleep(0.03)
+            await asyncio.wait_for(draining.wait(), 1)
             assert not task.done(), "Dependency cleanup must retain dispatched RPCs"
             assert service._cleanup_tasks
             release.set()

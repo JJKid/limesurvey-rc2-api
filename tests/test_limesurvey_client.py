@@ -14,9 +14,9 @@ class FakeSession:
 
 
 class FakeCitricClient:
-    def __init__(self, url, username, password, *, requests_session=None):
+    def __init__(self, url, username, password, *, transport=None, timeout=None):
         self.created_with = (url, username, password)
-        self.requests_session = requests_session
+        self.transport = transport
         self.session = FakeSession()
         self.closed = False
 
@@ -50,7 +50,7 @@ def test_citric_facade_keeps_the_existing_fastapi_operations(monkeypatch):
     api.open("secret")
 
     assert api.session_key == "remote-session"
-    assert isinstance(api.client.requests_session, citric_session_adapter.TimeoutHttpSession)
+    assert isinstance(api.client.transport, citric_session_adapter.TimeoutHttpSession)
     assert api.survey.list_surveys() == [{"sid": 1}]
     assert api.survey.list_groups(1, "es")[0]["language"] == "es"
     assert api.survey.list_questions(1, 2)[0]["qid"] == 3
@@ -83,7 +83,7 @@ def test_citric_session_can_be_resumed_without_persisting_password(monkeypatch):
     captured = {}
 
     class FakeResponse:
-        text = "json-rpc-response"
+        status_code = 200
 
         def __init__(self, request_id):
             self.request_id = request_id
@@ -94,12 +94,15 @@ def test_citric_session_can_be_resumed_without_persisting_password(monkeypatch):
         def json(self):
             return {"id": self.request_id, "result": [{"qid": 3}], "error": None}
 
-    def fake_post(_session, url, **kwargs):
+    def fake_request(_session, method, url, **kwargs):
+        assert method == "POST"
+        assert kwargs["timeout"] == citric_session_adapter.DEFAULT_REMOTE_TIMEOUT
+        assert kwargs["allow_redirects"] is False
         captured["url"] = url
         captured["payload"] = json.loads(kwargs["data"])
         return FakeResponse(captured["payload"]["id"])
 
-    monkeypatch.setattr(citric_session_adapter.TimeoutHttpSession, "post", fake_post)
+    monkeypatch.setattr(requests.Session, "request", fake_request)
     api = limesurvey_client.LimeSurveyClient.from_session_key(
         "https://ls.example/rpc",
         "researcher",

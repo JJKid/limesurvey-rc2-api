@@ -1,5 +1,5 @@
-FROM node:22-bookworm-slim AS contract-runtime
-FROM python:3.12-slim-bookworm
+FROM node:24.22.3-bookworm-slim AS contract-runtime
+FROM python:3.14.10-slim-bookworm
 
 # Runs the bundled Zod validator locally; no npm install or second service.
 COPY --from=contract-runtime /usr/local/bin/node /usr/local/bin/node
