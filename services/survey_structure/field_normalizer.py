@@ -3,13 +3,14 @@
 from typing import Any, Dict, List, Optional
 import re
 from .source_values import _clean_html, _issue, _record, _text, _number, _optional_number, _yes, _compact
-from .field_values import (_native_validation, _validation, _validation_number, _options,
+from .field_values import (_native_validation, _validation, _validation_number, _options, dual_scale_options,
                            _localized_fixed_labels, _date_value_type, _date_order, _default_value,
                            _normalize_answer_count_validation)
 from .row_filters import apply_matrix_filters, apply_exclusive_options
 from .visibility_normalizer import normalize_field_visibility, report_child_relevance
 from .response_encoding import selection_encoding
 from .unconverted_field_rules import report_unconverted_field_rules
+from .question_attributes import apply_other_label, question_attributes
 from .question_timer import normalize_question_timer
 from .validation_pattern import portable_text_pattern
 from .text_sanitizer import question_images
@@ -69,15 +70,7 @@ def normalize_field(
         return None
 
     result = _record(question.get("result"))
-    attributes = _record(result.get("attributes") or question.get("attributes"))
-    localized_attributes = _record(result.get("attributes_lang") or question.get("attributes_lang"))
-    attributes = {
-        **attributes,
-        **{
-            name: value for name, value in localized_attributes.items()
-            if name.startswith("time_limit_") and name.endswith("_message") and _text(value).strip()
-        },
-    }
+    attributes = question_attributes(question)
     native_validation = _native_validation(attributes)
     original_pattern = _text(result.get('preg', question.get('preg')))
     if original_pattern.strip():
@@ -316,11 +309,11 @@ def normalize_field(
         elif original_type in {";", ":"}:
             columns = columns_from_children
         elif original_type == "1":
-            scales = result.get("answeroptions_multiscale") or result.get("answeroptions") or question.get("answeroptions") or {}
-            if isinstance(scales, list):
-                scales = {str(index): scale for index, scale in enumerate(scales)}
+            scales = (result.get("answeroptions_multiscale") or question.get("answeroptions_multiscale")
+                      or result.get("answeroptions") or question.get("answeroptions"))
             columns = [{"code": str(scale), "label": _clean_html(attributes.get("dualscale_headerA" if scale == 0 else "dualscale_headerB") or f"{'Escala' if language.startswith('es') else 'Scale'} {scale + 1}"),
-                        "order": scale, "options": _options(_record(scales).get(str(scale)))} for scale in (0, 1)]
+                        "order": scale, "options": scale_options}
+                       for scale, scale_options in enumerate(dual_scale_options(scales))]
             if any(not column["options"] for column in columns):
                 issues.append(_issue("warning", "UNSUPPORTED_TYPE", "Dual-scale question omitted: both scales must have separate answer options.",
                                      field_id=qid, question_code=code, details={"sourceType": original_type}))
@@ -360,6 +353,8 @@ def normalize_field(
                                      field_id=qid, question_code=code, details={"rule": "multiflexible_step", "sourceValue": step}))
     _normalize_answer_count_validation(field, attributes, issues, qid, code)
     converted_rules = apply_matrix_filters(field, attributes, condition_references) | apply_exclusive_options(field, attributes)
+    if apply_other_label(field, attributes):
+        converted_rules.add("other_replace_text")
     if original_type in {"Y", "G"} and _text(attributes.get("display_type", "0")).strip() in {"0", "1"}:
         converted_rules.add("display_type")
     if original_type == "5" and _text(attributes.get("slider_rating", "0")).strip() in {"0", "1", "2"}:

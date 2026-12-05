@@ -1,3 +1,5 @@
+import pytest
+
 from services.survey_structure import build_survey_structure
 
 
@@ -31,3 +33,27 @@ def test_dual_scale_preserves_the_authored_headers_in_both_languages():
              'result': {'answeroptions_multiscale': {'0': {'A': {'answer': 'A'}}, '1': {'B': {'answer': 'B'}}}}},
             {'qid': '2', 'parent_qid': '1', 'title': 'A1', 'type': 'T'}]})
         assert [c['label'] for c in result['survey']['fields'][0]['matrix']['columns']] == ['Frecuencia', 'Intensidad']
+
+
+@pytest.mark.parametrize('complete', [True, False])
+def test_dual_scale_imports_only_explicitly_assigned_rc2_options(complete):
+    answeroptions = {
+        'A2': {'answer': 'Quality 2', 'scale_id': '0', 'order': '2'},
+        'B1': {'answer': 'Quantity 1', 'scale_id': '1', 'order': '1'},
+        'A1': {'answer': 'Quality 1', 'scale_id': '0', 'order': '1'},
+    }
+    if not complete:
+        del answeroptions['B1']['scale_id']
+    result = build_survey_structure({'survey': {'sid': '1'}, 'questions': [
+        {'qid': '1', 'title': 'Q2', 'type': '1', 'result': {'answeroptions': answeroptions}},
+        {'qid': '2', 'parent_qid': '1', 'title': 'SQ001', 'type': 'T'},
+    ]})
+    if complete:
+        assert result['issues'] == []
+        columns = result['survey']['fields'][0]['matrix']['columns']
+        assert [[(o['code'], o['label']) for o in c['options']] for c in columns] == [
+            [('A1', 'Quality 1'), ('A2', 'Quality 2')], [('B1', 'Quantity 1')],
+        ]
+    else:
+        assert result['survey']['fields'] == []
+        assert [issue['code'] for issue in result['issues']] == ['UNSUPPORTED_TYPE']

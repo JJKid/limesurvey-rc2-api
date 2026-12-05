@@ -229,6 +229,22 @@ def _options(value: Any) -> List[Dict[str, Any]]:
     return ordered
 
 
+def dual_scale_options(source: Any) -> list[list[dict[str, Any]]]:
+    """Read grouped scales or RC2's flat answers with an explicit scale_id per option."""
+    if isinstance(source, list):
+        source = {str(index): scale for index, scale in enumerate(source)}
+    source = _record(source)
+    if any(isinstance(_record(option).get("scale_id"), (str, int)) for option in source.values()):
+        grouped: dict[str, dict[str, Any]] = {"0": {}, "1": {}}
+        for code, option in source.items():
+            scale = _text(_record(option).get("scale_id"))
+            if scale not in grouped:
+                return [[], []]
+            grouped[scale][code] = option
+        source = grouped
+    return [_options(source.get(scale)) for scale in ("0", "1")]
+
+
 def _localized_fixed_labels(language: str) -> Dict[str, str]:
     """Return labels for fixed LimeSurvey values in the selected survey language."""
     if _text(language).lower().startswith("es"):
