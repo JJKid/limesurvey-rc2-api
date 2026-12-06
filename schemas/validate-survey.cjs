@@ -19917,6 +19917,12 @@ var surveyRenderingInputModeSchema = external_exports.enum([
   "search"
 ]);
 var surveyRenderingDateOrderSchema = external_exports.enum(["date-time", "time-date"]);
+var sliderExpressionToken = external_exports.union([
+  external_exports.number().finite(),
+  external_exports.object({ fieldCode: external_exports.string().min(1) }).strict(),
+  external_exports.object({ operator: external_exports.enum(["+", "-", "*", "/"]) }).strict()
+]);
+var sliderNumericSource = external_exports.union([external_exports.string().min(1), external_exports.array(sliderExpressionToken).min(1).max(32)]);
 var surveyStructureRenderingSchema = external_exports.object({
   widget: surveyStructureWidgetSchema.optional(),
   placeholder: external_exports.string().optional(),
@@ -19937,7 +19943,14 @@ var surveyStructureRenderingSchema = external_exports.object({
     min: external_exports.number().finite(),
     max: external_exports.number().finite(),
     step: external_exports.number().finite().positive(),
-    start: external_exports.number().finite().optional()
+    start: external_exports.number().finite().optional(),
+    startAtMiddle: external_exports.literal(true).optional(),
+    references: external_exports.object({
+      min: sliderNumericSource.optional(),
+      max: sliderNumericSource.optional(),
+      step: sliderNumericSource.optional(),
+      start: sliderNumericSource.optional()
+    }).strict().optional()
   }).strict().optional(),
   randomizationGroup: external_exports.string().min(1).optional(),
   searchable: external_exports.boolean().optional(),
@@ -20927,6 +20940,46 @@ function validateSurveyInvariants(survey, context) {
           });
       }
     }
+    const sliderReferences = field.rendering?.numericSlider?.references;
+    if (sliderReferences)
+      for (const [part, source] of Object.entries(sliderReferences)) {
+        const pathToSource = [...path, "rendering", "numericSlider", "references", part];
+        const references = typeof source === "string" ? [source] : [];
+        if (Array.isArray(source)) {
+          let operands = 0;
+          let valid = true;
+          for (const token of source) {
+            if (typeof token === "object" && "operator" in token) {
+              if (operands < 2) {
+                valid = false;
+                break;
+              }
+              operands -= 1;
+            } else {
+              operands += 1;
+              if (typeof token === "object")
+                references.push(token.fieldCode);
+            }
+          }
+          if (!valid || operands !== 1 || references.length === 0) {
+            context.addIssue({
+              code: external_exports.ZodIssueCode.custom,
+              path: pathToSource,
+              message: "A slider expression needs numeric question references and balanced arithmetic."
+            });
+          }
+        }
+        for (const reference of new Set(references)) {
+          if (!survey.fields.some((candidate) => candidate.code === reference && candidate.type === "number")) {
+            context.addIssue({
+              code: external_exports.ZodIssueCode.custom,
+              path: pathToSource,
+              message: "A numeric slider reference must identify a top-level numeric field.",
+              params: { reason: "numeric-bound-reference-incompatible", fieldCode: reference }
+            });
+          }
+        }
+      }
     if ("options" in field)
       field.options.forEach((option, index) => {
         if (option.visibility)

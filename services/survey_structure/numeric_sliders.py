@@ -2,10 +2,11 @@
 
 from math import isfinite
 
-from .source_values import _optional_number, _text, _yes
+from .numeric_slider_expressions import parse_slider_reference
+from .source_values import _issue, _optional_number, _text, _yes
 
 
-def apply_numeric_sliders(field: dict, attributes: dict) -> set[str]:
+def apply_numeric_sliders(field: dict, attributes: dict, condition_references, issues: list[dict]) -> set[str]:
     if field['source']['nativeType'] != 'K' or not _yes(attributes.get('slider_layout')):
         return set()
 
@@ -13,8 +14,21 @@ def apply_numeric_sliders(field: dict, attributes: dict) -> set[str]:
     names = ('slider_min', 'slider_max', step_key, 'slider_default')
     raw = {name: _text(attributes.get(name)).strip() for name in names}
     values = {name: _optional_number(value) for name, value in raw.items()}
-    if any(raw[name] and (values[name] is None or not isfinite(values[name])) for name in names):
-        return set()
+    targets = ('min', 'max', 'step', 'start')
+    references = {}
+    for name, target in zip(names, targets):
+        if not raw[name] or values[name] is not None and isfinite(values[name]):
+            continue
+        reference = parse_slider_reference(raw[name], condition_references)
+        if not reference:
+            issues.append(_issue(
+                'warning', 'INVALID_VALIDATION',
+                f'El deslizador {field["code"]} requiere un número, una pregunta numérica o aritmética compatible en {name}.',
+                field_id=field['id'], question_code=field['code'],
+                details={'rule': name, 'sourceValue': raw[name]},
+            ))
+            return set()
+        references[target] = reference
 
     validation = field['responseValidation']
     minimum = values['slider_min'] if values['slider_min'] is not None else validation.get('itemMin', 0)
@@ -38,7 +52,22 @@ def apply_numeric_sliders(field: dict, attributes: dict) -> set[str]:
                 return set()
             field['defaultValue'] = {row['code']: str(initial) for row in field['subquestions']}
     elif _yes(attributes.get('slider_middlestart')):
-        slider['start'] = minimum + (maximum - minimum) / 2
+        if references:
+            slider['startAtMiddle'] = True
+        else:
+            slider['start'] = minimum + (maximum - minimum) / 2
+    if references:
+        slider['references'] = references
     field.setdefault('rendering', {})['numericSlider'] = slider
-    return {'slider_layout', 'slider_min', 'slider_max', step_key, 'slider_default',
-            'slider_default_set', 'slider_middlestart'}
+    converted = {'slider_layout', 'slider_min', 'slider_max', step_key, 'slider_default', 'slider_middlestart'}
+    # A dynamic starting position is visual. Only a known value can be
+    # stored as a default before the respondent enters the source answer.
+    if 'start' in references and _yes(attributes.get('slider_default_set', '1')):
+        issues.append(_issue(
+            'warning', 'INVALID_VALIDATION',
+            f'El deslizador {field["code"]} usa una posición inicial dinámica y requiere una respuesta explícita.',
+            field_id=field['id'], question_code=field['code'],
+            details={'rule': 'slider_default_set', 'sourceValue': raw['slider_default']},
+        ))
+    converted.add('slider_default_set')
+    return converted

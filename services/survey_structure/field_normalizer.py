@@ -357,7 +357,7 @@ def normalize_field(
                                      field_id=qid, question_code=code, details={"rule": "multiflexible_step", "sourceValue": step}))
     _normalize_answer_count_validation(field, attributes, issues, qid, code)
     converted_rules = apply_matrix_filters(field, attributes, condition_references) | apply_exclusive_options(field, attributes)
-    converted_rules.update(apply_numeric_sliders(field, attributes))
+    converted_rules.update(apply_numeric_sliders(field, attributes, condition_references, issues))
     if apply_other_label(field, attributes):
         converted_rules.add("other_replace_text")
     if original_type in {"Y", "G"} and _text(attributes.get("display_type", "0")).strip() in {"0", "1"}:
