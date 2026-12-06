@@ -47,7 +47,6 @@ def normalize_field_visibility(
     expression = field_visibility_expression(question)
     if not expression:
         return {}
-    diagnostics: list[UnsupportedConditionError] = []
     try:
         condition = parse_limesurvey_condition(
             expression,
@@ -55,20 +54,16 @@ def normalize_field_visibility(
             # Row this/self need an explicit response-cell context. A synthetic
             # parent_row code could instead name an unrelated real question.
             current_field_code=None if row_code else question_code,
-            diagnostics=diagnostics,
         )
-        result = {"condition": condition if condition is not None else {"type": "constant", "value": True}}
+        return {"condition": condition if condition is not None else {"type": "constant", "value": True}}
     except UnsupportedConditionError as error:
-        diagnostics = [error]
-        result = {}
-    for error in {str(error): error for error in diagnostics}.values():
         log_unsupported_condition(expression, scope="field", owner=question_code)
         issues.append(_issue(
             "warning", error.issue_code, str(error),
             field_id=field_id, question_code=question_code,
             details={"sourceExpression": expression, **({"rowCode": row_code, "childQuestionId": child_question_id or ""} if row_code else {})},
         ))
-    return result
+        return {}
 
 
 def log_unsupported_condition(expression: str, scope: str, owner: str) -> None:

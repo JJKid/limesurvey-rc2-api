@@ -10,14 +10,13 @@ import operator as comparison_operator
 from typing import Any, Dict, List, Mapping, Optional, Tuple
 
 
-from .condition_references import (ConditionReference, ConditionReferenceIndex, MissingConditionOptionError, UnsupportedConditionError,
+from .condition_references import (ConditionReference, ConditionReferenceIndex, UnsupportedConditionError,
                                    build_condition_references, resolve_reference as _resolve_reference)
 from .condition_tokens import split_logical as _split_logical, strip_outer_parentheses as _strip_outer_parentheses
 from .condition_tokens import split_arguments
 from .condition_aggregates import parse_aggregate
 from .field_values import _options
 from .validation_pattern import portable_text_pattern
-from .source_values import _yes
 
 
 _COMPARISON = re.compile(
@@ -56,12 +55,11 @@ def parse_limesurvey_condition(
     expression: str,
     references: Mapping[str, ConditionReference],
     current_field_code: Optional[str] = None,
-    *, diagnostics: list[UnsupportedConditionError] | None = None,
 ) -> Dict[str, Any] | None:
     # Match LimeSurvey _ProcessRelevance: htmlspecialchars_decode(ENT_QUOTES),
     # once before parsing, including quoted values. Other HTML entities stay literal.
     decoded = _decode_condition_entities(expression or '')
-    return _parse_condition(decoded, references, current_field_code, diagnostics=diagnostics)
+    return _parse_condition(decoded, references, current_field_code)
 
 
 def _decode_condition_entities(expression: str) -> str:
@@ -80,7 +78,6 @@ def _parse_condition(
     current_field_code: Optional[str] = None,
     *,
     _allow_if: bool = True,
-    diagnostics: list[UnsupportedConditionError] | None = None,
 ) -> Dict[str, Any] | None:
     """Return a neutral condition tree, or ``None`` for an unconditional expression."""
     normalized = _strip_outer_parentheses((expression or "").strip())
@@ -99,27 +96,27 @@ def _parse_condition(
     if len(parts) > 1:
         return {
             "type": "any",
-            "conditions": [_required(_parse_condition(part, references, current_field_code, _allow_if=_allow_if, diagnostics=diagnostics), part) for part in parts],
+            "conditions": [_required(_parse_condition(part, references, current_field_code, _allow_if=_allow_if), part) for part in parts],
         }
 
     parts = _split_logical(normalized, "and")
     if len(parts) > 1:
         return {
             "type": "all",
-            "conditions": [_required(_parse_condition(part, references, current_field_code, _allow_if=_allow_if, diagnostics=diagnostics), part) for part in parts],
+            "conditions": [_required(_parse_condition(part, references, current_field_code, _allow_if=_allow_if), part) for part in parts],
         }
 
     if re.match(r"^not\b", normalized, re.IGNORECASE):
         nested = re.sub(r"^not\b", "", normalized, count=1, flags=re.IGNORECASE).strip()
         return {
             "type": "not",
-            "condition": _required(_parse_condition(nested, references, current_field_code, _allow_if=_allow_if, diagnostics=diagnostics), nested),
+            "condition": _required(_parse_condition(nested, references, current_field_code, _allow_if=_allow_if), nested),
         }
     if normalized.startswith("!"):
         nested = normalized[1:].strip()
         return {
             "type": "not",
-            "condition": _required(_parse_condition(nested, references, current_field_code, _allow_if=_allow_if, diagnostics=diagnostics), nested),
+            "condition": _required(_parse_condition(nested, references, current_field_code, _allow_if=_allow_if), nested),
         }
 
     conditional = re.fullmatch(r'if\s*\((.*)\)', normalized, re.I | re.S)
@@ -130,7 +127,7 @@ def _parse_condition(
         arguments = split_arguments(conditional.group(1))
         if len(arguments) != 3:
             raise UnsupportedConditionError('Boolean if requires exactly three arguments.')
-        branches = [_required(_parse_condition(argument, references, current_field_code, _allow_if=False, diagnostics=diagnostics), argument)
+        branches = [_required(_parse_condition(argument, references, current_field_code, _allow_if=False), argument)
                     for argument in arguments]
         if any(_contains_bare_response(branch) for branch in branches):
             raise UnsupportedConditionError('Boolean if requires explicit conditions, not response-value branches.')
@@ -185,21 +182,11 @@ def _parse_condition(
         fixed_scale = _fixed_scale_comparison(operator, raw_value, target, references)
         if fixed_scale is not None:
             return fixed_scale
-        value = _comparison_literal(raw_value, target, references)
-        try:
-            _validate_source_comparison(target, operator, value, references)
-        except MissingConditionOptionError as error:
-            # On a closed list, equality with an absent code is false. Preserve
-            # the rest of the tree so valid OR branches still control visibility.
-            if diagnostics is None or operator != '==' or not isinstance(value, (str, int, float)):
-                raise
-            diagnostics.append(error)
-            return {'type': 'constant', 'value': False}
         return {
             "type": "comparison",
             "responseReference": _reference_payload(target),
             "operator": _OPERATORS[operator],
-            "value": value,
+            "value": _comparison_literal(raw_value, target, references),
         }
 
     bare_reference = re.match(r"^([A-Za-z0-9_]+(?:X[0-9]+X[0-9]+X[0-9]+)?(?:_[A-Za-z0-9]+)*)(?:\.(?:NAOK|code))?$", normalized)
@@ -318,39 +305,6 @@ def _fixed_scale_comparison(operator, raw_value, target, references):
     if not conditions:
         return {'type': 'constant', 'value': False}
     return conditions[0] if len(conditions) == 1 else {'type': 'any', 'conditions': conditions}
-
-
-def _validate_source_comparison(target, operator, value, references) -> None:
-    if not isinstance(references, ConditionReferenceIndex) or target[1]:
-        return
-    question = references.questions.get(target[0], {})
-    native = question.get('type')
-    if native in {'M', 'P', 'Q', 'K', 'R', 'A', 'B', 'C', 'E', 'F', 'H', '1', ':', ';', 'X'}:
-        raise UnsupportedConditionError(
-            f'La comparación con "{target[0]}" requiere una respuesta individual; '
-            'la regla de LimeSurvey usa la pregunta completa.'
-        )
-    if native not in {'L', '!', 'O'} or operator not in {'==', '!='} or value in {None, ''}:
-        return
-    options = _options((question.get('result') or {}).get('answeroptions') or question.get('answeroptions'))
-    codes = {option['code'] for option in options}
-    if _yes(question.get('other')):
-        codes.add('-oth-')
-    if not codes or value in codes:
-        return
-    if isinstance(value, bool):
-        raise UnsupportedConditionError(f'La opción {value!r} de "{target[0]}" es un valor booleano.')
-    # If numeric coercion could select an existing spelling, the rule is
-    # ambiguous. Keep it as a diagnostic instead of folding it to false.
-    def as_number(candidate):
-        try:
-            return float(candidate)
-        except (ValueError, TypeError):
-            return None
-    numeric_value = as_number(value)
-    if numeric_value is not None and any(as_number(code) == numeric_value for code in codes):
-        raise UnsupportedConditionError(f'La opción {value!r} de "{target[0]}" tiene una representación numérica ambigua.')
-    raise MissingConditionOptionError(f'La opción {value!r} no aparece entre las respuestas de "{target[0]}".')
 
 
 def _comparison_literal(raw_value: str, target: ConditionReference, references) -> Any:

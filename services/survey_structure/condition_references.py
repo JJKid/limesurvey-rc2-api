@@ -17,11 +17,6 @@ class MissingConditionReferenceError(UnsupportedConditionError):
     issue_code = "MISSING_CONDITION_REFERENCE"
 
 
-class MissingConditionOptionError(UnsupportedConditionError):
-    """A rule names a response option missing from the source question."""
-    issue_code = "MISSING_CONDITION_REFERENCE"
-
-
 class ConditionReferenceIndex(dict[str, ConditionReference]):
     """Temporary import index; ambiguous names are never usable references."""
 

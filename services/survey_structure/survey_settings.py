@@ -51,13 +51,10 @@ def normalize_group(
             continue
         result["randomizationGroup"] = _text(group[rule]).strip()
     if relevance and relevance != "1":
-        diagnostics: list[UnsupportedConditionError] = []
         try:
-            condition = parse_limesurvey_condition(relevance, condition_references, diagnostics=diagnostics)
+            condition = parse_limesurvey_condition(relevance, condition_references)
             result["visibility"] = {"condition": condition if condition is not None else {"type": "constant", "value": True}}
         except UnsupportedConditionError as error:
-            diagnostics = [error]
-        for error in {str(error): error for error in diagnostics}.values():
             log_unsupported_condition(relevance, scope="group", owner=group_id)
             issues.append(_issue(
                 "warning", error.issue_code, str(error),
