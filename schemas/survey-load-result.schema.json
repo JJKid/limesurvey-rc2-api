@@ -460,7 +460,11 @@
     },
     "__schema0": {
       "type": "string",
-      "const": "2.1.0"
+      "enum": [
+        "2.1.0",
+        "2.2.0"
+      ],
+      "default": "2.2.0"
     },
     "__schema1": {
       "type": "string",
@@ -1656,6 +1660,14 @@
         },
         "scaleMaxLabel": {
           "type": "string"
+        },
+        "rankingAvailableLabel": {
+          "type": "string",
+          "minLength": 1
+        },
+        "rankingSelectedLabel": {
+          "type": "string",
+          "minLength": 1
         }
       },
       "additionalProperties": false

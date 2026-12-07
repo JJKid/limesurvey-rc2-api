@@ -74,7 +74,7 @@ def test_survey_structure_returns_the_importer_contract(client, auth_headers, mo
     assert response.status_code == 200
     payload = response.json()
     survey_definition = payload["survey"]
-    assert survey_definition["surveyStructureVersion"] == "2.1.0"
+    assert survey_definition["surveyStructureVersion"] == "2.2.0"
     assert survey_definition["id"] == "123"
     assert survey_definition["groups"][0]["id"] == "10"
     assert survey_definition["fields"][0]["source"]["questionId"] == "100"

@@ -32,6 +32,8 @@ def payload():
         qid = str(index)
         common = {'gid': '10', 'language': 'es', 'type': native}
         question = {**common, 'qid': qid, 'parent_qid': '0', 'title': f'Q{index:02d}', 'question': f'Pregunta {index}'}
+        if native == 'R':
+            question['attributes'] = {'choice_title': 'Opciones del catálogo', 'rank_title': 'Orden elegido'}
         source['questions'].append(question)
         if native in {'M', 'P', 'Q', 'K'} or EXPECTED.get(native) == 'matrix':
             source['questions'].append({**common, 'qid': str(index + 100), 'parent_qid': qid,
@@ -54,9 +56,16 @@ def payload():
 
 def import_lss(source, answers):
     xml_source = deepcopy(source)
+    attributes = []
     for item in xml_source['questions']:
         item.pop('answeroptions', None)
+        attributes.extend((item['qid'], name, value) for name, value in item.pop('attributes', {}).items())
     root = fromstring(as_lss(xml_source))
+    attribute_rows = SubElement(SubElement(root, 'question_attributes'), 'rows')
+    for qid, name, value in attributes:
+        row = SubElement(attribute_rows, 'row')
+        for key, content in (('qid', qid), ('attribute', name), ('value', value), ('language', 'es')):
+            SubElement(row, key).text = content
     rows = SubElement(SubElement(root, 'answers'), 'rows')
     for answer in answers:
         row = SubElement(rows, 'row')

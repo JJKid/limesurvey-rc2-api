@@ -16,7 +16,7 @@ def question_attributes(question: dict[str, Any]) -> dict[str, Any]:
         **{
             name: value for name, value in localized.items()
             if _text(value).strip() and (
-                name in {"other_replace_text", "em_validation_q_tip"}
+                name in {"other_replace_text", "em_validation_q_tip", "choice_title", "rank_title"}
                 or name.startswith("time_limit_") and name.endswith("_message")
             )
         },

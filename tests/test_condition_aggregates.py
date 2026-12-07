@@ -172,6 +172,19 @@ def test_deep_nested_if_is_rejected_before_expanding_its_tree():
         parse_limesurvey_condition(expression, references())
 
 
+def test_nested_boolean_if_preserves_both_branches():
+    condition = parse_limesurvey_condition(
+        'if(QUESTION_2_ITEM_1.NAOK == "show", if(QUESTION_1_ROW_2.NAOK == "yes", true, false), false)',
+        references('Q'),
+    )
+    main_if, main_else = condition['conditions']
+    assert main_if['conditions'][0]['value'] == 'show'
+    inner_if, inner_else = main_if['conditions'][1]['conditions']
+    assert inner_if['conditions'][0]['value'] == 'yes'
+    assert inner_if['conditions'][1] == {'type': 'constant', 'value': True}
+    assert inner_else['conditions'][1] == main_else['conditions'][1] == {'type': 'constant', 'value': False}
+
+
 def test_independent_if_conditions_are_still_supported():
     assert parse_limesurvey_condition('if(true, 1, 0) and if(false, 0, 1)', references())['type'] == 'all'
 

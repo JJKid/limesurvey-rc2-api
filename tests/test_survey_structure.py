@@ -21,7 +21,7 @@ EXAMPLE_DIRECTORY = Path(__file__).parents[1] / "examples"
 def test_supported_lss_fixtures_produce_survey_structure(path):
     load_result = survey_structure_from_lss(path.read_bytes())
     survey = load_result["survey"]
-    assert survey["surveyStructureVersion"] == "2.1.0"
+    assert survey["surveyStructureVersion"] == "2.2.0"
     assert survey["id"]
     extension = survey["source"]["originDetails"][0]
     assert extension["type"] == "limesurvey-survey"

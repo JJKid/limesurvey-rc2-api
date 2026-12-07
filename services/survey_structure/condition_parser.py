@@ -77,7 +77,7 @@ def _parse_condition(
     references: Mapping[str, ConditionReference],
     current_field_code: Optional[str] = None,
     *,
-    _allow_if: bool = True,
+    _if_depth: int = 0,
 ) -> Dict[str, Any] | None:
     """Return a neutral condition tree, or ``None`` for an unconditional expression."""
     normalized = _strip_outer_parentheses((expression or "").strip())
@@ -96,38 +96,38 @@ def _parse_condition(
     if len(parts) > 1:
         return {
             "type": "any",
-            "conditions": [_required(_parse_condition(part, references, current_field_code, _allow_if=_allow_if), part) for part in parts],
+            "conditions": [_required(_parse_condition(part, references, current_field_code, _if_depth=_if_depth), part) for part in parts],
         }
 
     parts = _split_logical(normalized, "and")
     if len(parts) > 1:
         return {
             "type": "all",
-            "conditions": [_required(_parse_condition(part, references, current_field_code, _allow_if=_allow_if), part) for part in parts],
+            "conditions": [_required(_parse_condition(part, references, current_field_code, _if_depth=_if_depth), part) for part in parts],
         }
 
     if re.match(r"^not\b", normalized, re.IGNORECASE):
         nested = re.sub(r"^not\b", "", normalized, count=1, flags=re.IGNORECASE).strip()
         return {
             "type": "not",
-            "condition": _required(_parse_condition(nested, references, current_field_code, _allow_if=_allow_if), nested),
+            "condition": _required(_parse_condition(nested, references, current_field_code, _if_depth=_if_depth), nested),
         }
     if normalized.startswith("!"):
         nested = normalized[1:].strip()
         return {
             "type": "not",
-            "condition": _required(_parse_condition(nested, references, current_field_code, _allow_if=_allow_if), nested),
+            "condition": _required(_parse_condition(nested, references, current_field_code, _if_depth=_if_depth), nested),
         }
 
     conditional = re.fullmatch(r'if\s*\((.*)\)', normalized, re.I | re.S)
     if conditional:
-        # ponytail: one-level lowering only; nesting needs a bounded conditional AST.
-        if not _allow_if:
-            raise UnsupportedConditionError('Nested if is unsupported; boolean expansion is limited to one level.')
+        # The test is emitted twice, so bound the depth before expanding branches.
+        if _if_depth >= 3:
+            raise UnsupportedConditionError('Nested if exceeds the limit of three levels.')
         arguments = split_arguments(conditional.group(1))
         if len(arguments) != 3:
             raise UnsupportedConditionError('Boolean if requires exactly three arguments.')
-        branches = [_required(_parse_condition(argument, references, current_field_code, _allow_if=False), argument)
+        branches = [_required(_parse_condition(argument, references, current_field_code, _if_depth=_if_depth + 1), argument)
                     for argument in arguments]
         if any(_contains_bare_response(branch) for branch in branches):
             raise UnsupportedConditionError('Boolean if requires explicit conditions, not response-value branches.')

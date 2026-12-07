@@ -19957,7 +19957,9 @@ var surveyStructureRenderingSchema = external_exports.object({
   optionsLayout: external_exports.enum(["horizontal", "vertical"]).optional(),
   ratingIcon: external_exports.enum(["star", "heart", "thumb-up"]).optional(),
   scaleMinLabel: external_exports.string().optional(),
-  scaleMaxLabel: external_exports.string().optional()
+  scaleMaxLabel: external_exports.string().optional(),
+  rankingAvailableLabel: external_exports.string().min(1).optional(),
+  rankingSelectedLabel: external_exports.string().min(1).optional()
 }).strict();
 
 // dist/schemas/timer.js
@@ -21312,9 +21314,9 @@ function comparisonValueMatches(field, item, value) {
 }
 
 // dist/schemas/survey.js
-var SURVEY_STRUCTURE_VERSION = "2.1.0";
+var SURVEY_STRUCTURE_VERSION = "2.2.0";
 var surveyStructureSchema = external_exports.object({
-  surveyStructureVersion: external_exports.literal(SURVEY_STRUCTURE_VERSION),
+  surveyStructureVersion: external_exports.enum(["2.1.0", SURVEY_STRUCTURE_VERSION]).meta({ default: SURVEY_STRUCTURE_VERSION }),
   id: external_exports.string().min(1),
   title: external_exports.string().optional(),
   description: external_exports.string().optional(),
