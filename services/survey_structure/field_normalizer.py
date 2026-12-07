@@ -12,6 +12,7 @@ from .response_encoding import selection_encoding
 from .unconverted_field_rules import report_unconverted_field_rules
 from .question_attributes import apply_other_label, question_attributes
 from .numeric_sliders import apply_numeric_sliders
+from .numeric_matrix import apply_numeric_matrix_choices
 from .question_timer import normalize_question_timer
 from .validation_pattern import portable_text_pattern
 from .text_sanitizer import question_images
@@ -351,12 +352,10 @@ def normalize_field(
                 limit = _validation_number(attributes.get(native), native, issues, qid, code)
                 if limit is not None:
                     field.setdefault("responseValidation", {})[neutral] = limit
-            step = attributes.get("multiflexible_step")
-            if step is not None and _text(step).strip() not in {"", "1"}:
-                issues.append(_issue("warning", "INVALID_VALIDATION", "Numeric matrix cell increments are preserved in the source but are not enforced by the portable renderer.",
-                                     field_id=qid, question_code=code, details={"rule": "multiflexible_step", "sourceValue": step}))
     _normalize_answer_count_validation(field, attributes, issues, qid, code)
     converted_rules = apply_matrix_filters(field, attributes, condition_references) | apply_exclusive_options(field, attributes)
+    if field_type == 'matrix' and field['matrix']['mode'] == 'number' and original_type == ':':
+        converted_rules.update(apply_numeric_matrix_choices(field, attributes, issues))
     converted_rules.update(apply_numeric_sliders(field, attributes, condition_references, issues))
     if field_type == "ranking":
         for source, target in (("choice_title", "rankingAvailableLabel"), ("rank_title", "rankingSelectedLabel")):

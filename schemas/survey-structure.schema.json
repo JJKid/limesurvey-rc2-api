@@ -35,10 +35,10 @@
           "$ref": "#/definitions/__schema21"
         },
         "settings": {
-          "$ref": "#/definitions/__schema97"
+          "$ref": "#/definitions/__schema99"
         },
         "source": {
-          "$ref": "#/definitions/__schema98"
+          "$ref": "#/definitions/__schema100"
         }
       },
       "required": [
@@ -555,9 +555,6 @@
           "$ref": "#/definitions/__schema80"
         },
         {
-          "$ref": "#/definitions/__schema85"
-        },
-        {
           "$ref": "#/definitions/__schema86"
         },
         {
@@ -568,9 +565,6 @@
         },
         {
           "$ref": "#/definitions/__schema90"
-        },
-        {
-          "$ref": "#/definitions/__schema91"
         },
         {
           "$ref": "#/definitions/__schema92"
@@ -586,6 +580,12 @@
         },
         {
           "$ref": "#/definitions/__schema96"
+        },
+        {
+          "$ref": "#/definitions/__schema97"
+        },
+        {
+          "$ref": "#/definitions/__schema98"
         }
       ]
     },
@@ -1788,14 +1788,17 @@
               "type": "string",
               "const": "single"
             },
-            "rows": {
+            "filteredRows": {
               "$ref": "#/definitions/__schema81"
             },
-            "columns": {
+            "rows": {
               "$ref": "#/definitions/__schema82"
             },
+            "columns": {
+              "$ref": "#/definitions/__schema83"
+            },
             "cells": {
-              "$ref": "#/definitions/__schema84"
+              "$ref": "#/definitions/__schema85"
             }
           },
           "required": [
@@ -1825,6 +1828,10 @@
       "additionalProperties": false
     },
     "__schema81": {
+      "type": "string",
+      "const": "disabled"
+    },
+    "__schema82": {
       "type": "array",
       "items": {
         "type": "object",
@@ -1863,13 +1870,13 @@
         "additionalProperties": false
       }
     },
-    "__schema82": {
+    "__schema83": {
       "type": "array",
       "items": {
-        "$ref": "#/definitions/__schema83"
+        "$ref": "#/definitions/__schema84"
       }
     },
-    "__schema83": {
+    "__schema84": {
       "type": "object",
       "properties": {
         "code": {
@@ -1891,7 +1898,7 @@
       ],
       "additionalProperties": false
     },
-    "__schema84": {
+    "__schema85": {
       "type": "array",
       "items": {
         "type": "object",
@@ -1913,110 +1920,6 @@
         ],
         "additionalProperties": false
       }
-    },
-    "__schema85": {
-      "type": "object",
-      "properties": {
-        "id": {
-          "$ref": "#/definitions/__schema24"
-        },
-        "code": {
-          "$ref": "#/definitions/__schema11"
-        },
-        "type": {
-          "type": "string",
-          "const": "matrix"
-        },
-        "label": {
-          "$ref": "#/definitions/__schema25"
-        },
-        "groupId": {
-          "$ref": "#/definitions/__schema26"
-        },
-        "parentId": {
-          "$ref": "#/definitions/__schema27"
-        },
-        "help": {
-          "$ref": "#/definitions/__schema28"
-        },
-        "images": {
-          "$ref": "#/definitions/__schema29"
-        },
-        "required": {
-          "$ref": "#/definitions/__schema30"
-        },
-        "timer": {
-          "$ref": "#/definitions/__schema31"
-        },
-        "grading": {
-          "$ref": "#/definitions/__schema33"
-        },
-        "order": {
-          "$ref": "#/definitions/__schema35"
-        },
-        "responseValidation": {
-          "$ref": "#/definitions/__schema36"
-        },
-        "visibility": {
-          "$ref": "#/definitions/__schema65"
-        },
-        "rendering": {
-          "$ref": "#/definitions/__schema66"
-        },
-        "responseEncoding": {
-          "$ref": "#/definitions/__schema69"
-        },
-        "source": {
-          "$ref": "#/definitions/__schema72"
-        },
-        "matrix": {
-          "type": "object",
-          "properties": {
-            "mode": {
-              "type": "string",
-              "const": "multiple"
-            },
-            "rows": {
-              "$ref": "#/definitions/__schema81"
-            },
-            "columns": {
-              "$ref": "#/definitions/__schema82"
-            },
-            "cells": {
-              "$ref": "#/definitions/__schema84"
-            }
-          },
-          "required": [
-            "mode",
-            "rows",
-            "columns"
-          ],
-          "additionalProperties": false
-        },
-        "defaultValue": {
-          "type": "object",
-          "propertyNames": {
-            "type": "string"
-          },
-          "additionalProperties": {
-            "type": "object",
-            "propertyNames": {
-              "type": "string"
-            },
-            "additionalProperties": {
-              "type": "boolean"
-            }
-          }
-        }
-      },
-      "required": [
-        "id",
-        "code",
-        "type",
-        "label",
-        "matrix"
-      ],
-      "additionalProperties": false
     },
     "__schema86": {
       "type": "object",
@@ -2078,16 +1981,19 @@
           "properties": {
             "mode": {
               "type": "string",
-              "const": "text"
+              "const": "multiple"
             },
-            "rows": {
+            "filteredRows": {
               "$ref": "#/definitions/__schema81"
             },
-            "columns": {
+            "rows": {
               "$ref": "#/definitions/__schema82"
             },
+            "columns": {
+              "$ref": "#/definitions/__schema83"
+            },
             "cells": {
-              "$ref": "#/definitions/__schema84"
+              "$ref": "#/definitions/__schema85"
             }
           },
           "required": [
@@ -2108,7 +2014,7 @@
               "type": "string"
             },
             "additionalProperties": {
-              "type": "string"
+              "type": "boolean"
             }
           }
         }
@@ -2182,16 +2088,19 @@
           "properties": {
             "mode": {
               "type": "string",
-              "const": "number"
+              "const": "text"
             },
-            "rows": {
+            "filteredRows": {
               "$ref": "#/definitions/__schema81"
             },
-            "columns": {
+            "rows": {
               "$ref": "#/definitions/__schema82"
             },
+            "columns": {
+              "$ref": "#/definitions/__schema83"
+            },
             "cells": {
-              "$ref": "#/definitions/__schema84"
+              "$ref": "#/definitions/__schema85"
             }
           },
           "required": [
@@ -2212,7 +2121,7 @@
               "type": "string"
             },
             "additionalProperties": {
-              "type": "number"
+              "type": "string"
             }
           }
         }
@@ -2286,21 +2195,142 @@
           "properties": {
             "mode": {
               "type": "string",
-              "const": "dual-single"
+              "const": "number"
+            },
+            "filteredRows": {
+              "$ref": "#/definitions/__schema81"
             },
             "rows": {
+              "$ref": "#/definitions/__schema82"
+            },
+            "columns": {
+              "$ref": "#/definitions/__schema83"
+            },
+            "cells": {
+              "$ref": "#/definitions/__schema85"
+            },
+            "numericChoices": {
+              "minItems": 1,
+              "maxItems": 1000,
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/__schema89"
+              }
+            }
+          },
+          "required": [
+            "mode",
+            "rows",
+            "columns"
+          ],
+          "additionalProperties": false
+        },
+        "defaultValue": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "type": "number"
+            }
+          }
+        }
+      },
+      "required": [
+        "id",
+        "code",
+        "type",
+        "label",
+        "matrix"
+      ],
+      "additionalProperties": false
+    },
+    "__schema89": {
+      "type": "number"
+    },
+    "__schema90": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/definitions/__schema24"
+        },
+        "code": {
+          "$ref": "#/definitions/__schema11"
+        },
+        "type": {
+          "type": "string",
+          "const": "matrix"
+        },
+        "label": {
+          "$ref": "#/definitions/__schema25"
+        },
+        "groupId": {
+          "$ref": "#/definitions/__schema26"
+        },
+        "parentId": {
+          "$ref": "#/definitions/__schema27"
+        },
+        "help": {
+          "$ref": "#/definitions/__schema28"
+        },
+        "images": {
+          "$ref": "#/definitions/__schema29"
+        },
+        "required": {
+          "$ref": "#/definitions/__schema30"
+        },
+        "timer": {
+          "$ref": "#/definitions/__schema31"
+        },
+        "grading": {
+          "$ref": "#/definitions/__schema33"
+        },
+        "order": {
+          "$ref": "#/definitions/__schema35"
+        },
+        "responseValidation": {
+          "$ref": "#/definitions/__schema36"
+        },
+        "visibility": {
+          "$ref": "#/definitions/__schema65"
+        },
+        "rendering": {
+          "$ref": "#/definitions/__schema66"
+        },
+        "responseEncoding": {
+          "$ref": "#/definitions/__schema69"
+        },
+        "source": {
+          "$ref": "#/definitions/__schema72"
+        },
+        "matrix": {
+          "type": "object",
+          "properties": {
+            "mode": {
+              "type": "string",
+              "const": "dual-single"
+            },
+            "filteredRows": {
               "$ref": "#/definitions/__schema81"
+            },
+            "rows": {
+              "$ref": "#/definitions/__schema82"
             },
             "columns": {
               "minItems": 2,
               "maxItems": 2,
               "type": "array",
               "items": {
-                "$ref": "#/definitions/__schema89"
+                "$ref": "#/definitions/__schema91"
               }
             },
             "cells": {
-              "$ref": "#/definitions/__schema84"
+              "$ref": "#/definitions/__schema85"
             }
           },
           "required": [
@@ -2335,7 +2365,7 @@
       ],
       "additionalProperties": false
     },
-    "__schema89": {
+    "__schema91": {
       "type": "object",
       "properties": {
         "code": {
@@ -2354,7 +2384,7 @@
           "minItems": 1,
           "type": "array",
           "items": {
-            "$ref": "#/definitions/__schema83"
+            "$ref": "#/definitions/__schema84"
           }
         }
       },
@@ -2365,7 +2395,7 @@
       ],
       "additionalProperties": false
     },
-    "__schema90": {
+    "__schema92": {
       "type": "object",
       "properties": {
         "id": {
@@ -2466,7 +2496,7 @@
       ],
       "additionalProperties": false
     },
-    "__schema91": {
+    "__schema93": {
       "type": "object",
       "properties": {
         "id": {
@@ -2536,7 +2566,7 @@
       ],
       "additionalProperties": false
     },
-    "__schema92": {
+    "__schema94": {
       "type": "object",
       "properties": {
         "id": {
@@ -2616,7 +2646,7 @@
       ],
       "additionalProperties": false
     },
-    "__schema93": {
+    "__schema95": {
       "type": "object",
       "properties": {
         "id": {
@@ -2695,7 +2725,7 @@
       ],
       "additionalProperties": false
     },
-    "__schema94": {
+    "__schema96": {
       "type": "object",
       "properties": {
         "id": {
@@ -2762,7 +2792,7 @@
       ],
       "additionalProperties": false
     },
-    "__schema95": {
+    "__schema97": {
       "type": "object",
       "properties": {
         "id": {
@@ -2826,7 +2856,7 @@
       ],
       "additionalProperties": false
     },
-    "__schema96": {
+    "__schema98": {
       "type": "object",
       "properties": {
         "id": {
@@ -2898,7 +2928,7 @@
       ],
       "additionalProperties": false
     },
-    "__schema97": {
+    "__schema99": {
       "type": "object",
       "properties": {
         "layout": {
@@ -2949,7 +2979,7 @@
       },
       "additionalProperties": false
     },
-    "__schema98": {
+    "__schema100": {
       "type": "object",
       "properties": {
         "platform": {

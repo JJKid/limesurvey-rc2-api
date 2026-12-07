@@ -19852,6 +19852,7 @@ var surveyStructureSubquestionSchema = external_exports.object({
 var matrixItemSchema = surveyStructureOptionSchema.omit({ exclusive: true, commentResponseKey: true });
 var surveyStructureBasicMatrixSchema = external_exports.object({
   mode: external_exports.enum(["single", "multiple", "text"]),
+  filteredRows: external_exports.literal("disabled").optional(),
   rows: external_exports.array(matrixItemSchema.extend({
     visibility: surveyStructureVisibilitySchema.optional(),
     grading: surveyGradingSchema.optional(),
@@ -19865,7 +19866,10 @@ var surveyStructureBasicMatrixSchema = external_exports.object({
     visibility: surveyStructureVisibilitySchema
   }).strict()).optional()
 }).strict();
-var surveyStructureNumberMatrixSchema = surveyStructureBasicMatrixSchema.extend({ mode: external_exports.literal("number") });
+var surveyStructureNumberMatrixSchema = surveyStructureBasicMatrixSchema.extend({
+  mode: external_exports.literal("number"),
+  numericChoices: external_exports.array(external_exports.number().finite()).min(1).max(1e3).refine((choices) => new Set(choices).size === choices.length, "Numeric choices must be unique.").optional()
+});
 var surveyStructureDualMatrixSchema = surveyStructureBasicMatrixSchema.extend({
   mode: external_exports.literal("dual-single"),
   columns: external_exports.array(matrixItemSchema.extend({ options: external_exports.array(matrixItemSchema).min(1) })).length(2)
@@ -20586,8 +20590,9 @@ function validateDefaultValue(field, context) {
         }
       }
       if (field.matrix.mode === "number" && typeof value === "number") {
-        if (invalidNumber(value))
+        if (invalidNumber(value) || field.matrix.numericChoices && !field.matrix.numericChoices.includes(value)) {
           invalidDefault([rowCode, columnCode]);
+        }
       }
     });
   });

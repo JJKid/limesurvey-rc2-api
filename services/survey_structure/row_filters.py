@@ -49,6 +49,9 @@ def apply_matrix_filters(field, attributes, references):
             row['visibility'] = {'condition': {'type': 'all', 'conditions': [previous, condition]} if previous else condition}
         if _text(attributes.get(attribute)).strip():
             converted.add(attribute)
+    if field['type'] == 'matrix' and _text(attributes.get('array_filter_style')).strip() == '1':
+        field['matrix']['filteredRows'] = 'disabled'
+        converted.add('array_filter_style')
     return converted
 
 
