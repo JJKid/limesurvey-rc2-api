@@ -12,7 +12,7 @@ jobs:
       FORM_BUILDER_SERVICE_JWT_SECRET: test-form-builder-secret-with-at-least-32-characters
       DICTIONARY_SERVICE_JWT_SECRET: test-dictionary-secret-with-at-least-32-characters
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-node@v4
         with:
           node-version: "24.22.3"
